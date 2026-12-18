@@ -18,12 +18,30 @@ export interface RecordDossierProps {
   onSelectRecord: (id: string) => void;
 }
 
-const AUTHORITY_LABELS: Record<AuthorityType, string> = {
-  official_correction: "Official Correction",
-  final_policy: "Final Policy",
-  official_record: "Official Record",
-  draft_policy: "Draft Policy",
-  informal_message: "Informal Message",
+const AUTHORITY_META: Record<
+  AuthorityType,
+  { label: string; badgeClass: string }
+> = {
+  official_correction: {
+    label: "Official Correction",
+    badgeClass: "bg-[#8B5CF6]/14 text-[#7C3AED]",
+  },
+  final_policy: {
+    label: "Final Policy",
+    badgeClass: "bg-[#2563EB]/14 text-[#2563EB]",
+  },
+  official_record: {
+    label: "Official Record",
+    badgeClass: "bg-[#10B981]/14 text-[#059669]",
+  },
+  draft_policy: {
+    label: "Draft Policy",
+    badgeClass: "bg-[#F59E0B]/16 text-[#D97706]",
+  },
+  informal_message: {
+    label: "Informal Message",
+    badgeClass: "bg-[#F59E0B]/16 text-[#D97706]",
+  },
 };
 
 export function RecordDossier({
@@ -75,11 +93,13 @@ export function RecordDossier({
     <aside className="glass-panel flex h-full flex-col p-5">
       <div className="flex items-center justify-between border-b border-zinc-200/70 pb-3">
         <div className="flex items-center gap-2">
-          <FileText className="h-4 w-4 text-[#18181B]" />
-          <h2 className="text-sm font-semibold text-[#18181B]">Record Dossier</h2>
+          <FileText className="h-4 w-4 text-[#2563EB]" />
+          <h2 className="font-display text-sm font-bold text-[#18181B]">
+            Record Inspector
+          </h2>
         </div>
         <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#52525B]">
-          <Filter className="h-3 w-3" />
+          <Filter className="h-3 w-3 text-[#8B5CF6]" />
           Synced with 3D Vault
         </span>
       </div>
@@ -94,7 +114,7 @@ export function RecordDossier({
               onClick={() => setFilter(tab.key)}
               className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                 active
-                  ? "neu-pill-pressed text-[#18181B]"
+                  ? "neu-pill-pressed text-[#2563EB]"
                   : "neu-button text-[#52525B] hover:text-[#18181B]"
               }`}
             >
@@ -106,7 +126,7 @@ export function RecordDossier({
 
       <div className="mt-3 flex-1 space-y-2.5 overflow-y-auto pr-1 max-h-[540px]">
         {filteredDocs.length === 0 ? (
-          <div className="rounded-xl bg-[#F6F4EF]/75 p-4 text-center text-xs text-[#52525B]">
+          <div className="rounded-xl bg-[#FFFBF2]/80 p-4 text-center text-xs text-[#52525B]">
             No records match the current filter.
           </div>
         ) : (
@@ -122,10 +142,10 @@ export function RecordDossier({
             const proofHighlight =
               isCited && analysis
                 ? analysis.decision === "eligible"
-                  ? "border-[#059669]/50 bg-[#059669]/10"
+                  ? "border-[#10B981]/55 bg-[#ECFDF5]/85"
                   : analysis.decision === "ineligible"
-                    ? "border-[#DC2626]/50 bg-[#DC2626]/10"
-                    : "border-[#D97706]/50 bg-[#D97706]/10"
+                    ? "border-[#FF5A5F]/55 bg-[#FFF1F2]/85"
+                    : "border-[#F59E0B]/55 bg-[#FFFBEB]/85"
                 : "border-white/90 bg-white/80";
 
             return (
@@ -136,7 +156,7 @@ export function RecordDossier({
                 style={{ animationDelay: `${Math.min(idx, 12) * 28}ms` }}
                 className={`animate-fade-slide w-full rounded-2xl border p-3.5 text-left transition cursor-pointer ${proofHighlight} ${
                   isSelected
-                    ? "ring-2 ring-[#18181B] shadow-md"
+                    ? "ring-2 ring-[#2563EB] shadow-md"
                     : "hover:border-zinc-300"
                 }`}
               >
@@ -147,17 +167,21 @@ export function RecordDossier({
 
                   <div className="flex flex-wrap items-center gap-1.5">
                     {isCited && (
-                      <span className="rounded-full bg-[#18181B] px-2 py-0.5 text-[10px] font-semibold text-[#FFFFFF]">
+                      <span className="rounded-full bg-[#2563EB] px-2 py-0.5 text-[10px] font-bold text-white">
                         PROOF
                       </span>
                     )}
                     {classified && (
-                      <span className="rounded-full bg-[#F6F4EF] px-2 py-0.5 text-[10px] font-semibold text-[#52525B]">
-                        {AUTHORITY_LABELS[classified.authorityType]}
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          AUTHORITY_META[classified.authorityType].badgeClass
+                        }`}
+                      >
+                        {AUTHORITY_META[classified.authorityType].label}
                       </span>
                     )}
                     {isSuperseded && (
-                      <span className="rounded-full bg-[#DC2626]/12 px-2 py-0.5 text-[10px] font-semibold text-[#DC2626]">
+                      <span className="rounded-full bg-[#FF5A5F]/15 px-2 py-0.5 text-[10px] font-bold text-[#E11D48]">
                         {classified?.supersededBy
                           ? `Superseded by ${classified.supersededBy}`
                           : "Superseded"}

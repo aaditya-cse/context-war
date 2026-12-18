@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import dynamic from "next/dynamic";
 import { CaseControls } from "@/components/CaseControls";
 import { DecisionClayCard } from "@/components/DecisionClayCard";
+import { DrivePosterCard } from "@/components/DrivePosterCard";
 import { HeroBanner } from "@/components/HeroBanner";
 import { RecordDossier } from "@/components/RecordDossier";
 import { TEST_CASES, type ContextWarTestCase } from "@/data/testCases";
@@ -14,7 +15,7 @@ const EvidenceVault3D = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-full min-h-[420px] items-center justify-center rounded-2xl bg-[#F6F4EF] text-xs font-medium text-[#52525B]">
+      <div className="flex h-full min-h-[420px] items-center justify-center rounded-2xl bg-[#FFFBF2] text-xs font-medium text-[#52525B]">
         Initializing 3D Evidence Vault...
       </div>
     ),
@@ -121,26 +122,37 @@ export default function ContextWarCommandDesk() {
   return (
     <main className="min-h-screen px-4 py-6 text-[#18181B] sm:px-6 lg:px-8">
       <div className="mx-auto flex max-w-7xl flex-col gap-6">
-        {/* Hero Entry Banner & Minimal Proof Pipeline Strip */}
+        {/* Hero Swiss-Style Campus Poster Banner */}
         <HeroBanner
           isAnalyzing={isAnalyzing}
           onRunNexaDemo={handleRunNexaDemo}
           onRunRandomTrap={handleRunRandomTrap}
         />
 
-        {/* Neumorphic Case Controls */}
-        <CaseControls
-          presets={TEST_CASES}
-          activeCaseId={activeRequest.case_id}
-          activeRequest={activeRequest}
-          isCustomCase={activePreset === null}
-          isAnalyzing={isAnalyzing}
-          onSelectPreset={handleSelectPreset}
-          onLoadCustomCase={handleLoadCustomCase}
-          onAnalyze={() => void runAnalysisFor(activeRequest)}
-        />
+        {/* Controls + Active Placement Drive Mini-Poster */}
+        <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-8">
+            <CaseControls
+              presets={TEST_CASES}
+              activeCaseId={activeRequest.case_id}
+              activeRequest={activeRequest}
+              isCustomCase={activePreset === null}
+              isAnalyzing={isAnalyzing}
+              onSelectPreset={handleSelectPreset}
+              onLoadCustomCase={handleLoadCustomCase}
+              onAnalyze={() => void runAnalysisFor(activeRequest)}
+            />
+          </div>
+          <div className="lg:col-span-4">
+            <DrivePosterCard
+              activePreset={activePreset}
+              activeRequest={activeRequest}
+              analysis={analysis}
+            />
+          </div>
+        </section>
 
-        {/* Claymorphic Verdict, Score Gauge, Proof Compression & Authority Hierarchy */}
+        {/* Pastel Claymorphic KPI Cards & Authority Legend Poster Strip */}
         <DecisionClayCard
           analysis={analysis}
           activePreset={activePreset}
@@ -150,7 +162,7 @@ export default function ContextWarCommandDesk() {
           onSelectRecord={setSelectedId}
         />
 
-        {/* Split Workspace: 3D Evidence Vault + Glassmorphic Record Dossier */}
+        {/* Split Workspace: 3D Evidence Vault + Frosted Glass Record Inspector */}
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="neu-surface overflow-hidden p-2 lg:col-span-7 xl:col-span-8">
             <div className="h-[460px] w-full lg:h-[640px]">

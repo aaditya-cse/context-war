@@ -15,72 +15,66 @@ export function HeroBanner({
   onRunRandomTrap,
 }: HeroBannerProps) {
   return (
-    <section className="clay-card relative overflow-hidden p-6 sm:p-8 animate-fade-slide">
-      {/* Subtle Daylight Geometric Grid / Mesh SVG Background */}
+    <section className="clay-card relative overflow-hidden border-2 border-[#18181B]/10 p-6 sm:p-8 animate-fade-slide">
+      {/* Swiss Colour-Block Accent Ribbon */}
+      <div className="absolute inset-x-0 top-0 flex h-2">
+        <div className="flex-1 bg-[#2563EB]" />
+        <div className="flex-1 bg-[#10B981]" />
+        <div className="flex-1 bg-[#F59E0B]" />
+        <div className="flex-1 bg-[#8B5CF6]" />
+        <div className="flex-1 bg-[#FF5A5F]" />
+      </div>
+
+      {/* Subtle Geometric Poster Grid SVG */}
       <svg
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.42]"
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.45]"
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
           <pattern
-            id="editorial-grid"
-            width="36"
-            height="36"
+            id="swiss-poster-grid"
+            width="32"
+            height="32"
             patternUnits="userSpaceOnUse"
           >
             <path
-              d="M 36 0 L 0 0 0 36"
+              d="M 32 0 L 0 0 0 32"
               fill="none"
-              stroke="#D6CFC2"
+              stroke="#E5DEC9"
               strokeWidth="0.7"
             />
           </pattern>
-          <radialGradient id="editorial-mesh" cx="85%" cy="20%" r="60%">
-            <stop offset="0%" stopColor="#D1FAE5" stopOpacity="0.55" />
-            <stop offset="55%" stopColor="#FDE8D7" stopOpacity="0.3" />
-            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-          </radialGradient>
         </defs>
-        <rect width="100%" height="100%" fill="url(#editorial-grid)" />
-        <rect width="100%" height="100%" fill="url(#editorial-mesh)" />
+        <rect width="100%" height="100%" fill="url(#swiss-poster-grid)" />
       </svg>
 
-      <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+      <div className="relative z-10 flex flex-col gap-6 pt-2 lg:flex-row lg:items-center lg:justify-between">
         <div className="max-w-2xl space-y-3">
-          <div
-            className="inline-flex items-center gap-2 rounded-full border border-zinc-200/90 bg-[#F6F4EF]/90 px-3 py-1 font-mono text-[11px] font-semibold tracking-wider text-[#52525B] animate-fade-slide"
-            style={{ animationDelay: "40ms" }}
-          >
-            <span className="h-2 w-2 rounded-full bg-[#059669]" />
-            <span>CONTEXT WAR // Minimal Proof Engine</span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#2563EB] px-3 py-1 font-mono text-[11px] font-bold tracking-wider text-white shadow-xs">
+              CONTEXT WAR // PLACEMENT OFFICE BRIEF
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-md border-2 border-[#FF5A5F] bg-[#FF5A5F]/10 px-2.5 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-widest text-[#FF5A5F] -rotate-2">
+              LIVE HACKATHON BUILD
+            </span>
           </div>
 
-          <h1
-            className="text-2xl font-bold tracking-tight text-[#18181B] sm:text-4xl animate-fade-slide"
-            style={{ animationDelay: "90ms" }}
-          >
-            Cut Through 30 Noisy Records to the Exact Legal Proof.
+          <h1 className="font-display text-3xl font-bold tracking-tight text-[#18181B] sm:text-4xl">
+            Campus Placement &amp; Minimal Proof Command Desk
           </h1>
 
-          <p
-            className="text-sm leading-relaxed text-[#52525B] animate-fade-slide"
-            style={{ animationDelay: "140ms" }}
-          >
-            Resolves official corrigenda, supersedes drafts and informal rumors, and
-            isolates the strict minimal evidence set (1–5 IDs) in an interactive 3D
-            Evidence Vault.
+          <p className="text-sm leading-relaxed text-[#52525B]">
+            Separates approved policies and official corrigenda from draft traps and
+            rumors—pinpointing the exact 1–5 proof IDs across 30 noisy records.
           </p>
 
-          <div
-            className="flex flex-wrap items-center gap-3 pt-1 animate-fade-slide"
-            style={{ animationDelay: "190ms" }}
-          >
+          <div className="flex flex-wrap items-center gap-3 pt-1">
             <button
               type="button"
               onClick={onRunNexaDemo}
               disabled={isAnalyzing}
-              className="neu-button inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-[#059669] disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-[#2563EB]/25 transition hover:bg-[#1D4ED8] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
             >
               <Play className="h-3.5 w-3.5 fill-current" />
               <span>{isAnalyzing ? "Analyzing..." : "Run Nexa Demo"}</span>
@@ -90,144 +84,67 @@ export function HeroBanner({
               type="button"
               onClick={onRunRandomTrap}
               disabled={isAnalyzing}
-              className="neu-button inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#18181B] disabled:opacity-60"
+              className="neu-button inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-[#18181B] disabled:opacity-60"
             >
-              <Shuffle className="h-3.5 w-3.5 text-[#D97706]" />
+              <Shuffle className="h-3.5 w-3.5 text-[#8B5CF6]" />
               <span>Load Random Trap Case</span>
             </button>
           </div>
         </div>
 
-        {/* How Minimal Proof Works Visual Strip */}
-        <div
-          className="glass-panel flex flex-col gap-3 p-4 sm:flex-row sm:items-center lg:max-w-md animate-fade-slide"
-          style={{ animationDelay: "220ms" }}
-        >
-          {/* Step 1: 30 Records */}
+        {/* Geometric Swiss SVG Illustration: Document Stack -> Magnifying Prism -> 30->5 Funnel */}
+        <div className="glass-panel flex flex-col gap-3 p-4 sm:flex-row sm:items-center lg:max-w-lg">
+          {/* 1. Document Stack */}
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F6F4EF] border border-zinc-200/80">
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-              >
-                <rect x="4" y="4" width="12" height="14" rx="2" stroke="#52525B" strokeWidth="1.6" />
-                <rect x="8" y="6" width="12" height="14" rx="2" fill="#FFFFFF" stroke="#18181B" strokeWidth="1.6" />
-                <path d="M11 11h6M11 14h4" stroke="#059669" strokeWidth="1.6" strokeLinecap="round" />
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] border border-[#2563EB]/25">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3" y="3" width="12" height="14" rx="2" fill="#DBEAFE" stroke="#2563EB" strokeWidth="1.5" />
+                <rect x="7" y="6" width="13" height="15" rx="2" fill="#FFFFFF" stroke="#18181B" strokeWidth="1.6" />
+                <path d="M10 11h7M10 14h5" stroke="#2563EB" strokeWidth="1.6" strokeLinecap="round" />
               </svg>
             </div>
             <div>
               <div className="font-mono text-xs font-bold text-[#18181B]">30 Records</div>
-              <div className="text-[11px] text-[#52525B]">D1..D30 packet</div>
+              <div className="text-[11px] text-[#52525B]">D1..D30 Stack</div>
             </div>
           </div>
 
-          {/* Animated Flow Arrow */}
-          <svg
-            width="28"
-            height="14"
-            viewBox="0 0 28 14"
-            className="hidden shrink-0 sm:block"
-            aria-hidden="true"
-          >
-            <path
-              d="M2 7h22"
-              stroke="#059669"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              className="animate-dash-flow"
-            />
-            <path
-              d="M20 3l4 4-4 4"
-              fill="none"
-              stroke="#059669"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
+          <svg width="24" height="12" viewBox="0 0 24 12" className="hidden shrink-0 sm:block" aria-hidden="true">
+            <path d="M2 6h18" stroke="#2563EB" strokeWidth="1.8" className="animate-dash-flow" />
+            <path d="M16 2l4 4-4 4" fill="none" stroke="#2563EB" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
 
-          {/* Step 2: Authority Filter */}
+          {/* 2. Magnifying Prism */}
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F6F4EF] border border-zinc-200/80">
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M4 5h16l-6 7v5l-4 2v-7L4 5z"
-                  fill="#FFFFFF"
-                  stroke="#18181B"
-                  strokeWidth="1.6"
-                  strokeLinejoin="round"
-                />
-                <circle cx="18" cy="17" r="3" fill="#D97706" />
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F5F3FF] border border-[#8B5CF6]/25">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <polygon points="12,3 21,18 3,18" fill="#EDE9FE" stroke="#8B5CF6" strokeWidth="1.6" strokeLinejoin="round" />
+                <circle cx="12" cy="13" r="3.2" fill="#FFFFFF" stroke="#18181B" strokeWidth="1.5" />
+                <path d="M14.5 15.5L17 18" stroke="#18181B" strokeWidth="1.6" strokeLinecap="round" />
               </svg>
             </div>
             <div>
-              <div className="font-mono text-xs font-bold text-[#18181B]">Authority Filter</div>
-              <div className="text-[11px] text-[#52525B]">Drops drafts/rumors</div>
+              <div className="font-mono text-xs font-bold text-[#18181B]">Authority Prism</div>
+              <div className="text-[11px] text-[#52525B]">Drops Traps</div>
             </div>
           </div>
 
-          {/* Animated Flow Arrow */}
-          <svg
-            width="28"
-            height="14"
-            viewBox="0 0 28 14"
-            className="hidden shrink-0 sm:block"
-            aria-hidden="true"
-          >
-            <path
-              d="M2 7h22"
-              stroke="#059669"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              className="animate-dash-flow"
-            />
-            <path
-              d="M20 3l4 4-4 4"
-              fill="none"
-              stroke="#059669"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
+          <svg width="24" height="12" viewBox="0 0 24 12" className="hidden shrink-0 sm:block" aria-hidden="true">
+            <path d="M2 6h18" stroke="#10B981" strokeWidth="1.8" className="animate-dash-flow" />
+            <path d="M16 2l4 4-4 4" fill="none" stroke="#10B981" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
 
-          {/* Step 3: <=5 Proof IDs */}
+          {/* 3. 30 -> <=5 Funnel */}
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#059669]/12 border border-[#059669]/30">
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M12 3l7 3v5c0 4.5-3 8.2-7 9.8C8 19.2 5 15.5 5 11V6l7-3z"
-                  fill="#FFFFFF"
-                  stroke="#059669"
-                  strokeWidth="1.7"
-                />
-                <path
-                  d="M9 12l2 2 4-4"
-                  stroke="#059669"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ECFDF5] border border-[#10B981]/30">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 5h16l-6 7v6l-4 2v-8L4 5z" fill="#D1FAE5" stroke="#10B981" strokeWidth="1.6" strokeLinejoin="round" />
+                <circle cx="12" cy="19" r="2" fill="#10B981" />
               </svg>
             </div>
             <div>
-              <div className="font-mono text-xs font-bold text-[#059669]">&le;5 Proof IDs</div>
-              <div className="text-[11px] text-[#52525B]">Minimal set</div>
+              <div className="font-mono text-xs font-bold text-[#10B981]">30 &rarr; &le;5 IDs</div>
+              <div className="text-[11px] text-[#52525B]">Minimal Proof</div>
             </div>
           </div>
         </div>

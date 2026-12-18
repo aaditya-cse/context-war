@@ -1,47 +1,54 @@
 @import "tailwindcss";
 
 :root {
-  --canvas-alabaster: #F6F4EF;
+  --canvas-cream: #FFFBF2;
   --surface-ivory: #FFFFFF;
   --ink-charcoal: #18181B;
   --ink-muted: #52525B;
-  --accent-emerald: #059669;
-  --accent-crimson: #DC2626;
-  --accent-amber: #D97706;
 
-  --background: var(--canvas-alabaster);
+  /* Vibrant Swiss Campus Poster Accents */
+  --accent-cobalt: #2563EB;
+  --accent-coral: #FF5A5F;
+  --accent-marigold: #F59E0B;
+  --accent-emerald: #10B981;
+  --accent-plum: #8B5CF6;
+
+  --background: var(--canvas-cream);
   --foreground: var(--ink-charcoal);
 
-  /* Neumorphic shadow tokens tuned for Warm Alabaster (#F6F4EF) */
-  --neu-shadow-light: rgba(255, 255, 255, 0.96);
-  --neu-shadow-dark: rgba(206, 199, 185, 0.68);
-  --neu-border: rgba(224, 219, 208, 0.78);
+  /* Neumorphic shadow tokens tuned for Warm Cream Paper (#FFFBF2) */
+  --neu-shadow-light: rgba(255, 255, 255, 0.98);
+  --neu-shadow-dark: rgba(214, 203, 182, 0.68);
+  --neu-border: rgba(226, 217, 198, 0.85);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-alabaster: var(--canvas-alabaster);
-  --color-ivory: var(--surface-ivory);
-  --color-charcoal: var(--ink-charcoal);
+  --color-cream: var(--canvas-cream);
+  --color-cobalt: var(--accent-cobalt);
+  --color-coral: var(--accent-coral);
+  --color-marigold: var(--accent-marigold);
   --color-emerald: var(--accent-emerald);
-  --color-crimson: var(--accent-crimson);
-  --color-amber: var(--accent-amber);
+  --color-plum: var(--accent-plum);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-display);
 }
 
-/* Daylight Editorial base — strictly light mode */
 html {
   color-scheme: light;
 }
 
 body {
-  background-color: var(--canvas-alabaster);
+  background-color: var(--canvas-cream);
   background-image:
-    radial-gradient(circle at 12% 10%, rgba(253, 232, 215, 0.42) 0%, transparent 42%),
-    radial-gradient(circle at 86% 14%, rgba(209, 250, 229, 0.34) 0%, transparent 40%),
-    radial-gradient(circle at 72% 84%, rgba(219, 234, 254, 0.32) 0%, transparent 44%);
+    radial-gradient(rgba(37, 99, 235, 0.09) 1px, transparent 1px),
+    radial-gradient(circle at 8% 12%, rgba(254, 243, 199, 0.65) 0%, transparent 38%),
+    radial-gradient(circle at 90% 10%, rgba(209, 250, 229, 0.55) 0%, transparent 36%),
+    radial-gradient(circle at 82% 85%, rgba(237, 233, 254, 0.55) 0%, transparent 40%),
+    radial-gradient(circle at 18% 82%, rgba(255, 228, 230, 0.45) 0%, transparent 38%);
+  background-size: 22px 22px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
   background-attachment: fixed;
   color: var(--ink-charcoal);
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -49,21 +56,25 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Soft Tactile Neumorphism */
+.font-display {
+  font-family: var(--font-display), var(--font-geist-sans), ui-sans-serif, sans-serif;
+}
+
+/* Soft Tactile Neumorphism on Warm Cream (#FFFBF2) */
 .neu-surface {
-  background-color: rgba(246, 244, 239, 0.92);
+  background-color: rgba(255, 251, 242, 0.94);
   border: 1px solid var(--neu-border);
-  border-radius: 1.25rem;
+  border-radius: 1.35rem;
   box-shadow:
     9px 9px 20px var(--neu-shadow-dark),
     -9px -9px 20px var(--neu-shadow-light);
 }
 
 .neu-button {
-  background-color: var(--canvas-alabaster);
+  background-color: var(--canvas-cream);
   color: var(--ink-charcoal);
   border: 1px solid var(--neu-border);
-  border-radius: 0.85rem;
+  border-radius: 0.9rem;
   box-shadow:
     5px 5px 12px var(--neu-shadow-dark),
     -5px -5px 12px var(--neu-shadow-light);
@@ -76,7 +87,7 @@ body {
 }
 
 .neu-button:hover {
-  background-color: #FAF8F4;
+  background-color: #FFFFFF;
   box-shadow:
     6px 6px 15px var(--neu-shadow-dark),
     -6px -6px 15px var(--neu-shadow-light);
@@ -91,24 +102,24 @@ body {
 }
 
 .neu-pill-pressed {
-  background-color: #EDE9E0;
+  background-color: #F2EBD9;
   color: var(--ink-charcoal);
-  border: 1px solid rgba(206, 199, 185, 0.8);
+  border: 1px solid rgba(206, 194, 170, 0.85);
   box-shadow:
-    inset 3px 3px 7px rgba(198, 190, 175, 0.72),
-    inset -3px -3px 7px rgba(255, 255, 255, 0.9);
+    inset 3px 3px 7px rgba(196, 184, 160, 0.72),
+    inset -3px -3px 7px rgba(255, 255, 255, 0.95);
 }
 
-/* Buoyant Rounded Claymorphism with Dual Inner-Top Highlight & Warm Outer Shadow */
+/* Buoyant Pastel-Tinted Claymorphism */
 .clay-card {
   background-color: var(--surface-ivory);
   border-radius: 24px;
   border: 1px solid rgba(255, 255, 255, 0.98);
   box-shadow:
-    0 20px 40px -12px rgba(176, 168, 152, 0.3),
-    0 8px 18px -6px rgba(176, 168, 152, 0.2),
+    0 20px 40px -12px rgba(176, 166, 146, 0.28),
+    0 8px 18px -6px rgba(176, 166, 146, 0.18),
     inset 0 3px 6px rgba(255, 255, 255, 1),
-    inset 0 -5px 12px rgba(232, 226, 214, 0.48);
+    inset 0 -5px 12px rgba(235, 227, 212, 0.45);
   transition:
     transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -117,29 +128,65 @@ body {
 .clay-card:hover {
   transform: translateY(-3px);
   box-shadow:
-    0 26px 48px -12px rgba(176, 168, 152, 0.36),
-    0 10px 20px -6px rgba(176, 168, 152, 0.24),
+    0 26px 48px -12px rgba(176, 166, 146, 0.35),
+    0 10px 20px -6px rgba(176, 166, 146, 0.22),
     inset 0 3px 6px rgba(255, 255, 255, 1),
-    inset 0 -5px 12px rgba(232, 226, 214, 0.48);
+    inset 0 -5px 12px rgba(235, 227, 212, 0.45);
 }
 
-/* Frosted Translucent Glassmorphism with Specular Sheen */
+.clay-cobalt {
+  background: linear-gradient(155deg, #FFFFFF 0%, #EFF6FF 100%);
+  box-shadow:
+    0 20px 38px -12px rgba(37, 99, 235, 0.18),
+    0 6px 16px -6px rgba(37, 99, 235, 0.12),
+    inset 0 3px 6px rgba(255, 255, 255, 1),
+    inset 0 -5px 12px rgba(219, 234, 254, 0.55);
+}
+
+.clay-emerald {
+  background: linear-gradient(155deg, #FFFFFF 0%, #ECFDF5 100%);
+  box-shadow:
+    0 20px 38px -12px rgba(16, 185, 129, 0.18),
+    0 6px 16px -6px rgba(16, 185, 129, 0.12),
+    inset 0 3px 6px rgba(255, 255, 255, 1),
+    inset 0 -5px 12px rgba(209, 250, 229, 0.55);
+}
+
+.clay-plum {
+  background: linear-gradient(155deg, #FFFFFF 0%, #F5F3FF 100%);
+  box-shadow:
+    0 20px 38px -12px rgba(139, 92, 246, 0.18),
+    0 6px 16px -6px rgba(139, 92, 246, 0.12),
+    inset 0 3px 6px rgba(255, 255, 255, 1),
+    inset 0 -5px 12px rgba(237, 233, 254, 0.55);
+}
+
+.clay-marigold {
+  background: linear-gradient(155deg, #FFFFFF 0%, #FFFBEB 100%);
+  box-shadow:
+    0 20px 38px -12px rgba(245, 158, 11, 0.18),
+    0 6px 16px -6px rgba(245, 158, 11, 0.12),
+    inset 0 3px 6px rgba(255, 255, 255, 1),
+    inset 0 -5px 12px rgba(254, 243, 199, 0.55);
+}
+
+/* Frosted Translucent Glassmorphism */
 .glass-panel {
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.78) 0%,
-    rgba(255, 255, 255, 0.64) 100%
+    rgba(255, 255, 255, 0.8) 0%,
+    rgba(255, 255, 255, 0.68) 100%
   );
-  backdrop-filter: blur(22px) saturate(150%);
-  -webkit-backdrop-filter: blur(22px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(22px) saturate(155%);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
   border-radius: 1.5rem;
   box-shadow:
-    0 16px 36px -10px rgba(160, 152, 136, 0.22),
+    0 18px 36px -10px rgba(160, 150, 134, 0.2),
     inset 0 1px 1px rgba(255, 255, 255, 0.96);
 }
 
-/* Entry & Staggered Micro-Animations */
+/* Poster Animations */
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
@@ -151,6 +198,21 @@ body {
   }
 }
 
+@keyframes stampSlam {
+  0% {
+    opacity: 0;
+    transform: scale(2.1) rotate(-18deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.92) rotate(-7deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-8deg);
+  }
+}
+
 @keyframes dashFlow {
   to {
     stroke-dashoffset: -24;
@@ -159,6 +221,10 @@ body {
 
 .animate-fade-slide {
   animation: fadeSlideUp 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-stamp-slam {
+  animation: stampSlam 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-dash-flow {

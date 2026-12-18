@@ -23,12 +23,12 @@ export function ScoreGaugeSVG({
 
   const strokeColor =
     total === null
-      ? "#D6CFC2"
+      ? "#E2D9C6"
       : total >= 90
-        ? "#059669"
+        ? "#10B981"
         : total >= 60
-          ? "#D97706"
-          : "#DC2626";
+          ? "#F59E0B"
+          : "#FF5A5F";
 
   return (
     <div className="flex items-center gap-4">
@@ -46,7 +46,7 @@ export function ScoreGaugeSVG({
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="#ECE7DD"
+            stroke="#EDE6D6"
             strokeWidth={strokeWidth}
           />
           <circle
@@ -60,7 +60,8 @@ export function ScoreGaugeSVG({
             strokeDasharray={circumference}
             strokeDashoffset={offset}
             style={{
-              transition: "stroke-dashoffset 700ms cubic-bezier(0.22, 1, 0.36, 1), stroke 300ms ease",
+              transition:
+                "stroke-dashoffset 700ms cubic-bezier(0.22, 1, 0.36, 1), stroke 300ms ease",
             }}
           />
         </svg>
@@ -75,18 +76,18 @@ export function ScoreGaugeSVG({
       </div>
 
       <div className="flex-1 space-y-2 text-xs">
-        <div className="rounded-xl bg-[#F6F4EF] px-3 py-2 border border-zinc-200/70">
+        <div className="rounded-xl border border-[#2563EB]/20 bg-white/85 px-3 py-2">
           <div className="flex items-center justify-between text-[#52525B]">
             <span>Decision</span>
-            <span className="font-mono font-bold text-[#18181B]">
+            <span className="font-mono font-bold text-[#2563EB]">
               {total !== null ? decisionScore : "--"} / 40
             </span>
           </div>
         </div>
-        <div className="rounded-xl bg-[#F6F4EF] px-3 py-2 border border-zinc-200/70">
+        <div className="rounded-xl border border-[#10B981]/20 bg-white/85 px-3 py-2">
           <div className="flex items-center justify-between text-[#52525B]">
             <span>Evidence F1</span>
-            <span className="font-mono font-bold text-[#18181B]">
+            <span className="font-mono font-bold text-[#10B981]">
               {total !== null ? evidenceScore : "--"} / 60
             </span>
           </div>

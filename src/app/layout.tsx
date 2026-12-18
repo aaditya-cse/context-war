@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -12,10 +12,16 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-display",
+  subsets: ["latin"],
+  weight: ["600", "700"],
+});
+
 export const metadata: Metadata = {
-  title: "Context War — Evidence Vault & Authority Engine",
+  title: "Context War — Campus Placement & Minimal Proof Command Desk",
   description:
-    "Daylight Editorial 3D Evidence Vault and 3-stage authority-hierarchy reasoning desk for Context War.",
+    "Swiss-style Campus Poster Command Desk, 3D Evidence Vault, and 3-stage authority-hierarchy reasoning engine.",
 };
 
 export default function RootLayout({
@@ -26,9 +32,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-[#F6F4EF] text-[#18181B]">{children}</body>
+      <body className="min-h-full bg-[#FFFBF2] text-[#18181B]">{children}</body>
     </html>
   );
 }
