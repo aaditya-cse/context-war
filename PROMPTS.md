@@ -1,0 +1,44 @@
+# Context War — Engineering & Prompting Iterations
+
+This document captures the concrete engineering and prompting iterations behind the Context War 3-stage reasoning pipeline.
+
+## 1. Why Naive 1-Shot Prompting Fails
+
+When asking an LLM in a single prompt to read 30 noisy records and output `{ decision, evidence }`, three recurring failure modes directly penalize the hackathon score:
+
+1. **Draft & Informal Rumor Traps**:
+   - Unapproved drafts (e.g., `D2: Draft Placement Policy 7.5 CGPA`) or informal messages (e.g., `D7: Email from Senior Student`) often sound authoritative or sit near the top of the context.
+   - A 1-shot prompt frequently flips `eligible -> ineligible` (losing all **40** decision points) or cites the draft alongside the final policy.
+2. **Over-Citing Passing Criteria on `ineligible` Cases**:
+   - Under the scoring formula `40 + 120 * matching_IDs / (submitted_count + expected_count)`, citing extra IDs reduces precision.
+   - For example, on a 2-ID disqualifier (`expected_count = 2`), citing the policy + disqualifier + 1 passing record (`submitted_count = 3`) drops the evidence score from **60** to `120 * 2 / (3 + 2) = 48` (**88/100** instead of **100/100**).
+   - Similarly, on the 3-ID Nexa/Asha demo (`D1, D3, D5`), citing 2 extra records (`D2, D4`) drops the score to `40 + 120 * 3 / (5 + 3) = 85/100`.
+3. **Invalid Output Formats**:
+   - Returning `0` IDs, `>5` IDs, duplicate IDs, or hallucinated IDs results in an immediate **0/100** score.
+
+## 2. The 3-Stage Solution (`analyzer.ts` + `guardrail.ts`)
+
+To eliminate these failure modes, reasoning was split into LLM extraction followed by deterministic proof selection and post-validation:
+
+- **Stage 1 (`analyzer.ts` — Structured JSON Extraction)**:
+  - The LLM is constrained (`temperature: 0`, JSON mode) to classify only relevant records using a strict 5-tier authority hierarchy:
+    `official_correction (4) > final_policy (3) > official_record (2) > draft_policy (1) > informal_message (0)`.
+  - It explicitly marks `supersededIds` and maps each `policyRule` to `satisfiedByRecordId`, `violatedByRecordId`, `conflictRecordIds`, or `missing`.
+- **Stage 2 (`selectMinimalProof` — Deterministic Minimal Proof Selection)**:
+  - Discards all `draft_policy`, `informal_message`, and `isSuperseded` records before any decision is made.
+  - Enforces strict minimality:
+    - **Conflict (`insufficient_info`)**: cites only the active policy + conflicting equal-authority IDs.
+    - **Disqualifier (`ineligible`)**: cites **strictly 2 IDs** (`policyId` + first proven `violatedByRecordId`), never passing criteria.
+    - **Missing criterion (`insufficient_info`)**: cites active policy + established active records showing the gap.
+    - **Eligible (`eligible`)**: cites active policy + exact proving records, deduplicated.
+- **Stage 3 (`applyGuardrail` in `guardrail.ts`)**:
+  - Guarantees valid `Decision` enum, filters to real input document IDs, deduplicates, and enforces `1 <= evidence.length <= 5`.
+
+## 3. Benchmark & Score Progression
+
+| Iteration / Scenario | Behavior | Score (`scorer.ts`) |
+| --- | --- | --- |
+| Over-citing demo (`D1, D3, D5` + 2 extras) | Cites draft/noise alongside proof | `85 / 100` |
+| Under-citing demo (`D1, D3` only) | Misses `D5` backlog proof | `88 / 100` |
+| Invalid output (duplicates / 6 IDs / 0 IDs) | Violates guardrail constraints | `0 / 100` |
+| **3-Stage Pipeline (Stage 2+3 across 12 cases)** | Strict minimal proof + authority filtering | **`100.00 / 100`** |

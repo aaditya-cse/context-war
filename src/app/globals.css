@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+:root {
+  --canvas-alabaster: #F6F4EF;
+  --surface-ivory: #FFFFFF;
+  --ink-charcoal: #18181B;
+  --ink-muted: #52525B;
+  --accent-emerald: #059669;
+  --accent-crimson: #DC2626;
+  --accent-amber: #D97706;
+
+  --background: var(--canvas-alabaster);
+  --foreground: var(--ink-charcoal);
+
+  /* Neumorphic shadow tokens tuned for Warm Alabaster (#F6F4EF) */
+  --neu-shadow-light: rgba(255, 255, 255, 0.92);
+  --neu-shadow-dark: rgba(212, 206, 194, 0.65);
+  --neu-border: rgba(224, 219, 208, 0.7);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-alabaster: var(--canvas-alabaster);
+  --color-ivory: var(--surface-ivory);
+  --color-charcoal: var(--ink-charcoal);
+  --color-emerald: var(--accent-emerald);
+  --color-crimson: var(--accent-crimson);
+  --color-amber: var(--accent-amber);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+/* Daylight Editorial base — strictly light mode */
+html {
+  color-scheme: light;
+}
+
+body {
+  background-color: var(--canvas-alabaster);
+  color: var(--ink-charcoal);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Soft Tactile Neumorphism */
+.neu-surface {
+  background-color: var(--canvas-alabaster);
+  border: 1px solid var(--neu-border);
+  border-radius: 1rem;
+  box-shadow:
+    8px 8px 18px var(--neu-shadow-dark),
+    -8px -8px 18px var(--neu-shadow-light);
+}
+
+.neu-button {
+  background-color: var(--canvas-alabaster);
+  color: var(--ink-charcoal);
+  border: 1px solid var(--neu-border);
+  border-radius: 0.75rem;
+  box-shadow:
+    5px 5px 12px var(--neu-shadow-dark),
+    -5px -5px 12px var(--neu-shadow-light);
+  transition:
+    box-shadow 180ms ease,
+    transform 180ms ease,
+    background-color 180ms ease;
+  cursor: pointer;
+}
+
+.neu-button:hover {
+  background-color: #F9F7F3;
+  box-shadow:
+    6px 6px 14px var(--neu-shadow-dark),
+    -6px -6px 14px var(--neu-shadow-light);
+  transform: translateY(-1px);
+}
+
+.neu-button:active {
+  box-shadow:
+    inset 3px 3px 7px var(--neu-shadow-dark),
+    inset -3px -3px 7px var(--neu-shadow-light);
+  transform: translateY(0);
+}
+
+/* Buoyant Rounded Claymorphism with Subtle Inner Highlight */
+.clay-card {
+  background-color: var(--surface-ivory);
+  border-radius: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 18px 36px -10px rgba(176, 168, 152, 0.28),
+    0 6px 14px -4px rgba(176, 168, 152, 0.18),
+    inset 0 2px 4px rgba(255, 255, 255, 1),
+    inset 0 -4px 10px rgba(232, 227, 217, 0.45);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.clay-card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 22px 42px -10px rgba(176, 168, 152, 0.34),
+    0 8px 16px -4px rgba(176, 168, 152, 0.22),
+    inset 0 2px 4px rgba(255, 255, 255, 1),
+    inset 0 -4px 10px rgba(232, 227, 217, 0.45);
+}
+
+/* Frosted Translucent Glassmorphism */
+.glass-panel {
+  background-color: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 1.25rem;
+  box-shadow:
+    0 12px 30px -8px rgba(160, 152, 136, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}

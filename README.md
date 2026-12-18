@@ -1,0 +1,110 @@
+# Context War — Evidence Vault & Authority Engine
+
+An interactive **Daylight Editorial Multi-Morphism** Command Desk and 3-stage authority-resolution engine built with Next.js (App Router, TypeScript, Tailwind CSS) and React Three Fiber (`@react-three/fiber`, `@react-three/drei`).
+
+Context War evaluates a 30-record document packet containing final policies, unapproved drafts, official corrigenda, informal rumors, and unrelated noise—returning a deterministic eligibility verdict (`eligible | ineligible | insufficient_info`) backed by the **strict minimal proof set** (`1–5` document IDs).
+
+## 3-Stage Reasoning Architecture
+
+```text
+30-Record Packet (D1..D30)
+        │
+        ▼
+┌───────────────────────────────────────────────────────────────────┐
+│ Stage 1: LLM Authority & Supersession Extractor (analyzer.ts)     │
+│ • Structured JSON via Gemini / OpenAI                             │
+│ • Ranks: official_correction (4) > final_policy (3) >             │
+│          official_record (2) > draft_policy (1) > informal (0)    │
+│ • Extracts active policy rules, student facts, & supersessions    │
+└───────────────────────────────────────────────────────────────────┘
+        │
+        ▼
+┌───────────────────────────────────────────────────────────────────┐
+│ Stage 2: Minimal Proof Selector (analyzer.ts)                     │
+│ • Drops draft_policy, informal_message, & superseded records      │
+│ • Equal-authority conflict  ──▶ insufficient_info (policy+conflict)│
+│ • Proven disqualifier       ──▶ ineligible (policy + 1st proof)   │
+│ • Missing required record   ──▶ insufficient_info (policy+gap)    │
+│ • All criteria satisfied    ──▶ eligible (policy + exact proofs)  │
+└───────────────────────────────────────────────────────────────────┘
+        │
+        ▼
+┌───────────────────────────────────────────────────────────────────┐
+│ Stage 3: Deterministic Guardrail (guardrail.ts)                   │
+│ • Validates decision enum                                         │
+│ • Filters to valid input document IDs & deduplicates              │
+│ • Enforces 1 <= evidence.length <= 5                              │
+└───────────────────────────────────────────────────────────────────┘
+```
+
+## API Specification
+
+### `POST /api/context-war`
+
+Returns strictly `{ decision, evidence }` matching the hackathon specification.
+
+#### Request Example
+
+```json
+{
+  "case_id": "case-01-nexa-asha-demo",
+  "question": "Is Asha Verma eligible for the Nexa Systems campus placement drive?",
+  "documents": [
+    {
+      "id": "D1",
+      "text": "Final Placement Policy (Approved by Dean of Placements): To be eligible for Nexa Systems, a student must have a cumulative CGPA >= 7.0 and 0 active backlogs."
+    },
+    {
+      "id": "D2",
+      "text": "Draft Placement Policy (v0.4 DRAFT - Unapproved): Proposed criteria for Nexa Systems would raise the minimum CGPA requirement to 7.5 and 0 active backlogs."
+    },
+    {
+      "id": "D3",
+      "text": "Official Registrar Grade Sheet: Asha Verma (Roll 22CS041) holds a verified cumulative CGPA of 7.20."
+    },
+    {
+      "id": "D5",
+      "text": "Official Examination Cell Backlog Ledger: Asha Verma (Roll 22CS041) has 0 active backlogs."
+    }
+  ]
+}
+```
+
+#### Response Example
+
+```json
+{
+  "decision": "eligible",
+  "evidence": ["D1", "D3", "D5"]
+}
+```
+
+### `POST /api/analyze`
+
+Returns the full `AnalysisResult` (`decision`, `evidence`, `classifiedRecords`, `supersededIds`, `reasoningSummary`) used by the 3D Evidence Vault and Record Dossier UI.
+
+## Local Setup
+
+1. **Install dependencies**:
+   ```bash
+   npm install
+   ```
+2. **Configure an LLM API key** in `.env.local`:
+   ```env
+   GEMINI_API_KEY=your_gemini_api_key
+   # or
+   OPENAI_API_KEY=your_openai_api_key
+   ```
+3. **Run the development server**:
+   ```bash
+   npm run dev
+   ```
+4. **Run tests & production build**:
+   ```bash
+   npx vitest run
+   npm run build
+   ```
+
+## Deployment Metadata
+
+- **Deployed Commit Hash**: `<PENDING_DEPLOYMENT_SHA>`
