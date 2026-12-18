@@ -95,11 +95,17 @@ function buildStage1Prompt(request: ContextWarRequest): string {
   ].join("\n");
 }
 
-async function callGeminiStage1(
+const RETRYABLE_STATUSES = new Set([429, 500, 502, 503, 504]);
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function callGeminiSingleModel(
   request: ContextWarRequest,
-  apiKey: string
+  apiKey: string,
+  model: string
 ): Promise<Stage1Extraction> {
-  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
     apiKey
   )}`;
@@ -118,7 +124,11 @@ async function callGeminiStage1(
 
   if (!res.ok) {
     const errText = await res.text();
-    throw new Error(`Gemini API error (${res.status}): ${errText}`);
+    const err = new Error(`Gemini API error (${res.status}): ${errText}`) as Error & {
+      status?: number;
+    };
+    err.status = res.status;
+    throw err;
   }
 
   const data = (await res.json()) as {
@@ -130,6 +140,49 @@ async function callGeminiStage1(
   }
 
   return JSON.parse(rawText) as Stage1Extraction;
+}
+
+async function callGeminiStage1(
+  request: ContextWarRequest,
+  apiKey: string
+): Promise<Stage1Extraction> {
+  const primary = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
+  const candidateModels = Array.from(
+    new Set([
+      primary,
+      "gemini-3.5-flash-lite",
+      "gemini-3.5-flash",
+      "gemini-2.5-flash-lite",
+      "gemini-2.0-flash",
+    ])
+  );
+
+  let lastError: unknown;
+
+  for (const model of candidateModels) {
+    const maxAttempts = model === primary ? 2 : 1;
+    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+      try {
+        return await callGeminiSingleModel(request, apiKey, model);
+      } catch (err) {
+        lastError = err;
+        const status = (err as { status?: number }).status;
+        // Retry transient 503/429/5xx, or fall back to next model on 404/503/429
+        if (status && (RETRYABLE_STATUSES.has(status) || status === 404)) {
+          if (attempt < maxAttempts) {
+            await sleep(400 * attempt);
+            continue;
+          }
+          break;
+        }
+        throw err;
+      }
+    }
+  }
+
+  throw lastError instanceof Error
+    ? lastError
+    : new Error("Gemini API failed after retries and model fallbacks.");
 }
 
 async function callOpenAIStage1(
@@ -180,7 +233,14 @@ async function defaultLLMClassifier(
   const openaiKey = process.env.OPENAI_API_KEY?.trim();
 
   if (geminiKey) {
-    return callGeminiStage1(request, geminiKey);
+    try {
+      return await callGeminiStage1(request, geminiKey);
+    } catch (err) {
+      if (openaiKey) {
+        return callOpenAIStage1(request, openaiKey);
+      }
+      throw err;
+    }
   }
   if (openaiKey) {
     return callOpenAIStage1(request, openaiKey);

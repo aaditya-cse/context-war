@@ -183,4 +183,74 @@ describe("POST /api/context-war edge cases", () => {
     // Strict 2-ID minimal proof: final policy + single proven disqualifier
     expect(json.evidence).toEqual(["SIM-01", "SIM-14"]);
   });
+
+  it("retries on Gemini 503 high-demand errors and succeeds on subsequent 200", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "test-gemini-key");
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            error: {
+              code: 503,
+              message: "This model is currently experiencing high demand.",
+              status: "UNAVAILABLE",
+            },
+          }),
+          { status: 503, headers: { "Content-Type": "application/json" } }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                content: {
+                  parts: [
+                    {
+                      text: JSON.stringify({
+                        classifiedRecords: [
+                          { id: "D1", authorityType: "final_policy", isSuperseded: false },
+                          { id: "D2", authorityType: "official_record", isSuperseded: false },
+                        ],
+                        supersededIds: [],
+                        policyRules: [
+                          {
+                            criterion: "CGPA >= 7.0",
+                            policyId: "D1",
+                            satisfiedByRecordId: "D2",
+                          },
+                        ],
+                        reasoningSummary: "D1 satisfied by D2 after 503 retry.",
+                      }),
+                    },
+                  ],
+                },
+              },
+            ],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        )
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const req = new Request("http://localhost/api/context-war", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        case_id: "retry-503",
+        question: "Is candidate eligible?",
+        documents: [
+          { id: "D1", text: "Final Policy: CGPA >= 7.0." },
+          { id: "D2", text: "Official Record: CGPA 7.5." },
+        ],
+      }),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const json = (await res.json()) as Record<string, unknown>;
+    expect(json).toEqual({ decision: "eligible", evidence: ["D1", "D2"] });
+  });
 });
