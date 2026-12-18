@@ -80,11 +80,11 @@ export function RecordDossier({
         </div>
         <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#52525B]">
           <Filter className="h-3 w-3" />
-          Click to sync 3D Vault
+          Synced with 3D Vault
         </span>
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-1.5">
+      <div className="mt-3 flex flex-wrap gap-2">
         {tabs.map((tab) => {
           const active = filter === tab.key;
           return (
@@ -92,10 +92,10 @@ export function RecordDossier({
               key={tab.key}
               type="button"
               onClick={() => setFilter(tab.key)}
-              className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${
+              className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                 active
-                  ? "bg-[#18181B] text-[#FFFFFF]"
-                  : "bg-[#F6F4EF]/80 text-[#52525B] hover:text-[#18181B]"
+                  ? "neu-pill-pressed text-[#18181B]"
+                  : "neu-button text-[#52525B] hover:text-[#18181B]"
               }`}
             >
               {tab.label}
@@ -106,11 +106,11 @@ export function RecordDossier({
 
       <div className="mt-3 flex-1 space-y-2.5 overflow-y-auto pr-1 max-h-[540px]">
         {filteredDocs.length === 0 ? (
-          <div className="rounded-xl bg-[#F6F4EF]/70 p-4 text-center text-xs text-[#52525B]">
+          <div className="rounded-xl bg-[#F6F4EF]/75 p-4 text-center text-xs text-[#52525B]">
             No records match the current filter.
           </div>
         ) : (
-          filteredDocs.map((doc) => {
+          filteredDocs.map((doc, idx) => {
             const isCited = citedSet.has(doc.id);
             const isSelected = selectedId === doc.id;
             const classified = classifiedMap.get(doc.id);
@@ -122,19 +122,22 @@ export function RecordDossier({
             const proofHighlight =
               isCited && analysis
                 ? analysis.decision === "eligible"
-                  ? "border-[#059669]/50 bg-[#059669]/8"
+                  ? "border-[#059669]/50 bg-[#059669]/10"
                   : analysis.decision === "ineligible"
-                    ? "border-[#DC2626]/50 bg-[#DC2626]/8"
-                    : "border-[#D97706]/50 bg-[#D97706]/8"
-                : "border-zinc-200/70 bg-[#FFFFFF]/85";
+                    ? "border-[#DC2626]/50 bg-[#DC2626]/10"
+                    : "border-[#D97706]/50 bg-[#D97706]/10"
+                : "border-white/90 bg-white/80";
 
             return (
               <button
-                key={doc.id}
+                key={`${filter}-${doc.id}`}
                 type="button"
                 onClick={() => onSelectRecord(doc.id)}
-                className={`w-full rounded-xl border p-3 text-left transition cursor-pointer ${proofHighlight} ${
-                  isSelected ? "ring-2 ring-[#18181B]" : "hover:border-zinc-300"
+                style={{ animationDelay: `${Math.min(idx, 12) * 28}ms` }}
+                className={`animate-fade-slide w-full rounded-2xl border p-3.5 text-left transition cursor-pointer ${proofHighlight} ${
+                  isSelected
+                    ? "ring-2 ring-[#18181B] shadow-md"
+                    : "hover:border-zinc-300"
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">

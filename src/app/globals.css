@@ -13,9 +13,9 @@
   --foreground: var(--ink-charcoal);
 
   /* Neumorphic shadow tokens tuned for Warm Alabaster (#F6F4EF) */
-  --neu-shadow-light: rgba(255, 255, 255, 0.92);
-  --neu-shadow-dark: rgba(212, 206, 194, 0.65);
-  --neu-border: rgba(224, 219, 208, 0.7);
+  --neu-shadow-light: rgba(255, 255, 255, 0.96);
+  --neu-shadow-dark: rgba(206, 199, 185, 0.68);
+  --neu-border: rgba(224, 219, 208, 0.78);
 }
 
 @theme inline {
@@ -38,6 +38,11 @@ html {
 
 body {
   background-color: var(--canvas-alabaster);
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(253, 232, 215, 0.42) 0%, transparent 42%),
+    radial-gradient(circle at 86% 14%, rgba(209, 250, 229, 0.34) 0%, transparent 40%),
+    radial-gradient(circle at 72% 84%, rgba(219, 234, 254, 0.32) 0%, transparent 44%);
+  background-attachment: fixed;
   color: var(--ink-charcoal);
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -46,76 +51,117 @@ body {
 
 /* Soft Tactile Neumorphism */
 .neu-surface {
-  background-color: var(--canvas-alabaster);
+  background-color: rgba(246, 244, 239, 0.92);
   border: 1px solid var(--neu-border);
-  border-radius: 1rem;
+  border-radius: 1.25rem;
   box-shadow:
-    8px 8px 18px var(--neu-shadow-dark),
-    -8px -8px 18px var(--neu-shadow-light);
+    9px 9px 20px var(--neu-shadow-dark),
+    -9px -9px 20px var(--neu-shadow-light);
 }
 
 .neu-button {
   background-color: var(--canvas-alabaster);
   color: var(--ink-charcoal);
   border: 1px solid var(--neu-border);
-  border-radius: 0.75rem;
+  border-radius: 0.85rem;
   box-shadow:
     5px 5px 12px var(--neu-shadow-dark),
     -5px -5px 12px var(--neu-shadow-light);
   transition:
-    box-shadow 180ms ease,
-    transform 180ms ease,
-    background-color 180ms ease;
+    box-shadow 160ms ease,
+    transform 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease;
   cursor: pointer;
 }
 
 .neu-button:hover {
-  background-color: #F9F7F3;
+  background-color: #FAF8F4;
   box-shadow:
-    6px 6px 14px var(--neu-shadow-dark),
-    -6px -6px 14px var(--neu-shadow-light);
+    6px 6px 15px var(--neu-shadow-dark),
+    -6px -6px 15px var(--neu-shadow-light);
   transform: translateY(-1px);
 }
 
 .neu-button:active {
   box-shadow:
-    inset 3px 3px 7px var(--neu-shadow-dark),
-    inset -3px -3px 7px var(--neu-shadow-light);
-  transform: translateY(0);
+    inset 3px 3px 8px var(--neu-shadow-dark),
+    inset -3px -3px 8px var(--neu-shadow-light);
+  transform: translateY(0.5px) scale(0.99);
 }
 
-/* Buoyant Rounded Claymorphism with Subtle Inner Highlight */
+.neu-pill-pressed {
+  background-color: #EDE9E0;
+  color: var(--ink-charcoal);
+  border: 1px solid rgba(206, 199, 185, 0.8);
+  box-shadow:
+    inset 3px 3px 7px rgba(198, 190, 175, 0.72),
+    inset -3px -3px 7px rgba(255, 255, 255, 0.9);
+}
+
+/* Buoyant Rounded Claymorphism with Dual Inner-Top Highlight & Warm Outer Shadow */
 .clay-card {
   background-color: var(--surface-ivory);
-  border-radius: 1.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.98);
   box-shadow:
-    0 18px 36px -10px rgba(176, 168, 152, 0.28),
-    0 6px 14px -4px rgba(176, 168, 152, 0.18),
-    inset 0 2px 4px rgba(255, 255, 255, 1),
-    inset 0 -4px 10px rgba(232, 227, 217, 0.45);
+    0 20px 40px -12px rgba(176, 168, 152, 0.3),
+    0 8px 18px -6px rgba(176, 168, 152, 0.2),
+    inset 0 3px 6px rgba(255, 255, 255, 1),
+    inset 0 -5px 12px rgba(232, 226, 214, 0.48);
   transition:
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .clay-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   box-shadow:
-    0 22px 42px -10px rgba(176, 168, 152, 0.34),
-    0 8px 16px -4px rgba(176, 168, 152, 0.22),
-    inset 0 2px 4px rgba(255, 255, 255, 1),
-    inset 0 -4px 10px rgba(232, 227, 217, 0.45);
+    0 26px 48px -12px rgba(176, 168, 152, 0.36),
+    0 10px 20px -6px rgba(176, 168, 152, 0.24),
+    inset 0 3px 6px rgba(255, 255, 255, 1),
+    inset 0 -5px 12px rgba(232, 226, 214, 0.48);
 }
 
-/* Frosted Translucent Glassmorphism */
+/* Frosted Translucent Glassmorphism with Specular Sheen */
 .glass-panel {
-  background-color: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.64) 100%
+  );
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
   border: 1px solid rgba(255, 255, 255, 0.85);
-  border-radius: 1.25rem;
+  border-radius: 1.5rem;
   box-shadow:
-    0 12px 30px -8px rgba(160, 152, 136, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    0 16px 36px -10px rgba(160, 152, 136, 0.22),
+    inset 0 1px 1px rgba(255, 255, 255, 0.96);
+}
+
+/* Entry & Staggered Micro-Animations */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dashFlow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.animate-fade-slide {
+  animation: fadeSlideUp 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-dash-flow {
+  stroke-dasharray: 6 6;
+  animation: dashFlow 1.4s linear infinite;
 }

@@ -2,9 +2,9 @@
 
 import React, { useState } from "react";
 import dynamic from "next/dynamic";
-import { Scale } from "lucide-react";
 import { CaseControls } from "@/components/CaseControls";
 import { DecisionClayCard } from "@/components/DecisionClayCard";
+import { HeroBanner } from "@/components/HeroBanner";
 import { RecordDossier } from "@/components/RecordDossier";
 import { TEST_CASES, type ContextWarTestCase } from "@/data/testCases";
 import type { AnalysisResult, ContextWarRequest } from "@/types/contextWar";
@@ -35,27 +35,7 @@ export default function ContextWarCommandDesk() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const handleSelectPreset = (preset: ContextWarTestCase) => {
-    setActivePreset(preset);
-    setActiveRequest({
-      case_id: preset.case_id,
-      question: preset.question,
-      documents: preset.documents,
-    });
-    setAnalysis(null);
-    setSelectedId(null);
-    setErrorMessage(null);
-  };
-
-  const handleLoadCustomCase = (customCase: ContextWarRequest) => {
-    setActivePreset(null);
-    setActiveRequest(customCase);
-    setAnalysis(null);
-    setSelectedId(null);
-    setErrorMessage(null);
-  };
-
-  const handleAnalyze = async () => {
+  const runAnalysisFor = async (payload: ContextWarRequest) => {
     setIsAnalyzing(true);
     setErrorMessage(null);
 
@@ -63,7 +43,7 @@ export default function ContextWarCommandDesk() {
       const response = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(activeRequest),
+        body: JSON.stringify(payload),
       });
 
       const data = (await response.json()) as AnalysisResult & { error?: string };
@@ -84,24 +64,69 @@ export default function ContextWarCommandDesk() {
     }
   };
 
+  const handleSelectPreset = (preset: ContextWarTestCase) => {
+    setActivePreset(preset);
+    setActiveRequest({
+      case_id: preset.case_id,
+      question: preset.question,
+      documents: preset.documents,
+    });
+    setAnalysis(null);
+    setSelectedId(null);
+    setErrorMessage(null);
+  };
+
+  const handleLoadCustomCase = (customCase: ContextWarRequest) => {
+    setActivePreset(null);
+    setActiveRequest(customCase);
+    setAnalysis(null);
+    setSelectedId(null);
+    setErrorMessage(null);
+  };
+
+  const handleRunNexaDemo = () => {
+    const demo = TEST_CASES[0];
+    const req: ContextWarRequest = {
+      case_id: demo.case_id,
+      question: demo.question,
+      documents: demo.documents,
+    };
+    setActivePreset(demo);
+    setActiveRequest(req);
+    setAnalysis(null);
+    setSelectedId(null);
+    void runAnalysisFor(req);
+  };
+
+  const handleRunRandomTrap = () => {
+    const trapPool = TEST_CASES.slice(1);
+    const candidates = trapPool.filter(
+      (tc) => tc.case_id !== activePreset?.case_id
+    );
+    const chosen =
+      candidates[Math.floor(Math.random() * candidates.length)] ?? trapPool[0];
+
+    const req: ContextWarRequest = {
+      case_id: chosen.case_id,
+      question: chosen.question,
+      documents: chosen.documents,
+    };
+    setActivePreset(chosen);
+    setActiveRequest(req);
+    setAnalysis(null);
+    setSelectedId(null);
+    void runAnalysisFor(req);
+  };
+
   return (
-    <main className="min-h-screen bg-[#F6F4EF] px-4 py-6 text-[#18181B] sm:px-6 lg:px-8">
+    <main className="min-h-screen px-4 py-6 text-[#18181B] sm:px-6 lg:px-8">
       <div className="mx-auto flex max-w-7xl flex-col gap-6">
-        {/* Editorial Header */}
-        <header className="flex flex-col gap-2 border-b border-zinc-300/60 pb-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#52525B]">
-              <Scale className="h-4 w-4 text-[#059669]" />
-              <span>Daylight Editorial Command Desk</span>
-            </div>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#18181B] sm:text-3xl">
-              Context War — Evidence Vault
-            </h1>
-          </div>
-          <p className="text-xs font-medium text-[#52525B]">
-            Authority Hierarchy · Minimal Proof Selection · 30-Record Spatial Gallery
-          </p>
-        </header>
+        {/* Hero Entry Banner & Minimal Proof Pipeline Strip */}
+        <HeroBanner
+          isAnalyzing={isAnalyzing}
+          onRunNexaDemo={handleRunNexaDemo}
+          onRunRandomTrap={handleRunRandomTrap}
+        />
 
         {/* Neumorphic Case Controls */}
         <CaseControls
@@ -112,10 +137,10 @@ export default function ContextWarCommandDesk() {
           isAnalyzing={isAnalyzing}
           onSelectPreset={handleSelectPreset}
           onLoadCustomCase={handleLoadCustomCase}
-          onAnalyze={handleAnalyze}
+          onAnalyze={() => void runAnalysisFor(activeRequest)}
         />
 
-        {/* Claymorphic Decision & Score Breakdown */}
+        {/* Claymorphic Verdict, Score Gauge, Proof Compression & Authority Hierarchy */}
         <DecisionClayCard
           analysis={analysis}
           activePreset={activePreset}
@@ -128,7 +153,7 @@ export default function ContextWarCommandDesk() {
         {/* Split Workspace: 3D Evidence Vault + Glassmorphic Record Dossier */}
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="neu-surface overflow-hidden p-2 lg:col-span-7 xl:col-span-8">
-            <div className="h-[460px] w-full lg:h-[620px]">
+            <div className="h-[460px] w-full lg:h-[640px]">
               <EvidenceVault3D
                 documents={activeRequest.documents}
                 analysis={analysis}

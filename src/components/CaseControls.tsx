@@ -85,7 +85,7 @@ export function CaseControls({
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#52525B]">
             <Sparkles className="h-3.5 w-3.5 text-[#059669]" />
-            <span>Case Packet Selector</span>
+            <span>Active Case Query</span>
             {isCustomCase && (
               <span className="rounded-full bg-[#D97706]/15 px-2 py-0.5 text-[10px] font-semibold text-[#D97706]">
                 CUSTOM JSON
@@ -111,7 +111,7 @@ export function CaseControls({
             type="button"
             onClick={onAnalyze}
             disabled={isAnalyzing}
-            className="neu-button inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-[#059669] disabled:opacity-60"
+            className="neu-button inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-[#059669] disabled:opacity-60"
           >
             <Play className="h-4 w-4 fill-current" />
             <span>{isAnalyzing ? "Analyzing..." : "Analyze Case"}</span>
@@ -119,7 +119,7 @@ export function CaseControls({
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-4 flex flex-wrap gap-2.5">
         {presets.map((preset) => {
           const isActive = !isCustomCase && preset.case_id === activeCaseId;
           const label = SHORT_LABELS[preset.case_id] ?? preset.title;
@@ -128,9 +128,9 @@ export function CaseControls({
               key={preset.case_id}
               type="button"
               onClick={() => onSelectPreset(preset)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all cursor-pointer ${
+              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                 isActive
-                  ? "bg-[#18181B] text-[#FFFFFF] shadow-sm"
+                  ? "neu-pill-pressed text-[#059669]"
                   : "neu-button text-[#52525B] hover:text-[#18181B]"
               }`}
             >
@@ -142,13 +142,13 @@ export function CaseControls({
 
       {modalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#18181B]/30 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#18181B]/25 p-4 backdrop-blur-md"
           role="dialog"
           aria-modal="true"
           aria-label="Paste Custom Case JSON"
         >
-          <div className="clay-card w-full max-w-2xl p-6">
-            <div className="flex items-center justify-between border-b border-zinc-200/80 pb-3">
+          <div className="glass-panel w-full max-w-2xl p-6 animate-fade-slide">
+            <div className="flex items-center justify-between border-b border-zinc-200/70 pb-3">
               <div>
                 <h3 className="text-base font-semibold text-[#18181B]">
                   Paste Custom Case JSON
@@ -173,7 +173,7 @@ export function CaseControls({
               onChange={(e) => setJsonInput(e.target.value)}
               rows={14}
               spellCheck={false}
-              className="mt-4 w-full rounded-xl border border-zinc-200 bg-[#F6F4EF] p-3 font-mono text-xs text-[#18181B] focus:border-[#18181B] focus:outline-none"
+              className="mt-4 w-full rounded-xl border border-white/90 bg-[#F6F4EF]/90 p-3 font-mono text-xs text-[#18181B] shadow-inner focus:border-[#18181B] focus:outline-none"
             />
 
             {jsonError && (
@@ -191,7 +191,7 @@ export function CaseControls({
               <button
                 type="button"
                 onClick={handleApplyJson}
-                className="rounded-xl bg-[#18181B] px-5 py-2 text-xs font-semibold text-[#FFFFFF] transition hover:bg-zinc-800 cursor-pointer"
+                className="neu-button px-5 py-2 text-xs font-bold text-[#059669]"
               >
                 Load Custom Packet
               </button>

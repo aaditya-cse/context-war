@@ -160,7 +160,13 @@ function DocumentTile({
     mat.emissive.lerp(targetEmissive, lerpFactor);
 
     const targetEmissiveIntensity =
-      hasAnalysis && isCited ? (hovered || isSelected ? 0.42 : 0.28) : isSelected ? 0.14 : 0;
+      hasAnalysis && isCited
+        ? hovered || isSelected
+          ? 0.44
+          : 0.28
+        : isSelected
+          ? 0.14
+          : 0;
     mat.emissiveIntensity = THREE.MathUtils.lerp(
       mat.emissiveIntensity,
       targetEmissiveIntensity,
@@ -168,7 +174,11 @@ function DocumentTile({
     );
 
     const targetOpacity =
-      !hasAnalysis || isCited || isSelected ? 1 : isSupersededOrTrap ? 0.55 : 0.72;
+      !hasAnalysis || isCited || isSelected
+        ? 1
+        : isSupersededOrTrap
+          ? 0.52
+          : 0.7;
     mat.opacity = THREE.MathUtils.lerp(mat.opacity, targetOpacity, lerpFactor);
   });
 
@@ -179,6 +189,7 @@ function DocumentTile({
       : hasAnalysis && isSupersededOrTrap
         ? "FILTERED"
         : "RECORD";
+  const showFloatingLabel = hovered || (hasAnalysis && isCited);
 
   return (
     <group
@@ -199,11 +210,25 @@ function DocumentTile({
         document.body.style.cursor = "auto";
       }}
     >
+      {showFloatingLabel && (
+        <Text
+          position={[0, 0.42, 0.04]}
+          fontSize={0.11}
+          fontWeight={700}
+          letterSpacing={0.08}
+          color={hasAnalysis && isCited ? accentColor : CHARCOAL_INK}
+          anchorX="center"
+          anchorY="middle"
+        >
+          {hasAnalysis && isCited ? `★ ${doc.id} PROOF` : `INSPECT ${doc.id}`}
+        </Text>
+      )}
+
       <RoundedBox args={[0.92, 0.56, 0.075]} radius={0.05} smoothness={3}>
         <meshStandardMaterial
           ref={matRef}
           color="#FFFFFF"
-          roughness={0.35}
+          roughness={0.32}
           metalness={0.05}
           transparent
           opacity={1}
@@ -211,8 +236,15 @@ function DocumentTile({
       </RoundedBox>
 
       {isSelected && (
-        <RoundedBox args={[0.98, 0.62, 0.04]} radius={0.06} smoothness={2} position={[0, 0, -0.025]}>
-          <meshBasicMaterial color={hasAnalysis && isCited ? accentColor : CHARCOAL_INK} />
+        <RoundedBox
+          args={[0.98, 0.62, 0.04]}
+          radius={0.06}
+          smoothness={2}
+          position={[0, 0, -0.025]}
+        >
+          <meshBasicMaterial
+            color={hasAnalysis && isCited ? accentColor : CHARCOAL_INK}
+          />
         </RoundedBox>
       )}
 
@@ -240,6 +272,51 @@ function DocumentTile({
   );
 }
 
+interface ProofPulseProps {
+  start: THREE.Vector3;
+  end: THREE.Vector3;
+  color: string;
+  phaseOffset: number;
+}
+
+function ProofPulse({ start, end, color, phaseOffset }: ProofPulseProps) {
+  const pulseRef = useRef<THREE.Mesh>(null);
+
+  useFrame((state) => {
+    const mesh = pulseRef.current;
+    if (!mesh) return;
+    const progress = (state.clock.elapsedTime * 0.55 + phaseOffset) % 1;
+    mesh.position.lerpVectors(start, end, progress);
+    const s = 0.75 + Math.sin(progress * Math.PI) * 0.55;
+    mesh.scale.setScalar(s);
+  });
+
+  return (
+    <mesh ref={pulseRef}>
+      <sphereGeometry args={[0.065, 12, 12]} />
+      <meshBasicMaterial color={color} />
+    </mesh>
+  );
+}
+
+function StudioFloorRings() {
+  return (
+    <group position={[0, -1.85, -0.6]} rotation={[-Math.PI / 2, 0, 0]}>
+      {[2.2, 3.6, 5.1, 6.5].map((radius, idx) => (
+        <mesh key={radius}>
+          <ringGeometry args={[radius - 0.018, radius, 72]} />
+          <meshBasicMaterial
+            color="#D6CFC2"
+            transparent
+            opacity={0.48 - idx * 0.08}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 interface DecisionPrismProps {
   decision: Decision | null;
   isAnalyzing: boolean;
@@ -259,7 +336,7 @@ function DecisionPrism({ decision, isAnalyzing }: DecisionPrismProps) {
     const mat = matRef.current;
     if (!mesh || !mat) return;
 
-    const speed = isAnalyzing ? 1.8 : 0.45;
+    const speed = isAnalyzing ? 1.85 : 0.45;
     mesh.rotation.y += delta * speed;
     mesh.rotation.x = Math.sin(state.clock.elapsedTime * 0.7) * 0.14;
     mesh.position.y = 0.15 + Math.sin(state.clock.elapsedTime * 1.4) * 0.06;
@@ -341,8 +418,11 @@ function VaultScene({
     return documents
       .map((doc, idx) => ({ doc, layout: layouts[idx] }))
       .filter(({ doc }) => citedSet.has(doc.id))
-      .map(({ doc, layout }) => ({
+      .map(({ doc, layout }, idx) => ({
         id: doc.id,
+        origin,
+        focal: layout.focalPos,
+        phaseOffset: idx * 0.22,
         points: [origin, layout.focalPos] as [THREE.Vector3, THREE.Vector3],
       }));
   }, [analysis, documents, layouts, citedSet]);
@@ -356,20 +436,29 @@ function VaultScene({
       <directionalLight position={[6, 10, 8]} intensity={1.3} color="#FFFDF9" />
       <directionalLight position={[-6, 4, -4]} intensity={0.45} color="#F3EFE6" />
 
+      <StudioFloorRings />
+
       <DecisionPrism
         decision={analysis?.decision ?? null}
         isAnalyzing={isAnalyzing}
       />
 
       {proofConnections.map((conn) => (
-        <Line
-          key={`line-${conn.id}`}
-          points={conn.points}
-          color={accentColor}
-          lineWidth={2}
-          transparent
-          opacity={0.78}
-        />
+        <React.Fragment key={`conn-${conn.id}`}>
+          <Line
+            points={conn.points}
+            color={accentColor}
+            lineWidth={2}
+            transparent
+            opacity={0.76}
+          />
+          <ProofPulse
+            start={conn.focal}
+            end={conn.origin}
+            color={accentColor}
+            phaseOffset={conn.phaseOffset}
+          />
+        </React.Fragment>
       ))}
 
       {documents.map((doc, index) => {
@@ -399,6 +488,8 @@ function VaultScene({
 
       <OrbitControls
         enablePan={false}
+        autoRotate={!hasAnalysis}
+        autoRotateSpeed={0.55}
         minDistance={5.5}
         maxDistance={13.5}
         minPolarAngle={Math.PI / 4.2}
