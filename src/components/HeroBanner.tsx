@@ -64,7 +64,7 @@ export function HeroBanner({
               type="button"
               onClick={onRunNexaDemo}
               disabled={isAnalyzing}
-              className="cw-pulse-glow inline-flex items-center gap-2 rounded-full bg-[#38BDF8] px-6 py-3 text-xs font-extrabold uppercase tracking-wide text-[#07101E] transition hover:bg-[#7DD3FC] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+              className="cw-pulse-glow cw-shimmer-btn inline-flex items-center gap-2 rounded-full bg-[#38BDF8] px-6 py-3 text-xs font-extrabold uppercase tracking-wide text-[#07101E] transition hover:bg-[#7DD3FC] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
             >
               <Play className="h-3.5 w-3.5 fill-current" />
               <span>{isAnalyzing ? "Analyzing..." : "Run Nexa Demo"}</span>

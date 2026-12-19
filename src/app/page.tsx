@@ -1,31 +1,21 @@
 "use client";
 
 import React, { useState } from "react";
-import dynamic from "next/dynamic";
-import { Box, ExternalLink, Terminal } from "lucide-react";
+import { MotionConfig } from "framer-motion";
+import { ExternalLink, GitBranch, Terminal } from "lucide-react";
 import { CaseControls } from "@/components/CaseControls";
 import { DecisionClayCard } from "@/components/DecisionClayCard";
 import { HeroBanner } from "@/components/HeroBanner";
+import { IntroSequence } from "@/components/IntroSequence";
+import { MinimalProofPipeline } from "@/components/MinimalProofPipeline";
 import { RecordDossier } from "@/components/RecordDossier";
 import { TEST_CASES, type ContextWarTestCase } from "@/data/testCases";
 import type { AnalysisResult, ContextWarRequest } from "@/types/contextWar";
 
-const EvidenceVault3D = dynamic(
-  () => import("@/components/EvidenceVault3D").then((mod) => mod.EvidenceVault3D),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="flex h-full min-h-[420px] items-center justify-center rounded-2xl bg-[#07101E] text-xs font-medium text-[#94A3B8]">
-        Initializing 3D Evidence Vault...
-      </div>
-    ),
-  }
-);
-
 const NAV_LINKS = [
   { label: "Overview", href: "#overview" },
   { label: "Presets", href: "#presets" },
-  { label: "3D Vault", href: "#vault" },
+  { label: "Pipeline", href: "#pipeline" },
   { label: "Dossier", href: "#dossier" },
   { label: "Score", href: "#score" },
   { label: "API", href: "#api" },
@@ -114,204 +104,206 @@ export default function ContextWarCommandDesk() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-hidden text-[#F8FAFC]">
-      {/* Sticky Frosted Arctic Glass Navbar */}
-      <header className="sticky top-0 z-40 border-b border-sky-300/15 bg-slate-950/75 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-          <a href="#overview" className="flex items-center gap-2.5 shrink-0">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-sky-300/35 bg-sky-500/20 font-mono text-xs font-extrabold tracking-tight text-[#38BDF8] shadow-sm shadow-sky-500/20">
-              CW
-            </span>
-            <span className="font-display text-base font-bold tracking-tight text-[#F8FAFC]">
-              Context War
-            </span>
-          </a>
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen overflow-x-hidden text-[#F8FAFC]">
+        <IntroSequence />
 
-          <nav
-            aria-label="Primary navigation"
-            className="hidden items-center gap-6 md:flex"
-          >
-            {NAV_LINKS.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="cw-nav-link text-xs font-semibold text-[#CBD5E1] transition-colors hover:text-[#F8FAFC]"
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-
-          <a
-            href="https://github.com/aaditya-cse/context-war"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full border border-sky-300/35 bg-sky-500/15 px-4 py-2 text-xs font-bold text-[#7DD3FC] transition hover:bg-sky-500/25 hover:text-[#F8FAFC] shrink-0"
-          >
-            <span>GitHub</span>
-            <ExternalLink className="h-3.5 w-3.5" />
-          </a>
-        </div>
-      </header>
-
-      <main className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
-        {/* Arctic Glass Hero */}
-        <HeroBanner
-          isAnalyzing={isAnalyzing}
-          onRunNexaDemo={handleRunNexaDemo}
-          onOpenCustomJson={() => setOpenModalSignal((s) => s + 1)}
-          onViewApiSpec={handleViewApiSpec}
-        />
-
-        {/* Case Controls & Custom Input */}
-        <section id="presets">
-          <CaseControls
-            presets={TEST_CASES}
-            activeCaseId={activeRequest.case_id}
-            activeRequest={activeRequest}
-            isCustomCase={activePreset === null}
-            isAnalyzing={isAnalyzing}
-            openModalSignal={openModalSignal}
-            onSelectPreset={handleSelectPreset}
-            onLoadCustomCase={handleLoadCustomCase}
-            onAnalyze={() => void runAnalysisFor(activeRequest)}
-          />
-        </section>
-
-        {/* Decision & Score Breakdown */}
-        <section id="score">
-          <DecisionClayCard
-            analysis={analysis}
-            activePreset={activePreset}
-            selectedId={selectedId}
-            errorMessage={errorMessage}
-            isAnalyzing={isAnalyzing}
-            onSelectRecord={setSelectedId}
-          />
-        </section>
-
-        {/* 3D Evidence Vault */}
-        <section id="vault" className="cw-card cw-card-ice p-6">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-sky-300/15 pb-3">
-            <div className="flex items-center gap-2">
-              <Box className="h-4 w-4 text-[#38BDF8]" />
-              <h2 className="font-display text-base font-bold text-[#F8FAFC]">
-                3D Evidence Vault
-              </h2>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="cw-tag font-mono text-[11px]">
-                {activeRequest.documents.length} Records
+        {/* Sticky Frosted Arctic Glass Navbar */}
+        <header className="sticky top-0 z-40 border-b border-sky-300/15 bg-slate-950/75 backdrop-blur-xl">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+            <a href="#overview" className="flex items-center gap-2.5 shrink-0">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-sky-300/35 bg-sky-500/20 font-mono text-xs font-extrabold tracking-tight text-[#38BDF8] shadow-sm shadow-sky-500/20">
+                CW
               </span>
-              <span className="cw-tag text-[11px]">Interactive 3D</span>
-              {selectedId && (
-                <span className="cw-tag font-mono text-[11px]">
-                  Selected: {selectedId}
-                </span>
-              )}
-            </div>
-          </div>
+              <span className="font-display text-base font-bold tracking-tight text-[#F8FAFC]">
+                Context War
+              </span>
+            </a>
 
-          <div className="h-[460px] w-full overflow-hidden rounded-2xl border border-sky-300/20 lg:h-[560px]">
-            <EvidenceVault3D
-              documents={activeRequest.documents}
-              analysis={analysis}
-              selectedId={selectedId}
-              onSelectRecord={setSelectedId}
-              isAnalyzing={isAnalyzing}
-            />
-          </div>
-        </section>
+            <nav
+              aria-label="Primary navigation"
+              className="hidden items-center gap-6 md:flex"
+            >
+              {NAV_LINKS.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className="cw-nav-link text-xs font-semibold text-[#CBD5E1] transition-colors hover:text-[#F8FAFC]"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
 
-        {/* 30-Record Dossier & Authority Breakdown */}
-        <section id="dossier">
-          <RecordDossier
-            documents={activeRequest.documents}
-            analysis={analysis}
-            selectedId={selectedId}
-            onSelectRecord={setSelectedId}
-          />
-        </section>
-
-        {/* Hackathon API Spec Quick Reference */}
-        <section id="api" className="cw-card cw-card-ice p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Terminal className="h-4 w-4 text-[#38BDF8]" />
-              <h2 className="font-display text-base font-bold text-[#F8FAFC]">
-                API Specification
-              </h2>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <span className="cw-tag font-mono">POST /api/context-war</span>
-              <span className="cw-tag font-mono">POST /api/analyze</span>
-            </div>
-          </div>
-          <p className="mt-2 text-xs leading-relaxed text-[#CBD5E1]">
-            Send{" "}
-            <code className="font-mono font-semibold text-[#F8FAFC]">
-              {`{ case_id, question, documents }`}
-            </code>{" "}
-            to{" "}
-            <code className="font-mono font-semibold text-[#38BDF8]">
-              POST /api/context-war
-            </code>{" "}
-            to receive strictly{" "}
-            <code className="font-mono font-semibold text-[#F8FAFC]">
-              {`{ decision, evidence }`}
-            </code>{" "}
-            validated by the 3-stage guardrail.
-          </p>
-        </section>
-      </main>
-
-      {/* Arctic Glass Footer */}
-      <footer className="mt-10 w-full border-t border-sky-300/15 bg-slate-950/75 text-[#F8FAFC] backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-8 sm:flex-row sm:items-center sm:px-6 lg:px-8">
-          <div className="space-y-1">
-            <div className="font-display text-sm font-bold tracking-tight text-[#F8FAFC]">
-              Context War — Prove. Cite. Decide.
-            </div>
-            <p className="text-xs text-[#94A3B8]">
-              3-Stage Authority Resolution · 30-Record Evidence Vault · Deterministic Guardrail
-            </p>
-          </div>
-
-          <nav
-            aria-label="Footer links"
-            className="flex flex-wrap items-center gap-5 text-xs font-semibold"
-          >
             <a
               href="https://github.com/aaditya-cse/context-war"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#CBD5E1] underline underline-offset-4 transition hover:text-[#38BDF8]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-sky-300/35 bg-sky-500/15 px-4 py-2 text-xs font-bold text-[#7DD3FC] transition hover:bg-sky-500/25 hover:text-[#F8FAFC] shrink-0"
             >
-              GitHub Repo
+              <span>GitHub</span>
+              <ExternalLink className="h-3.5 w-3.5" />
             </a>
-            <a
-              href="#api"
-              className="text-[#CBD5E1] underline underline-offset-4 transition hover:text-[#38BDF8]"
+          </div>
+        </header>
+
+        <main className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
+          {/* Arctic Glass Hero */}
+          <HeroBanner
+            isAnalyzing={isAnalyzing}
+            onRunNexaDemo={handleRunNexaDemo}
+            onOpenCustomJson={() => setOpenModalSignal((s) => s + 1)}
+            onViewApiSpec={handleViewApiSpec}
+          />
+
+          {/* Case Controls & Custom Input */}
+          <section id="presets">
+            <CaseControls
+              presets={TEST_CASES}
+              activeCaseId={activeRequest.case_id}
+              activeRequest={activeRequest}
+              isCustomCase={activePreset === null}
+              isAnalyzing={isAnalyzing}
+              openModalSignal={openModalSignal}
+              onSelectPreset={handleSelectPreset}
+              onLoadCustomCase={handleLoadCustomCase}
+              onAnalyze={() => void runAnalysisFor(activeRequest)}
+            />
+          </section>
+
+          {/* Decision & Score Breakdown */}
+          <section id="score">
+            <DecisionClayCard
+              analysis={analysis}
+              activePreset={activePreset}
+              selectedId={selectedId}
+              errorMessage={errorMessage}
+              isAnalyzing={isAnalyzing}
+              onSelectRecord={setSelectedId}
+            />
+          </section>
+
+          {/* Animated Minimal Proof Pipeline (Replacing 3D Vault) */}
+          <section id="pipeline" className="cw-card cw-card-ice p-6">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-sky-300/15 pb-3">
+              <div className="flex items-center gap-2">
+                <GitBranch className="h-4 w-4 text-[#38BDF8]" />
+                <h2 className="font-display text-base font-bold text-[#F8FAFC]">
+                  Minimal Proof Pipeline
+                </h2>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="cw-tag font-mono text-[11px]">
+                  {activeRequest.documents.length} Records
+                </span>
+                <span className="cw-tag text-[11px]">3-Stage Motion Flow</span>
+                {selectedId && (
+                  <span className="cw-tag font-mono text-[11px]">
+                    Selected: {selectedId}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <MinimalProofPipeline
+              documents={activeRequest.documents}
+              analysis={analysis}
+              selectedId={selectedId}
+              isAnalyzing={isAnalyzing}
+              onSelectRecord={setSelectedId}
+            />
+          </section>
+
+          {/* 30-Record Dossier & Authority Breakdown */}
+          <section id="dossier">
+            <RecordDossier
+              documents={activeRequest.documents}
+              analysis={analysis}
+              selectedId={selectedId}
+              onSelectRecord={setSelectedId}
+            />
+          </section>
+
+          {/* Hackathon API Spec Quick Reference */}
+          <section id="api" className="cw-card cw-card-ice p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Terminal className="h-4 w-4 text-[#38BDF8]" />
+                <h2 className="font-display text-base font-bold text-[#F8FAFC]">
+                  API Specification
+                </h2>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <span className="cw-tag font-mono">POST /api/context-war</span>
+                <span className="cw-tag font-mono">POST /api/analyze</span>
+              </div>
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-[#CBD5E1]">
+              Send{" "}
+              <code className="font-mono font-semibold text-[#F8FAFC]">
+                {`{ case_id, question, documents }`}
+              </code>{" "}
+              to{" "}
+              <code className="font-mono font-semibold text-[#38BDF8]">
+                POST /api/context-war
+              </code>{" "}
+              to receive strictly{" "}
+              <code className="font-mono font-semibold text-[#F8FAFC]">
+                {`{ decision, evidence }`}
+              </code>{" "}
+              validated by the 3-stage guardrail.
+            </p>
+          </section>
+        </main>
+
+        {/* Arctic Glass Footer */}
+        <footer className="mt-10 w-full border-t border-sky-300/15 bg-slate-950/75 text-[#F8FAFC] backdrop-blur-xl">
+          <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-8 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+            <div className="space-y-1">
+              <div className="font-display text-sm font-bold tracking-tight text-[#F8FAFC]">
+                Context War — Prove. Cite. Decide.
+              </div>
+              <p className="text-xs text-[#94A3B8]">
+                3-Stage Authority Resolution · Minimal Proof Pipeline · Deterministic Guardrail
+              </p>
+            </div>
+
+            <nav
+              aria-label="Footer links"
+              className="flex flex-wrap items-center gap-5 text-xs font-semibold"
             >
-              Live API Endpoint
-            </a>
-            <a
-              href="https://github.com/aaditya-cse/context-war/blob/main/PROMPTS.md"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[#CBD5E1] underline underline-offset-4 transition hover:text-[#38BDF8]"
-            >
-              PROMPTS.md
-            </a>
-            <a
-              href="#overview"
-              className="text-[#CBD5E1] underline underline-offset-4 transition hover:text-[#38BDF8]"
-            >
-              Back to Top
-            </a>
-          </nav>
-        </div>
-      </footer>
-    </div>
+              <a
+                href="https://github.com/aaditya-cse/context-war"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#CBD5E1] underline underline-offset-4 transition hover:text-[#38BDF8]"
+              >
+                GitHub Repo
+              </a>
+              <a
+                href="#api"
+                className="text-[#CBD5E1] underline underline-offset-4 transition hover:text-[#38BDF8]"
+              >
+                Live API Endpoint
+              </a>
+              <a
+                href="https://github.com/aaditya-cse/context-war/blob/main/PROMPTS.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#CBD5E1] underline underline-offset-4 transition hover:text-[#38BDF8]"
+              >
+                PROMPTS.md
+              </a>
+              <a
+                href="#overview"
+                className="text-[#CBD5E1] underline underline-offset-4 transition hover:text-[#38BDF8]"
+              >
+                Back to Top
+              </a>
+            </nav>
+          </div>
+        </footer>
+      </div>
+    </MotionConfig>
   );
 }

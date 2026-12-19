@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { animate, motion } from "framer-motion";
 
 export interface ScoreGaugeSVGProps {
   total: number | null;
@@ -13,6 +14,21 @@ export function ScoreGaugeSVG({
   decisionScore,
   evidenceScore,
 }: ScoreGaugeSVGProps) {
+  const [displayTotal, setDisplayTotal] = useState<number>(0);
+
+  useEffect(() => {
+    if (total === null) {
+      setDisplayTotal(0);
+      return;
+    }
+    const controls = animate(0, total, {
+      duration: 0.75,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: (latest) => setDisplayTotal(Math.round(latest)),
+    });
+    return () => controls.stop();
+  }, [total]);
+
   const size = 104;
   const strokeWidth = 9;
   const radius = (size - strokeWidth) / 2;
@@ -49,7 +65,7 @@ export function ScoreGaugeSVG({
             stroke="#1E293B"
             strokeWidth={strokeWidth}
           />
-          <circle
+          <motion.circle
             cx={size / 2}
             cy={size / 2}
             r={radius}
@@ -58,16 +74,14 @@ export function ScoreGaugeSVG({
             strokeWidth={strokeWidth}
             strokeLinecap="round"
             strokeDasharray={circumference}
-            strokeDashoffset={offset}
-            style={{
-              transition:
-                "stroke-dashoffset 700ms cubic-bezier(0.22, 1, 0.36, 1), stroke 300ms ease",
-            }}
+            initial={{ strokeDashoffset: circumference }}
+            animate={{ strokeDashoffset: offset }}
+            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <span className="font-mono text-2xl font-bold tracking-tight text-[#F8FAFC]">
-            {total !== null ? total : "--"}
+            {total !== null ? displayTotal : "--"}
           </span>
           <span className="text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
             / 100

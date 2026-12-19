@@ -145,7 +145,7 @@ export function CaseControls({
             type="button"
             onClick={onAnalyze}
             disabled={isAnalyzing}
-            className="cw-pulse-glow inline-flex items-center gap-2 rounded-full bg-[#38BDF8] px-5 py-2.5 text-xs font-bold text-[#07101E] transition hover:bg-[#7DD3FC] disabled:opacity-60 cursor-pointer"
+            className="cw-pulse-glow cw-shimmer-btn inline-flex items-center gap-2 rounded-full bg-[#38BDF8] px-5 py-2.5 text-xs font-bold text-[#07101E] transition hover:bg-[#7DD3FC] disabled:opacity-60 cursor-pointer"
           >
             <Play className="h-3.5 w-3.5 fill-current" />
             <span>{isAnalyzing ? "Analyzing..." : "Analyze Case"}</span>
@@ -215,7 +215,7 @@ export function CaseControls({
             type="button"
             onClick={onAnalyze}
             disabled={isAnalyzing}
-            className="cw-pulse-glow inline-flex items-center gap-2 rounded-full bg-[#38BDF8] px-5 py-2.5 text-xs font-bold text-[#07101E] transition hover:bg-[#7DD3FC] disabled:opacity-60 cursor-pointer"
+            className="cw-pulse-glow cw-shimmer-btn inline-flex items-center gap-2 rounded-full bg-[#38BDF8] px-5 py-2.5 text-xs font-bold text-[#07101E] transition hover:bg-[#7DD3FC] disabled:opacity-60 cursor-pointer"
           >
             <Play className="h-3.5 w-3.5 fill-current" />
             <span>{isAnalyzing ? "Analyzing..." : "Analyze Case"}</span>

@@ -55,4 +55,12 @@ To eliminate these failure modes, reasoning was split into LLM extraction follow
 - **Hero, Controls & Dossier (`HeroBanner.tsx`, `CaseControls.tsx`, `DecisionClayCard.tsx`, `RecordDossier.tsx`, `page.tsx`)**: Added the `"Context War — Prove. Cite. Decide."` hero with glowing scales-of-justice SVG motif and synced all workspace cards, navbar, and footer to Arctic Glass.
 - **3D Evidence Vault (`EvidenceVault3D.tsx`)**: Synced the 3D scene to `#07101E` with frosted ice-blue document tiles (`#13294B`), glowing cyan/emerald/crimson/amber proof beams, and receding slate tiles for suppressed/noisy records.
 
+## 6. Hacknovate-Style Framer Motion & Minimal Proof Pipeline
+
+- **Removed 3D Dependencies**: Uninstalled `three`, `@react-three/fiber`, `@react-three/drei`, and `@types/three`, removed `EvidenceVault3D.tsx`, and installed `framer-motion`.
+- **Sequenced Entry Intro (`IntroSequence.tsx`)**: Added a ~1.45s Arctic Glass intro with `sessionStorage` gating + Skip button, SVG `pathLength` shield/scales drawing, kinetic word-by-word reveal, and upward curtain wipe.
+- **Minimal Proof Pipeline (`MinimalProofPipeline.tsx`)**: Replaced the 3D vault with a 3-stage Framer Motion visualizer (`30 Input Records -> Authority Filter -> 1-5 Minimal Proof IDs`) with animated SVG connector beams to the Decision Verdict.
+- **Micro-Interactions & Accessibility**: Wrapped the app in `<MotionConfig reducedMotion="user">`, added animated score count-up (`ScoreGaugeSVG.tsx`), shimmer CTA hover sweeps (`.cw-shimmer-btn`), and `AnimatePresence` layout reordering in `RecordDossier.tsx`.
+
+
 

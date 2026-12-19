@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, FileText, Filter, ShieldCheck } from "lucide-react";
 import type {
   AnalysisResult,
@@ -81,7 +82,7 @@ export function RecordDossier({
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-      {/* Left Card: Filterable 30-Record Dossier */}
+      {/* Left Card: Filterable 30-Record Dossier with AnimatePresence */}
       <div className="cw-card cw-card-ice flex flex-col p-6 lg:col-span-8">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-300/15 pb-4">
           <div className="flex items-center gap-2">
@@ -113,82 +114,97 @@ export function RecordDossier({
           </div>
         </div>
 
-        <div className="mt-4 grid max-h-[520px] grid-cols-1 gap-3 overflow-y-auto pr-1 md:grid-cols-2">
-          {filteredDocs.length === 0 ? (
-            <div className="col-span-full rounded-xl border border-sky-300/15 bg-slate-950/60 p-6 text-center text-xs text-[#94A3B8]">
-              No records match the current filter.
-            </div>
-          ) : (
-            filteredDocs.map((doc, idx) => {
-              const isCited = citedSet.has(doc.id);
-              const isSelected = selectedId === doc.id;
-              const classified = classifiedMap.get(doc.id);
-              const isSuperseded = Boolean(classified?.isSuperseded);
-              const isTrap =
-                classified?.authorityType === "draft_policy" ||
-                classified?.authorityType === "informal_message";
+        <motion.div
+          layout
+          className="mt-4 grid max-h-[520px] grid-cols-1 gap-3 overflow-y-auto pr-1 md:grid-cols-2"
+        >
+          <AnimatePresence mode="popLayout">
+            {filteredDocs.length === 0 ? (
+              <motion.div
+                key="empty-dossier"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="col-span-full rounded-xl border border-sky-300/15 bg-slate-950/60 p-6 text-center text-xs text-[#94A3B8]"
+              >
+                No records match the current filter.
+              </motion.div>
+            ) : (
+              filteredDocs.map((doc) => {
+                const isCited = citedSet.has(doc.id);
+                const isSelected = selectedId === doc.id;
+                const classified = classifiedMap.get(doc.id);
+                const isSuperseded = Boolean(classified?.isSuperseded);
+                const isTrap =
+                  classified?.authorityType === "draft_policy" ||
+                  classified?.authorityType === "informal_message";
 
-              const accentBorder = isCited
-                ? "border-l-4 border-l-[#10B981] bg-emerald-950/35"
-                : isSuperseded || isTrap
-                  ? "border-l-4 border-l-[#F59E0B] bg-amber-950/25"
-                  : "border-l-4 border-l-[#38BDF8]/60 bg-slate-950/55";
+                const accentBorder = isCited
+                  ? "border-l-4 border-l-[#10B981] bg-emerald-950/35"
+                  : isSuperseded || isTrap
+                    ? "border-l-4 border-l-[#F59E0B] bg-amber-950/25"
+                    : "border-l-4 border-l-[#38BDF8]/60 bg-slate-950/55";
 
-              return (
-                <button
-                  key={`${filter}-${doc.id}`}
-                  type="button"
-                  onClick={() => onSelectRecord(doc.id)}
-                  style={{ animationDelay: `${Math.min(idx, 10) * 25}ms` }}
-                  className={`group cw-fade-in-up flex flex-col justify-between rounded-xl border border-sky-300/15 p-3.5 text-left transition cursor-pointer ${accentBorder} ${
-                    isSelected
-                      ? "ring-2 ring-[#38BDF8] shadow-md shadow-sky-500/15"
-                      : "hover:border-sky-300/40 hover:bg-slate-900/75"
-                  }`}
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <span className="font-mono text-xs font-bold text-[#F8FAFC]">
-                        {doc.id}
-                      </span>
-                      <div className="flex flex-wrap items-center gap-1">
-                        {isCited && (
-                          <span className="rounded-full bg-[#10B981] px-2 py-0.5 text-[10px] font-bold text-[#07101E]">
-                            PROOF
-                          </span>
-                        )}
-                        {classified && (
-                          <span className="cw-tag py-0.5 px-2 text-[10px]">
-                            {AUTHORITY_LABELS[classified.authorityType]}
-                          </span>
-                        )}
+                return (
+                  <motion.button
+                    key={doc.id}
+                    layout
+                    initial={{ opacity: 0, scale: 0.96 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.94 }}
+                    transition={{ duration: 0.22 }}
+                    type="button"
+                    onClick={() => onSelectRecord(doc.id)}
+                    className={`group flex flex-col justify-between rounded-xl border border-sky-300/15 p-3.5 text-left transition cursor-pointer ${accentBorder} ${
+                      isSelected
+                        ? "ring-2 ring-[#38BDF8] shadow-md shadow-sky-500/15"
+                        : "hover:border-sky-300/40 hover:bg-slate-900/75"
+                    }`}
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <span className="font-mono text-xs font-bold text-[#F8FAFC]">
+                          {doc.id}
+                        </span>
+                        <div className="flex flex-wrap items-center gap-1">
+                          {isCited && (
+                            <span className="rounded-full bg-[#10B981] px-2 py-0.5 text-[10px] font-bold text-[#07101E]">
+                              PROOF
+                            </span>
+                          )}
+                          {classified && (
+                            <span className="cw-tag py-0.5 px-2 text-[10px]">
+                              {AUTHORITY_LABELS[classified.authorityType]}
+                            </span>
+                          )}
+                        </div>
                       </div>
+
+                      <p
+                        className={`mt-2 text-xs leading-relaxed line-clamp-3 ${
+                          isSuperseded || isTrap
+                            ? "line-through text-[#64748B]"
+                            : "text-[#CBD5E1]"
+                        }`}
+                      >
+                        {doc.text}
+                      </p>
                     </div>
 
-                    <p
-                      className={`mt-2 text-xs leading-relaxed line-clamp-3 ${
-                        isSuperseded || isTrap
-                          ? "line-through text-[#64748B]"
-                          : "text-[#CBD5E1]"
-                      }`}
-                    >
-                      {doc.text}
-                    </p>
-                  </div>
-
-                  <div className="mt-2.5 flex items-center justify-between text-[11px] font-semibold text-[#38BDF8]">
-                    <span>
-                      {isSuperseded && classified?.supersededBy
-                        ? `Superseded by ${classified.supersededBy}`
-                        : "Inspect in 3D Vault"}
-                    </span>
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
-                  </div>
-                </button>
-              );
-            })
-          )}
-        </div>
+                    <div className="mt-2.5 flex items-center justify-between text-[11px] font-semibold text-[#38BDF8]">
+                      <span>
+                        {isSuperseded && classified?.supersededBy
+                          ? `Superseded by ${classified.supersededBy}`
+                          : "Inspect in Pipeline"}
+                      </span>
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+                    </div>
+                  </motion.button>
+                );
+              })
+            )}
+          </AnimatePresence>
+        </motion.div>
       </div>
 
       {/* Right Card: Authority & Selected Record Inspector */}
@@ -246,8 +262,8 @@ export function RecordDossier({
             </div>
           ) : (
             <p className="mt-4 text-xs text-[#94A3B8]">
-              Select any record in the dossier or 3D Evidence Vault to inspect its
-              authority classification.
+              Select any record in the dossier or Minimal Proof Pipeline to
+              inspect its authority classification.
             </p>
           )}
         </div>
