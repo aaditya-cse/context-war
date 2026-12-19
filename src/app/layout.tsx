@@ -19,9 +19,9 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "Context War — Campus Placement & Minimal Proof Command Desk",
+  title: "Context War — Prove. Cite. Decide.",
   description:
-    "Swiss-style Campus Poster Command Desk, 3D Evidence Vault, and 3-stage authority-hierarchy reasoning engine.",
+    "Arctic Glass Command Desk, 3D Evidence Vault, and 3-stage authority-hierarchy reasoning engine.",
 };
 
 export default function RootLayout({
@@ -34,7 +34,7 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} h-full antialiased`}
     >
-      <body className="min-h-full text-[#18181B]">{children}</body>
+      <body className="min-h-full text-[#F8FAFC]">{children}</body>
     </html>
   );
 }

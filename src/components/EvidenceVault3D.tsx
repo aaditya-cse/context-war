@@ -20,22 +20,22 @@ export interface EvidenceVault3DProps {
   isAnalyzing?: boolean;
 }
 
-const CANVAS_BG = "#FFFBF2";
-const IVORY_BASE = new THREE.Color("#FFFFFF");
-const NOISE_DIM = new THREE.Color("#EFE9DA");
-const SUPERSEDED_DIM = new THREE.Color("#FDE68A");
-const PRISM_NEUTRAL = new THREE.Color("#DBEAFE");
-const CHARCOAL_INK = "#18181B";
+const CANVAS_BG = "#07101E";
+const ICE_TILE_BASE = new THREE.Color("#13294B");
+const NOISE_DIM = new THREE.Color("#0B1628");
+const SUPERSEDED_DIM = new THREE.Color("#1E1B2E");
+const PRISM_NEUTRAL = new THREE.Color("#38BDF8");
+const TEXT_LIGHT = "#F8FAFC";
 
 const DECISION_HEX: Record<Decision, string> = {
   eligible: "#10B981",
-  ineligible: "#FF5A5F",
+  ineligible: "#F43F5E",
   insufficient_info: "#F59E0B",
 };
 
 const AUTHORITY_HEX: Record<AuthorityType, string> = {
-  official_correction: "#8B5CF6",
-  final_policy: "#2563EB",
+  official_correction: "#38BDF8",
+  final_policy: "#0EA5E9",
   official_record: "#10B981",
   draft_policy: "#F59E0B",
   informal_message: "#F59E0B",
@@ -114,7 +114,7 @@ function DocumentTile({
   const [hovered, setHovered] = useState(false);
 
   const targetColor = useMemo(() => {
-    if (!hasAnalysis) return IVORY_BASE;
+    if (!hasAnalysis) return ICE_TILE_BASE;
     if (isCited) return new THREE.Color(tileAccentHex);
     if (isSupersededOrTrap) return SUPERSEDED_DIM;
     return NOISE_DIM;
@@ -122,8 +122,8 @@ function DocumentTile({
 
   const targetEmissive = useMemo(() => {
     if (hasAnalysis && isCited) return new THREE.Color(tileAccentHex);
-    if (isSelected) return new THREE.Color("#2563EB");
-    return new THREE.Color("#000000");
+    if (isSelected) return new THREE.Color("#38BDF8");
+    return new THREE.Color("#0EA5E9");
   }, [hasAnalysis, isCited, isSelected, tileAccentHex]);
 
   useFrame((state, delta) => {
@@ -143,7 +143,7 @@ function DocumentTile({
         targetScale = 1.18;
       } else {
         dest = layout.recededPos;
-        targetScale = isSupersededOrTrap ? 0.85 : 0.92;
+        targetScale = isSupersededOrTrap ? 0.84 : 0.9;
       }
     }
 
@@ -171,11 +171,15 @@ function DocumentTile({
     const targetEmissiveIntensity =
       hasAnalysis && isCited
         ? hovered || isSelected
-          ? 0.44
-          : 0.28
+          ? 0.55
+          : 0.36
         : isSelected
-          ? 0.16
-          : 0;
+          ? 0.28
+          : !hasAnalysis
+            ? hovered
+              ? 0.22
+              : 0.1
+            : 0.02;
     mat.emissiveIntensity = THREE.MathUtils.lerp(
       mat.emissiveIntensity,
       targetEmissiveIntensity,
@@ -183,15 +187,17 @@ function DocumentTile({
     );
 
     const targetOpacity =
-      !hasAnalysis || isCited || isSelected
-        ? 1
-        : isSupersededOrTrap
-          ? 0.55
-          : 0.72;
+      !hasAnalysis
+        ? 0.86
+        : isCited || isSelected
+          ? 0.96
+          : isSupersededOrTrap
+            ? 0.35
+            : 0.45;
     mat.opacity = THREE.MathUtils.lerp(mat.opacity, targetOpacity, lerpFactor);
   });
 
-  const labelColor = hasAnalysis && isCited ? "#FFFFFF" : CHARCOAL_INK;
+  const labelColor = TEXT_LIGHT;
   const subLabel =
     hasAnalysis && isCited
       ? "PROOF"
@@ -225,7 +231,7 @@ function DocumentTile({
           fontSize={0.11}
           fontWeight={700}
           letterSpacing={0.08}
-          color={hasAnalysis && isCited ? tileAccentHex : "#2563EB"}
+          color={hasAnalysis && isCited ? tileAccentHex : "#7DD3FC"}
           anchorX="center"
           anchorY="middle"
         >
@@ -236,11 +242,11 @@ function DocumentTile({
       <RoundedBox args={[0.92, 0.56, 0.075]} radius={0.05} smoothness={3}>
         <meshStandardMaterial
           ref={matRef}
-          color="#FFFFFF"
-          roughness={0.3}
-          metalness={0.06}
+          color="#13294B"
+          roughness={0.22}
+          metalness={0.16}
           transparent
-          opacity={1}
+          opacity={0.86}
         />
       </RoundedBox>
 
@@ -252,7 +258,7 @@ function DocumentTile({
           position={[0, 0, -0.025]}
         >
           <meshBasicMaterial
-            color={hasAnalysis && isCited ? tileAccentHex : "#2563EB"}
+            color={hasAnalysis && isCited ? tileAccentHex : "#38BDF8"}
           />
         </RoundedBox>
       )}
@@ -271,7 +277,7 @@ function DocumentTile({
         position={[0, -0.14, 0.045]}
         fontSize={0.072}
         letterSpacing={0.08}
-        color={hasAnalysis && isCited ? "#F4F4F5" : "#71717A"}
+        color={hasAnalysis && isCited ? "#F8FAFC" : "#94A3B8"}
         anchorX="center"
         anchorY="middle"
       >
@@ -309,16 +315,15 @@ function ProofPulse({ start, end, color, phaseOffset }: ProofPulseProps) {
 }
 
 function StudioFloorRings() {
-  const ringColors = ["#2563EB", "#8B5CF6", "#10B981", "#F59E0B"];
   return (
     <group position={[0, -1.85, -0.6]} rotation={[-Math.PI / 2, 0, 0]}>
       {[2.2, 3.6, 5.1, 6.5].map((radius, idx) => (
         <mesh key={radius}>
           <ringGeometry args={[radius - 0.02, radius, 72]} />
           <meshBasicMaterial
-            color={ringColors[idx]}
+            color="#38BDF8"
             transparent
-            opacity={0.28 - idx * 0.04}
+            opacity={0.22 - idx * 0.04}
             side={THREE.DoubleSide}
           />
         </mesh>
@@ -353,13 +358,10 @@ function DecisionPrism({ decision, isAnalyzing }: DecisionPrismProps) {
 
     const lerpFactor = 1 - Math.exp(-5 * delta);
     mat.color.lerp(targetColor, lerpFactor);
-    mat.emissive.lerp(
-      decision ? targetColor : new THREE.Color("#2563EB"),
-      lerpFactor
-    );
+    mat.emissive.lerp(targetColor, lerpFactor);
     mat.emissiveIntensity = THREE.MathUtils.lerp(
       mat.emissiveIntensity,
-      decision ? 0.28 : 0.08,
+      decision ? 0.48 : 0.24,
       lerpFactor
     );
   });
@@ -370,9 +372,9 @@ function DecisionPrism({ decision, isAnalyzing }: DecisionPrismProps) {
         <octahedronGeometry args={[0.74, 0]} />
         <meshStandardMaterial
           ref={matRef}
-          color="#DBEAFE"
-          roughness={0.2}
-          metalness={0.18}
+          color="#38BDF8"
+          roughness={0.18}
+          metalness={0.22}
         />
       </mesh>
       <Text
@@ -380,7 +382,7 @@ function DecisionPrism({ decision, isAnalyzing }: DecisionPrismProps) {
         fontSize={0.12}
         fontWeight={700}
         letterSpacing={0.12}
-        color={decision ? DECISION_HEX[decision] : "#2563EB"}
+        color={decision ? DECISION_HEX[decision] : "#7DD3FC"}
         anchorX="center"
         anchorY="middle"
       >
@@ -402,7 +404,7 @@ function VaultScene({
   isAnalyzing = false,
 }: EvidenceVault3DProps) {
   const hasAnalysis = analysis !== null;
-  const decisionAccent = analysis ? DECISION_HEX[analysis.decision] : "#2563EB";
+  const decisionAccent = analysis ? DECISION_HEX[analysis.decision] : "#38BDF8";
 
   const citedSet = useMemo(
     () => new Set(analysis?.evidence ?? []),
@@ -453,9 +455,9 @@ function VaultScene({
       <color attach="background" args={[CANVAS_BG]} />
       <fog attach="fog" args={[CANVAS_BG, 13, 24]} />
 
-      <ambientLight intensity={1.2} />
-      <directionalLight position={[6, 10, 8]} intensity={1.35} color="#FFFDF9" />
-      <directionalLight position={[-6, 4, -4]} intensity={0.5} color="#EFF6FF" />
+      <ambientLight intensity={0.85} />
+      <directionalLight position={[6, 10, 8]} intensity={1.3} color="#E0F2FE" />
+      <directionalLight position={[-6, 4, -4]} intensity={0.6} color="#38BDF8" />
 
       <StudioFloorRings />
 
@@ -471,7 +473,7 @@ function VaultScene({
             color={conn.color}
             lineWidth={2.2}
             transparent
-            opacity={0.82}
+            opacity={0.88}
           />
           <ProofPulse
             start={conn.focal}
@@ -536,7 +538,7 @@ export function EvidenceVault3D(props: EvidenceVault3DProps) {
   }, []);
 
   return (
-    <div className="relative h-full w-full min-h-[420px] overflow-hidden rounded-2xl bg-[#FFFBF2]">
+    <div className="relative h-full w-full min-h-[420px] overflow-hidden rounded-2xl bg-[#07101E]">
       <Canvas
         dpr={[1, 2]}
         camera={{ position: [0, 1.35, 9.2], fov: 44 }}

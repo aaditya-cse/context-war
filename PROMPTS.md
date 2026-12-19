@@ -49,3 +49,10 @@ To eliminate these failure modes, reasoning was split into LLM extraction follow
 - **Navigation, Hero & Footer (`page.tsx`, `HeroBanner.tsx`)**: Added a sticky frosted-white navbar with sliding gradient underlines, a bold animated gradient hero (`#4338ca -> #6d28d9 -> #be185d -> #0369a1`), and a full-width gradient footer.
 - **Workspace Refactoring (`CaseControls.tsx`, `DecisionClayCard.tsx`, `RecordDossier.tsx`)**: Rebuilt all workspace grids on the `.cw-card` system while keeping `POST /api/context-war`, `POST /api/analyze`, and all 17 Vitest tests intact.
 
+## 5. Arctic Glass UI & 3D Vault Sync
+
+- **Arctic Glass Theme (`globals.css`, `layout.tsx`)**: Transitioned to a deep arctic-slate canvas (`#07101E -> #0B192C`) with radial cyan/ice-blue ambient glows, frosted dark-glass cards (`rgba(15, 23, 42, 0.62)`, `backdrop-filter: blur(22px)`, `1px` `sky-300/20` borders, inner top sheen), `#F8FAFC` / `#CBD5E1` high-contrast typography, and clear Emerald/Crimson/Amber decision badges.
+- **Hero, Controls & Dossier (`HeroBanner.tsx`, `CaseControls.tsx`, `DecisionClayCard.tsx`, `RecordDossier.tsx`, `page.tsx`)**: Added the `"Context War — Prove. Cite. Decide."` hero with glowing scales-of-justice SVG motif and synced all workspace cards, navbar, and footer to Arctic Glass.
+- **3D Evidence Vault (`EvidenceVault3D.tsx`)**: Synced the 3D scene to `#07101E` with frosted ice-blue document tiles (`#13294B`), glowing cyan/emerald/crimson/amber proof beams, and receding slate tiles for suppressed/noisy records.
+
+

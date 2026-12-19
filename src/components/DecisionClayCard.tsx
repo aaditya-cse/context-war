@@ -36,19 +36,19 @@ const DECISION_META: Record<
   eligible: {
     label: "ELIGIBLE",
     cardClass: "cw-card-emerald",
-    badgeClass: "bg-[#10B981]/15 text-[#059669] border-[#10B981]/40",
+    badgeClass: "bg-[#10B981]/15 text-[#10B981] border-[#10B981]/40",
     icon: <CheckCircle2 className="h-4 w-4 text-[#10B981]" />,
   },
   ineligible: {
     label: "INELIGIBLE",
-    cardClass: "cw-card-pink",
-    badgeClass: "bg-[#EC4899]/15 text-[#BE185D] border-[#EC4899]/40",
-    icon: <XCircle className="h-4 w-4 text-[#EC4899]" />,
+    cardClass: "cw-card-crimson",
+    badgeClass: "bg-[#F43F5E]/15 text-[#FB7185] border-[#F43F5E]/40",
+    icon: <XCircle className="h-4 w-4 text-[#F43F5E]" />,
   },
   insufficient_info: {
     label: "INSUFFICIENT INFO",
     cardClass: "cw-card-amber",
-    badgeClass: "bg-[#F59E0B]/15 text-[#D97706] border-[#F59E0B]/40",
+    badgeClass: "bg-[#F59E0B]/15 text-[#FBBF24] border-[#F59E0B]/40",
     icon: <AlertTriangle className="h-4 w-4 text-[#F59E0B]" />,
   },
 };
@@ -85,7 +85,7 @@ export function DecisionClayCard({
 
   const card1Border = analysis
     ? DECISION_META[analysis.decision].cardClass
-    : "cw-card-amber";
+    : "cw-card-ice";
 
   return (
     <div className="space-y-4">
@@ -96,7 +96,7 @@ export function DecisionClayCard({
         >
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-widest text-[#52525B]">
+              <span className="text-xs font-bold uppercase tracking-widest text-[#94A3B8]">
                 Decision &amp; Cited Proof
               </span>
               {analysis ? (
@@ -109,7 +109,7 @@ export function DecisionClayCard({
                   {DECISION_META[analysis.decision].label}
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-300/25 bg-sky-500/10 px-3 py-1 text-xs font-semibold text-[#7DD3FC]">
                   <HelpCircle className="h-3.5 w-3.5" />
                   {isAnalyzing ? "ANALYZING" : "READY"}
                 </span>
@@ -117,22 +117,22 @@ export function DecisionClayCard({
             </div>
 
             {errorMessage ? (
-              <div className="mt-4 rounded-xl border border-[#EC4899]/35 bg-[#FFF1F2] p-3 text-xs font-medium text-[#BE185D]">
+              <div className="mt-4 rounded-xl border border-[#F43F5E]/40 bg-[#F43F5E]/10 p-3 text-xs font-medium text-[#FDA4AF]">
                 {errorMessage}
               </div>
             ) : analysis ? (
-              <p className="mt-3 text-sm leading-relaxed text-[#18181B]">
+              <p className="mt-3 text-sm leading-relaxed text-[#CBD5E1]">
                 {analysis.reasoningSummary}
               </p>
             ) : (
-              <p className="mt-3 text-sm leading-relaxed text-[#52525B]">
+              <p className="mt-3 text-sm leading-relaxed text-[#CBD5E1]">
                 Run a preset or custom packet to isolate the minimal 1–5 proof IDs.
               </p>
             )}
           </div>
 
-          <div className="mt-4 border-t border-zinc-100 pt-3">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#52525B]">
+          <div className="mt-4 border-t border-sky-300/15 pt-3">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
               Minimal Cited Evidence ({analysis?.evidence.length ?? 0}/5)
             </div>
             <div className="mt-2 flex flex-wrap gap-2">
@@ -143,7 +143,7 @@ export function DecisionClayCard({
                   onClick={() => onSelectRecord(id)}
                   className={
                     selectedId === id
-                      ? "rounded-full bg-gradient-to-r from-[#6366f1] to-[#ec4899] px-3 py-1 font-mono text-xs font-bold text-white cursor-pointer"
+                      ? "rounded-full bg-[#38BDF8] px-3 py-1 font-mono text-xs font-bold text-[#07101E] cursor-pointer"
                       : "cw-tag font-mono"
                   }
                 >
@@ -154,13 +154,13 @@ export function DecisionClayCard({
           </div>
         </div>
 
-        {/* Card 2 (Indigo 5px Top Border): Live Hackathon Score Breakdown */}
-        <div className="cw-card cw-card-indigo flex flex-col justify-between p-6 cw-fade-in-up cw-delay-2">
+        {/* Card 2: Live Hackathon Score Breakdown */}
+        <div className="cw-card cw-card-ice flex flex-col justify-between p-6 cw-fade-in-up cw-delay-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#6366F1]">
+            <span className="text-xs font-bold uppercase tracking-widest text-[#38BDF8]">
               Hackathon Score Breakdown
             </span>
-            <ShieldCheck className="h-4 w-4 text-[#6366F1]" />
+            <ShieldCheck className="h-4 w-4 text-[#38BDF8]" />
           </div>
 
           <div className="my-4">
@@ -171,11 +171,11 @@ export function DecisionClayCard({
             />
           </div>
 
-          <div className="border-t border-zinc-100 pt-3 text-xs text-[#52525B]">
+          <div className="border-t border-sky-300/15 pt-3 text-xs text-[#CBD5E1]">
             {score && activePreset ? (
               <span>
                 Target:{" "}
-                <span className="font-mono font-bold text-[#18181B]">
+                <span className="font-mono font-bold text-[#F8FAFC]">
                   {activePreset.expectedDecision}
                 </span>{" "}
                 [{score.matchedSet.join(", ")}]
@@ -183,7 +183,7 @@ export function DecisionClayCard({
             ) : activePreset ? (
               <span>
                 Preset target:{" "}
-                <span className="font-mono font-bold text-[#18181B]">
+                <span className="font-mono font-bold text-[#F8FAFC]">
                   {activePreset.expectedDecision}
                 </span>{" "}
                 ({activePreset.expectedEvidence.join(", ")})
@@ -194,26 +194,26 @@ export function DecisionClayCard({
           </div>
         </div>
 
-        {/* Card 3 (Violet 5px Top Border): Traps Neutralized & Authority Summary */}
-        <div className="cw-card cw-card-violet flex flex-col justify-between p-6 cw-fade-in-up cw-delay-3">
+        {/* Card 3: Traps Neutralized & Authority Summary */}
+        <div className="cw-card cw-card-amber flex flex-col justify-between p-6 cw-fade-in-up cw-delay-3">
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-widest text-[#8B5CF6]">
+              <span className="text-xs font-bold uppercase tracking-widest text-[#FBBF24]">
                 Traps Neutralized
               </span>
-              <ShieldAlert className="h-4 w-4 text-[#8B5CF6]" />
+              <ShieldAlert className="h-4 w-4 text-[#F59E0B]" />
             </div>
 
             <div className="mt-4 flex items-baseline gap-2">
-              <span className="font-mono text-4xl font-bold tracking-tight text-[#18181B]">
+              <span className="font-mono text-4xl font-bold tracking-tight text-[#F8FAFC]">
                 {trapsNeutralized !== null ? trapsNeutralized : "--"}
               </span>
-              <span className="text-xs font-semibold text-[#8B5CF6]">
+              <span className="text-xs font-semibold text-[#FBBF24]">
                 drafts / rumors / overrides
               </span>
             </div>
 
-            <p className="mt-2 text-xs leading-relaxed text-[#52525B]">
+            <p className="mt-2 text-xs leading-relaxed text-[#CBD5E1]">
               {analysis
                 ? `Superseded ${analysis.supersededIds.length} record(s) and filtered ${
                     30 - analysis.evidence.length
@@ -222,7 +222,7 @@ export function DecisionClayCard({
             </p>
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-1.5 border-t border-zinc-100 pt-3">
+          <div className="mt-4 flex flex-wrap gap-1.5 border-t border-sky-300/15 pt-3">
             {(analysis?.supersededIds ?? []).length > 0 ? (
               analysis!.supersededIds.map((id) => (
                 <button
@@ -235,7 +235,7 @@ export function DecisionClayCard({
                 </button>
               ))
             ) : (
-              <span className="font-mono text-[11px] text-[#52525B]">
+              <span className="font-mono text-[11px] text-[#94A3B8]">
                 {analysis ? "0 superseded IDs" : "Awaiting analysis"}
               </span>
             )}

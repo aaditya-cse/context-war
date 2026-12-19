@@ -13,8 +13,6 @@ interface PosterTier {
   label: string;
   subtitle: string;
   types: AuthorityType[];
-  accentBg: string;
-  accentBorder: string;
   accentText: string;
   isTrapTier?: boolean;
   icon: React.ReactNode;
@@ -27,12 +25,16 @@ const POSTER_TIERS: PosterTier[] = [
     label: "Official Correction",
     subtitle: "Corrigenda & addenda",
     types: ["official_correction"],
-    accentBg: "bg-[#F5F3FF]",
-    accentBorder: "border-[#8B5CF6]/40",
-    accentText: "text-[#7C3AED]",
+    accentText: "text-[#38BDF8]",
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 15.3l-4.8 2.6.9-5.4-3.9-3.8 5.4-.8L12 3z" fill="#EDE9FE" stroke="#8B5CF6" strokeWidth="1.7" strokeLinejoin="round" />
+        <path
+          d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 15.3l-4.8 2.6.9-5.4-3.9-3.8 5.4-.8L12 3z"
+          fill="rgba(56, 189, 248, 0.2)"
+          stroke="#38BDF8"
+          strokeWidth="1.7"
+          strokeLinejoin="round"
+        />
       </svg>
     ),
   },
@@ -42,13 +44,22 @@ const POSTER_TIERS: PosterTier[] = [
     label: "Final Policy",
     subtitle: "Approved Senate rules",
     types: ["final_policy"],
-    accentBg: "bg-[#EFF6FF]",
-    accentBorder: "border-[#2563EB]/40",
-    accentText: "text-[#2563EB]",
+    accentText: "text-[#7DD3FC]",
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M6 3h9l4 4v14H6V3z" fill="#DBEAFE" stroke="#2563EB" strokeWidth="1.7" strokeLinejoin="round" />
-        <path d="M9 12h6M9 16h4" stroke="#2563EB" strokeWidth="1.7" strokeLinecap="round" />
+        <path
+          d="M6 3h9l4 4v14H6V3z"
+          fill="rgba(14, 165, 233, 0.2)"
+          stroke="#7DD3FC"
+          strokeWidth="1.7"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M9 12h6M9 16h4"
+          stroke="#7DD3FC"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+        />
       </svg>
     ),
   },
@@ -58,13 +69,26 @@ const POSTER_TIERS: PosterTier[] = [
     label: "Official Record",
     subtitle: "Registrar & Exam Cell",
     types: ["official_record"],
-    accentBg: "bg-[#ECFDF5]",
-    accentBorder: "border-[#10B981]/40",
-    accentText: "text-[#059669]",
+    accentText: "text-[#10B981]",
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <rect x="4" y="4" width="16" height="16" rx="3" fill="#D1FAE5" stroke="#10B981" strokeWidth="1.7" />
-        <path d="M8.5 12.5l2.5 2.5 4.5-5" stroke="#059669" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        <rect
+          x="4"
+          y="4"
+          width="16"
+          height="16"
+          rx="3"
+          fill="rgba(16, 185, 129, 0.2)"
+          stroke="#10B981"
+          strokeWidth="1.7"
+        />
+        <path
+          d="M8.5 12.5l2.5 2.5 4.5-5"
+          stroke="#10B981"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </svg>
     ),
   },
@@ -74,14 +98,23 @@ const POSTER_TIERS: PosterTier[] = [
     label: "Draft / Rumor Trap",
     subtitle: "Auto-suppressed noise",
     types: ["draft_policy", "informal_message"],
-    accentBg: "bg-[#FFFBEB]",
-    accentBorder: "border-[#F59E0B]/45",
-    accentText: "text-[#D97706]",
+    accentText: "text-[#F59E0B]",
     isTrapTier: true,
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M12 4L3 20h18L12 4z" fill="#FEF3C7" stroke="#F59E0B" strokeWidth="1.7" strokeLinejoin="round" />
-        <path d="M12 10v4M12 17h.01" stroke="#D97706" strokeWidth="1.8" strokeLinecap="round" />
+        <path
+          d="M12 4L3 20h18L12 4z"
+          fill="rgba(245, 158, 11, 0.18)"
+          stroke="#F59E0B"
+          strokeWidth="1.7"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M12 10v4M12 17h.01"
+          stroke="#F59E0B"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
       </svg>
     ),
   },
@@ -113,11 +146,11 @@ export function AuthorityHierarchyStrip({
         return (
           <div
             key={tier.key}
-            className={`clay-card flex items-center gap-3 border p-3.5 ${tier.accentBg} ${tier.accentBorder} ${
-              isActive ? "ring-2 ring-[#18181B]/20" : ""
+            className={`cw-card flex items-center gap-3 p-3.5 ${
+              isActive ? "border-sky-400/50 ring-1 ring-sky-400/25" : ""
             }`}
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/90 shadow-xs">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-300/20 bg-slate-950/60">
               {tier.icon}
             </div>
             <div className="min-w-0 flex-1">
@@ -129,8 +162,8 @@ export function AuthorityHierarchyStrip({
                   <span
                     className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-bold ${
                       isActive
-                        ? "bg-[#10B981] text-white"
-                        : "bg-[#FF5A5F]/15 text-[#E11D48]"
+                        ? "bg-[#10B981]/20 text-[#10B981]"
+                        : "bg-[#F43F5E]/20 text-[#FB7185]"
                     }`}
                   >
                     {isActive ? `${activeCount} ACTIVE` : `${suppressedCount} DROPPED`}
@@ -138,13 +171,13 @@ export function AuthorityHierarchyStrip({
                 )}
               </div>
               <div
-                className={`truncate text-xs font-bold text-[#18181B] ${
-                  tier.isTrapTier && isSuppressed ? "line-through opacity-75" : ""
+                className={`truncate text-xs font-bold text-[#F8FAFC] ${
+                  tier.isTrapTier && isSuppressed ? "line-through opacity-65" : ""
                 }`}
               >
                 {tier.label}
               </div>
-              <div className="truncate text-[11px] text-[#52525B]">
+              <div className="truncate text-[11px] text-[#94A3B8]">
                 {tier.subtitle}
               </div>
             </div>

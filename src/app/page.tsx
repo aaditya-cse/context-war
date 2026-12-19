@@ -15,7 +15,7 @@ const EvidenceVault3D = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-full min-h-[420px] items-center justify-center rounded-2xl bg-[#FFFBF2] text-xs font-medium text-[#52525B]">
+      <div className="flex h-full min-h-[420px] items-center justify-center rounded-2xl bg-[#07101E] text-xs font-medium text-[#94A3B8]">
         Initializing 3D Evidence Vault...
       </div>
     ),
@@ -114,15 +114,15 @@ export default function ContextWarCommandDesk() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-hidden text-[#18181B]">
-      {/* Sticky Frosted-White Navbar */}
-      <header className="sticky top-0 z-40 border-b border-white/80 bg-white/75 backdrop-blur-xl shadow-xs">
+    <div className="min-h-screen overflow-x-hidden text-[#F8FAFC]">
+      {/* Sticky Frosted Arctic Glass Navbar */}
+      <header className="sticky top-0 z-40 border-b border-sky-300/15 bg-slate-950/75 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <a href="#overview" className="flex items-center gap-2.5 shrink-0">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-pink-500 to-amber-500 font-mono text-xs font-extrabold tracking-tight text-white shadow-sm">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-sky-300/35 bg-sky-500/20 font-mono text-xs font-extrabold tracking-tight text-[#38BDF8] shadow-sm shadow-sky-500/20">
               CW
             </span>
-            <span className="font-display text-base font-bold tracking-tight text-[#18181B]">
+            <span className="font-display text-base font-bold tracking-tight text-[#F8FAFC]">
               Context War
             </span>
           </a>
@@ -135,7 +135,7 @@ export default function ContextWarCommandDesk() {
               <a
                 key={item.href}
                 href={item.href}
-                className="cw-nav-link text-xs font-semibold text-[#52525B] transition-colors hover:text-[#18181B]"
+                className="cw-nav-link text-xs font-semibold text-[#CBD5E1] transition-colors hover:text-[#F8FAFC]"
               >
                 {item.label}
               </a>
@@ -146,7 +146,7 @@ export default function ContextWarCommandDesk() {
             href="https://github.com/aaditya-cse/context-war"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-xs font-bold text-white shadow-sm shadow-indigo-500/25 transition hover:brightness-110 shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-full border border-sky-300/35 bg-sky-500/15 px-4 py-2 text-xs font-bold text-[#7DD3FC] transition hover:bg-sky-500/25 hover:text-[#F8FAFC] shrink-0"
           >
             <span>GitHub</span>
             <ExternalLink className="h-3.5 w-3.5" />
@@ -155,7 +155,7 @@ export default function ContextWarCommandDesk() {
       </header>
 
       <main className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
-        {/* Bold Animated Gradient Hero */}
+        {/* Arctic Glass Hero */}
         <HeroBanner
           isAnalyzing={isAnalyzing}
           onRunNexaDemo={handleRunNexaDemo}
@@ -163,7 +163,7 @@ export default function ContextWarCommandDesk() {
           onViewApiSpec={handleViewApiSpec}
         />
 
-        {/* 1. Case Controls & Custom Input (2-Column Indigo & Sky Blue Cards) */}
+        {/* Case Controls & Custom Input */}
         <section id="presets">
           <CaseControls
             presets={TEST_CASES}
@@ -178,7 +178,7 @@ export default function ContextWarCommandDesk() {
           />
         </section>
 
-        {/* 2. Decision & Score Breakdown (3-Column Card Grid + Authority Strip) */}
+        {/* Decision & Score Breakdown */}
         <section id="score">
           <DecisionClayCard
             analysis={analysis}
@@ -190,12 +190,12 @@ export default function ContextWarCommandDesk() {
           />
         </section>
 
-        {/* 3. 3D Evidence Vault Card (Violet 5px Top Border) */}
-        <section id="vault" className="cw-card cw-card-violet p-6">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 pb-3">
+        {/* 3D Evidence Vault */}
+        <section id="vault" className="cw-card cw-card-ice p-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-sky-300/15 pb-3">
             <div className="flex items-center gap-2">
-              <Box className="h-4 w-4 text-[#8B5CF6]" />
-              <h2 className="font-display text-base font-bold text-[#18181B]">
+              <Box className="h-4 w-4 text-[#38BDF8]" />
+              <h2 className="font-display text-base font-bold text-[#F8FAFC]">
                 3D Evidence Vault
               </h2>
             </div>
@@ -212,7 +212,7 @@ export default function ContextWarCommandDesk() {
             </div>
           </div>
 
-          <div className="h-[460px] w-full overflow-hidden rounded-2xl border border-zinc-100 lg:h-[560px]">
+          <div className="h-[460px] w-full overflow-hidden rounded-2xl border border-sky-300/20 lg:h-[560px]">
             <EvidenceVault3D
               documents={activeRequest.documents}
               analysis={analysis}
@@ -223,7 +223,7 @@ export default function ContextWarCommandDesk() {
           </div>
         </section>
 
-        {/* 4. 30-Record Dossier & Authority Breakdown (Sky Blue & Pink 2-Column Grid) */}
+        {/* 30-Record Dossier & Authority Breakdown */}
         <section id="dossier">
           <RecordDossier
             documents={activeRequest.documents}
@@ -234,11 +234,11 @@ export default function ContextWarCommandDesk() {
         </section>
 
         {/* Hackathon API Spec Quick Reference */}
-        <section id="api" className="cw-card cw-card-indigo p-6">
+        <section id="api" className="cw-card cw-card-ice p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Terminal className="h-4 w-4 text-[#6366F1]" />
-              <h2 className="font-display text-base font-bold text-[#18181B]">
+              <Terminal className="h-4 w-4 text-[#38BDF8]" />
+              <h2 className="font-display text-base font-bold text-[#F8FAFC]">
                 API Specification
               </h2>
             </div>
@@ -247,17 +247,17 @@ export default function ContextWarCommandDesk() {
               <span className="cw-tag font-mono">POST /api/analyze</span>
             </div>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-[#52525B]">
+          <p className="mt-2 text-xs leading-relaxed text-[#CBD5E1]">
             Send{" "}
-            <code className="font-mono font-semibold text-[#18181B]">
+            <code className="font-mono font-semibold text-[#F8FAFC]">
               {`{ case_id, question, documents }`}
             </code>{" "}
             to{" "}
-            <code className="font-mono font-semibold text-[#2563EB]">
+            <code className="font-mono font-semibold text-[#38BDF8]">
               POST /api/context-war
             </code>{" "}
             to receive strictly{" "}
-            <code className="font-mono font-semibold text-[#18181B]">
+            <code className="font-mono font-semibold text-[#F8FAFC]">
               {`{ decision, evidence }`}
             </code>{" "}
             validated by the 3-stage guardrail.
@@ -265,14 +265,14 @@ export default function ContextWarCommandDesk() {
         </section>
       </main>
 
-      {/* Full-Width Gradient Footer */}
-      <footer className="mt-10 w-full bg-gradient-to-r from-[#4338ca] via-[#6d28d9] to-[#be185d] text-white">
+      {/* Arctic Glass Footer */}
+      <footer className="mt-10 w-full border-t border-sky-300/15 bg-slate-950/75 text-[#F8FAFC] backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-8 sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <div className="space-y-1">
-            <div className="font-display text-sm font-bold tracking-tight">
-              Context War // Minimal Proof Engine
+            <div className="font-display text-sm font-bold tracking-tight text-[#F8FAFC]">
+              Context War — Prove. Cite. Decide.
             </div>
-            <p className="text-xs text-white/80">
+            <p className="text-xs text-[#94A3B8]">
               3-Stage Authority Resolution · 30-Record Evidence Vault · Deterministic Guardrail
             </p>
           </div>
@@ -285,13 +285,13 @@ export default function ContextWarCommandDesk() {
               href="https://github.com/aaditya-cse/context-war"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-white underline underline-offset-4 transition hover:text-[#fde047]"
+              className="text-[#CBD5E1] underline underline-offset-4 transition hover:text-[#38BDF8]"
             >
               GitHub Repo
             </a>
             <a
               href="#api"
-              className="text-white underline underline-offset-4 transition hover:text-[#fde047]"
+              className="text-[#CBD5E1] underline underline-offset-4 transition hover:text-[#38BDF8]"
             >
               Live API Endpoint
             </a>
@@ -299,13 +299,13 @@ export default function ContextWarCommandDesk() {
               href="https://github.com/aaditya-cse/context-war/blob/main/PROMPTS.md"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-white underline underline-offset-4 transition hover:text-[#fde047]"
+              className="text-[#CBD5E1] underline underline-offset-4 transition hover:text-[#38BDF8]"
             >
               PROMPTS.md
             </a>
             <a
               href="#overview"
-              className="text-white underline underline-offset-4 transition hover:text-[#fde047]"
+              className="text-[#CBD5E1] underline underline-offset-4 transition hover:text-[#38BDF8]"
             >
               Back to Top
             </a>

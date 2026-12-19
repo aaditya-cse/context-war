@@ -81,18 +81,18 @@ export function RecordDossier({
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-      {/* Left Card (Sky Blue 5px Top Border): Filterable 30-Record Grid */}
-      <div className="cw-card cw-card-sky flex flex-col p-6 lg:col-span-8">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 pb-4">
+      {/* Left Card: Filterable 30-Record Dossier */}
+      <div className="cw-card cw-card-ice flex flex-col p-6 lg:col-span-8">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-300/15 pb-4">
           <div className="flex items-center gap-2">
-            <FileText className="h-4 w-4 text-[#0EA5E9]" />
-            <h2 className="font-display text-base font-bold text-[#18181B]">
+            <FileText className="h-4 w-4 text-[#38BDF8]" />
+            <h2 className="font-display text-base font-bold text-[#F8FAFC]">
               30-Record Dossier
             </h2>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Filter className="h-3.5 w-3.5 text-[#52525B]" />
+            <Filter className="h-3.5 w-3.5 text-[#94A3B8]" />
             {tabs.map((tab) => {
               const active = filter === tab.key;
               return (
@@ -102,7 +102,7 @@ export function RecordDossier({
                   onClick={() => setFilter(tab.key)}
                   className={
                     active
-                      ? "rounded-full bg-gradient-to-r from-[#6366f1] to-[#ec4899] px-3 py-1 text-xs font-bold text-white cursor-pointer"
+                      ? "rounded-full bg-[#38BDF8] px-3 py-1 text-xs font-bold text-[#07101E] cursor-pointer"
                       : "cw-tag text-xs"
                   }
                 >
@@ -115,7 +115,7 @@ export function RecordDossier({
 
         <div className="mt-4 grid max-h-[520px] grid-cols-1 gap-3 overflow-y-auto pr-1 md:grid-cols-2">
           {filteredDocs.length === 0 ? (
-            <div className="col-span-full rounded-xl bg-zinc-50 p-6 text-center text-xs text-[#52525B]">
+            <div className="col-span-full rounded-xl border border-sky-300/15 bg-slate-950/60 p-6 text-center text-xs text-[#94A3B8]">
               No records match the current filter.
             </div>
           ) : (
@@ -129,10 +129,10 @@ export function RecordDossier({
                 classified?.authorityType === "informal_message";
 
               const accentBorder = isCited
-                ? "border-l-4 border-l-[#10B981] bg-[#ECFDF5]/60"
+                ? "border-l-4 border-l-[#10B981] bg-emerald-950/35"
                 : isSuperseded || isTrap
-                  ? "border-l-4 border-l-[#F59E0B] bg-[#FFFBEB]/60"
-                  : "border-l-4 border-l-[#0EA5E9] bg-zinc-50/60";
+                  ? "border-l-4 border-l-[#F59E0B] bg-amber-950/25"
+                  : "border-l-4 border-l-[#38BDF8]/60 bg-slate-950/55";
 
               return (
                 <button
@@ -140,20 +140,20 @@ export function RecordDossier({
                   type="button"
                   onClick={() => onSelectRecord(doc.id)}
                   style={{ animationDelay: `${Math.min(idx, 10) * 25}ms` }}
-                  className={`group cw-fade-in-up flex flex-col justify-between rounded-xl border border-zinc-200/80 p-3.5 text-left transition cursor-pointer ${accentBorder} ${
+                  className={`group cw-fade-in-up flex flex-col justify-between rounded-xl border border-sky-300/15 p-3.5 text-left transition cursor-pointer ${accentBorder} ${
                     isSelected
-                      ? "ring-2 ring-[#6366F1] shadow-sm"
-                      : "hover:bg-white"
+                      ? "ring-2 ring-[#38BDF8] shadow-md shadow-sky-500/15"
+                      : "hover:border-sky-300/40 hover:bg-slate-900/75"
                   }`}
                 >
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <span className="font-mono text-xs font-bold text-[#18181B]">
+                      <span className="font-mono text-xs font-bold text-[#F8FAFC]">
                         {doc.id}
                       </span>
                       <div className="flex flex-wrap items-center gap-1">
                         {isCited && (
-                          <span className="rounded-full bg-[#10B981] px-2 py-0.5 text-[10px] font-bold text-white">
+                          <span className="rounded-full bg-[#10B981] px-2 py-0.5 text-[10px] font-bold text-[#07101E]">
                             PROOF
                           </span>
                         )}
@@ -168,15 +168,15 @@ export function RecordDossier({
                     <p
                       className={`mt-2 text-xs leading-relaxed line-clamp-3 ${
                         isSuperseded || isTrap
-                          ? "line-through text-[#71717A]"
-                          : "text-[#18181B]"
+                          ? "line-through text-[#64748B]"
+                          : "text-[#CBD5E1]"
                       }`}
                     >
                       {doc.text}
                     </p>
                   </div>
 
-                  <div className="mt-2.5 flex items-center justify-between text-[11px] font-semibold text-[#6366F1]">
+                  <div className="mt-2.5 flex items-center justify-between text-[11px] font-semibold text-[#38BDF8]">
                     <span>
                       {isSuperseded && classified?.supersededBy
                         ? `Superseded by ${classified.supersededBy}`
@@ -191,13 +191,13 @@ export function RecordDossier({
         </div>
       </div>
 
-      {/* Right Card (Pink 5px Top Border): Authority & Selected Record Inspector */}
-      <div className="cw-card cw-card-pink flex flex-col justify-between p-6 lg:col-span-4">
+      {/* Right Card: Authority & Selected Record Inspector */}
+      <div className="cw-card cw-card-ice flex flex-col justify-between p-6 lg:col-span-4">
         <div>
-          <div className="flex items-center justify-between border-b border-zinc-100 pb-4">
+          <div className="flex items-center justify-between border-b border-sky-300/15 pb-4">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-[#EC4899]" />
-              <h3 className="font-display text-base font-bold text-[#18181B]">
+              <ShieldCheck className="h-4 w-4 text-[#38BDF8]" />
+              <h3 className="font-display text-base font-bold text-[#F8FAFC]">
                 Authority Breakdown
               </h3>
             </div>
@@ -219,13 +219,13 @@ export function RecordDossier({
                 )}
 
                 {citedSet.has(selectedDoc.id) && (
-                  <span className="rounded-full bg-[#10B981]/15 px-3 py-1 text-xs font-bold text-[#059669]">
+                  <span className="rounded-full bg-[#10B981]/20 border border-[#10B981]/40 px-3 py-1 text-xs font-bold text-[#10B981]">
                     Minimal Proof Cited
                   </span>
                 )}
 
                 {selectedClassified?.isSuperseded && (
-                  <span className="rounded-full bg-[#EC4899]/15 px-3 py-1 text-xs font-bold text-[#BE185D]">
+                  <span className="rounded-full bg-[#F43F5E]/20 border border-[#F43F5E]/40 px-3 py-1 text-xs font-bold text-[#FB7185]">
                     {selectedClassified.supersededBy
                       ? `Superseded by ${selectedClassified.supersededBy}`
                       : "Superseded"}
@@ -233,27 +233,27 @@ export function RecordDossier({
                 )}
               </div>
 
-              <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-4 text-xs leading-relaxed text-[#18181B]">
+              <div className="rounded-xl border border-sky-300/20 bg-slate-950/65 p-4 text-xs leading-relaxed text-[#CBD5E1]">
                 {selectedDoc.text}
               </div>
 
               {selectedClassified?.notes && (
-                <p className="text-xs text-[#52525B]">
-                  <strong className="text-[#18181B]">Engine Note:</strong>{" "}
+                <p className="text-xs text-[#CBD5E1]">
+                  <strong className="text-[#F8FAFC]">Engine Note:</strong>{" "}
                   {selectedClassified.notes}
                 </p>
               )}
             </div>
           ) : (
-            <p className="mt-4 text-xs text-[#52525B]">
+            <p className="mt-4 text-xs text-[#94A3B8]">
               Select any record in the dossier or 3D Evidence Vault to inspect its
               authority classification.
             </p>
           )}
         </div>
 
-        <div className="mt-6 border-t border-zinc-100 pt-4">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#52525B]">
+        <div className="mt-6 border-t border-sky-300/15 pt-4">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
             Quick Jump to Cited Proof
           </div>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -270,7 +270,7 @@ export function RecordDossier({
                 </button>
               ))
             ) : (
-              <span className="text-xs text-[#52525B]">
+              <span className="text-xs text-[#94A3B8]">
                 Run analysis to populate proof jumps.
               </span>
             )}
