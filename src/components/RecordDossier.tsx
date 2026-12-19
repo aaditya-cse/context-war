@@ -92,8 +92,8 @@ export function RecordDossier({
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <Filter className="h-3.5 w-3.5 text-[#94A3B8]" />
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Filter className="mr-1 h-3.5 w-3.5 text-[#94A3B8]" />
             {tabs.map((tab) => {
               const active = filter === tab.key;
               return (
@@ -101,13 +101,18 @@ export function RecordDossier({
                   key={tab.key}
                   type="button"
                   onClick={() => setFilter(tab.key)}
-                  className={
-                    active
-                      ? "rounded-full bg-[#38BDF8] px-3 py-1 text-xs font-bold text-[#07101E] cursor-pointer"
-                      : "cw-tag text-xs"
-                  }
+                  className={`relative rounded-full px-3 py-1 text-xs font-semibold transition cursor-pointer ${
+                    active ? "text-[#07101E]" : "text-[#BAE6FD] hover:text-[#F8FAFC]"
+                  }`}
                 >
-                  {tab.label}
+                  {active && (
+                    <motion.span
+                      layoutId="dossier-filter-pill"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-[#38BDF8] shadow-[0_0_12px_rgba(56,189,248,0.45)]"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
                 </button>
               );
             })}
@@ -195,7 +200,7 @@ export function RecordDossier({
                       <span>
                         {isSuperseded && classified?.supersededBy
                           ? `Superseded by ${classified.supersededBy}`
-                          : "Inspect in Pipeline"}
+                          : "Inspect in Terminal"}
                       </span>
                       <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
                     </div>
@@ -262,7 +267,7 @@ export function RecordDossier({
             </div>
           ) : (
             <p className="mt-4 text-xs text-[#94A3B8]">
-              Select any record in the dossier or Minimal Proof Pipeline to
+              Select any record in the dossier or Live Reasoning Terminal to
               inspect its authority classification.
             </p>
           )}

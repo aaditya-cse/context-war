@@ -2,12 +2,13 @@
 
 import React, { useState } from "react";
 import { MotionConfig } from "framer-motion";
-import { ExternalLink, GitBranch, Terminal } from "lucide-react";
+import { ExternalLink, Terminal } from "lucide-react";
+import { BootSequence } from "@/components/BootSequence";
 import { CaseControls } from "@/components/CaseControls";
+import { CircuitBackground } from "@/components/CircuitBackground";
 import { DecisionClayCard } from "@/components/DecisionClayCard";
 import { HeroBanner } from "@/components/HeroBanner";
-import { IntroSequence } from "@/components/IntroSequence";
-import { MinimalProofPipeline } from "@/components/MinimalProofPipeline";
+import { ReasoningTerminal } from "@/components/ReasoningTerminal";
 import { RecordDossier } from "@/components/RecordDossier";
 import { TEST_CASES, type ContextWarTestCase } from "@/data/testCases";
 import type { AnalysisResult, ContextWarRequest } from "@/types/contextWar";
@@ -15,7 +16,7 @@ import type { AnalysisResult, ContextWarRequest } from "@/types/contextWar";
 const NAV_LINKS = [
   { label: "Overview", href: "#overview" },
   { label: "Presets", href: "#presets" },
-  { label: "Pipeline", href: "#pipeline" },
+  { label: "Terminal", href: "#terminal" },
   { label: "Dossier", href: "#dossier" },
   { label: "Score", href: "#score" },
   { label: "API", href: "#api" },
@@ -105,8 +106,12 @@ export default function ContextWarCommandDesk() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen overflow-x-hidden text-[#F8FAFC]">
-        <IntroSequence />
+      <div className="relative min-h-screen overflow-x-hidden text-[#F8FAFC]">
+        {/* Living Arctic PCB Circuit Grid Background */}
+        <CircuitBackground isScanning={isAnalyzing} />
+
+        {/* Skippable ~1.3s Terminal Boot Intro */}
+        <BootSequence />
 
         {/* Sticky Frosted Arctic Glass Navbar */}
         <header className="sticky top-0 z-40 border-b border-sky-300/15 bg-slate-950/75 backdrop-blur-xl">
@@ -147,7 +152,7 @@ export default function ContextWarCommandDesk() {
           </div>
         </header>
 
-        <main className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="relative z-10 mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
           {/* Arctic Glass Hero */}
           <HeroBanner
             isAnalyzing={isAnalyzing}
@@ -171,7 +176,7 @@ export default function ContextWarCommandDesk() {
             />
           </section>
 
-          {/* Decision & Score Breakdown */}
+          {/* Decision Verdict Banner & Score Breakdown */}
           <section id="score">
             <DecisionClayCard
               analysis={analysis}
@@ -183,20 +188,20 @@ export default function ContextWarCommandDesk() {
             />
           </section>
 
-          {/* Animated Minimal Proof Pipeline (Replacing 3D Vault) */}
-          <section id="pipeline" className="cw-card cw-card-ice p-6">
+          {/* Live Thought-Trace Reasoning Terminal (Replacing 3D Vault) */}
+          <section id="terminal" className="cw-card cw-card-ice p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-sky-300/15 pb-3">
               <div className="flex items-center gap-2">
-                <GitBranch className="h-4 w-4 text-[#38BDF8]" />
+                <Terminal className="h-4 w-4 text-[#38BDF8]" />
                 <h2 className="font-display text-base font-bold text-[#F8FAFC]">
-                  Minimal Proof Pipeline
+                  Live Reasoning Terminal
                 </h2>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="cw-tag font-mono text-[11px]">
                   {activeRequest.documents.length} Records
                 </span>
-                <span className="cw-tag text-[11px]">3-Stage Motion Flow</span>
+                <span className="cw-tag text-[11px]">Circuit Grid Telemetry</span>
                 {selectedId && (
                   <span className="cw-tag font-mono text-[11px]">
                     Selected: {selectedId}
@@ -205,11 +210,12 @@ export default function ContextWarCommandDesk() {
               </div>
             </div>
 
-            <MinimalProofPipeline
+            <ReasoningTerminal
               documents={activeRequest.documents}
               analysis={analysis}
               selectedId={selectedId}
               isAnalyzing={isAnalyzing}
+              errorMessage={errorMessage}
               onSelectRecord={setSelectedId}
             />
           </section>
@@ -257,14 +263,14 @@ export default function ContextWarCommandDesk() {
         </main>
 
         {/* Arctic Glass Footer */}
-        <footer className="mt-10 w-full border-t border-sky-300/15 bg-slate-950/75 text-[#F8FAFC] backdrop-blur-xl">
+        <footer className="relative z-10 mt-10 w-full border-t border-sky-300/15 bg-slate-950/75 text-[#F8FAFC] backdrop-blur-xl">
           <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-8 sm:flex-row sm:items-center sm:px-6 lg:px-8">
             <div className="space-y-1">
               <div className="font-display text-sm font-bold tracking-tight text-[#F8FAFC]">
                 Context War — Prove. Cite. Decide.
               </div>
               <p className="text-xs text-[#94A3B8]">
-                3-Stage Authority Resolution · Minimal Proof Pipeline · Deterministic Guardrail
+                Live Reasoning Terminal · Circuit Grid · Deterministic Guardrail
               </p>
             </div>
 

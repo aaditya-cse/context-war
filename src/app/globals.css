@@ -228,6 +228,22 @@ body {
   transform: translateX(120%) skewX(-18deg);
 }
 
+/* Terminal Blinking Cursor */
+@keyframes cwBlink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.cw-cursor {
+  animation: cwBlink 0.95s steps(1) infinite;
+}
+
 /* ============================================================================
    Accessibility: Reduced Motion
    ============================================================================ */
@@ -247,7 +263,8 @@ body {
 
   .cw-fade-in-up,
   .cw-float,
-  .cw-pulse-glow {
+  .cw-pulse-glow,
+  .cw-cursor {
     animation: none !important;
   }
 }

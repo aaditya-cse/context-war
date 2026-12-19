@@ -1,10 +1,12 @@
 "use client";
 
 import React from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
   CheckCircle2,
   HelpCircle,
+  Lock,
   ShieldAlert,
   ShieldCheck,
   XCircle,
@@ -89,6 +91,58 @@ export function DecisionClayCard({
 
   return (
     <div className="space-y-4">
+      {/* Typewriter / Lock-In Verdict Banner */}
+      <AnimatePresence mode="wait">
+        {analysis && (
+          <motion.div
+            key={`verdict-${analysis.decision}-${analysis.evidence.join(",")}`}
+            initial={{ opacity: 0, y: -8, scale: 0.99 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className={`cw-card ${DECISION_META[analysis.decision].cardClass} flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between`}
+          >
+            <div className="flex flex-wrap items-center gap-3">
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs font-extrabold tracking-widest ${
+                  DECISION_META[analysis.decision].badgeClass
+                }`}
+              >
+                <Lock className="h-3.5 w-3.5" />
+                VERDICT LOCKED :: {DECISION_META[analysis.decision].label}
+              </span>
+              <span className="font-mono text-xs text-[#CBD5E1]">
+                Strict minimal proof verified ({analysis.evidence.length}/5 IDs)
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {analysis.evidence.map((id, idx) => (
+                <motion.button
+                  key={`banner-proof-${id}`}
+                  type="button"
+                  onClick={() => onSelectRecord(id)}
+                  initial={{ opacity: 0, scale: 0.85 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.08 + idx * 0.07 }}
+                  className={`rounded-full border px-3 py-1 font-mono text-xs font-bold transition cursor-pointer ${
+                    selectedId === id
+                      ? "border-[#38BDF8] bg-[#38BDF8] text-[#07101E] shadow-[0_0_14px_rgba(56,189,248,0.5)]"
+                      : analysis.decision === "eligible"
+                        ? "border-[#10B981]/50 bg-[#10B981]/15 text-[#10B981] shadow-[0_0_12px_rgba(16,185,129,0.28)] hover:bg-[#10B981]/25"
+                        : analysis.decision === "ineligible"
+                          ? "border-[#F43F5E]/50 bg-[#F43F5E]/15 text-[#FB7185] shadow-[0_0_12px_rgba(244,63,94,0.28)] hover:bg-[#F43F5E]/25"
+                          : "border-[#F59E0B]/50 bg-[#F59E0B]/15 text-[#FBBF24] shadow-[0_0_12px_rgba(245,158,11,0.28)] hover:bg-[#F59E0B]/25"
+                  }`}
+                >
+                  {id}
+                </motion.button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         {/* Card 1: Decision Badge + Minimal Cited Evidence (1-5 IDs) */}
         <div

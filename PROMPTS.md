@@ -62,5 +62,13 @@ To eliminate these failure modes, reasoning was split into LLM extraction follow
 - **Minimal Proof Pipeline (`MinimalProofPipeline.tsx`)**: Replaced the 3D vault with a 3-stage Framer Motion visualizer (`30 Input Records -> Authority Filter -> 1-5 Minimal Proof IDs`) with animated SVG connector beams to the Decision Verdict.
 - **Micro-Interactions & Accessibility**: Wrapped the app in `<MotionConfig reducedMotion="user">`, added animated score count-up (`ScoreGaugeSVG.tsx`), shimmer CTA hover sweeps (`.cw-shimmer-btn`), and `AnimatePresence` layout reordering in `RecordDossier.tsx`.
 
+## 7. Option 3: Live Reasoning Terminal & Circuit Grid
+
+- **Living Circuit Background (`CircuitBackground.tsx`)**: Added a fixed full-viewport Arctic PCB circuit grid with animated cyan/ice-blue (`#38BDF8` / `#0EA5E9`) edge/corner traces and flowing data pulses that brighten and accelerate when `isScanning` is true (respects `prefers-reduced-motion`).
+- **Terminal Boot Intro (`BootSequence.tsx`)**: Replaced the shield intro with a ~1.3s skippable Hacknovate-style boot overlay (`sessionStorage` gated + Skip button) featuring the 4 engine boot lines and upward curtain wipe.
+- **Live Thought-Trace Console (`ReasoningTerminal.tsx`)**: Replaced `MinimalProofPipeline` with a frosted Arctic Glass terminal featuring a glowing status LED (`IDLE` / `SCANNING` / `VERDICT LOCKED`), scanning progress bar, blinking cursor, and sequential `[01/04]..[04/04]` reasoning logs with clickable proof/superseded chips.
+- **Verdict Banner & `layoutId` Tabs (`DecisionClayCard.tsx`, `RecordDossier.tsx`)**: Added the color-coded lock-in Verdict Banner with glowing proof ID pills and a spring-animated `layoutId="dossier-filter-pill"` sliding filter indicator in the 30-Record Dossier.
+
+
 
 
