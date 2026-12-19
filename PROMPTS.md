@@ -42,3 +42,10 @@ To eliminate these failure modes, reasoning was split into LLM extraction follow
 | Under-citing demo (`D1, D3` only) | Misses `D5` backlog proof | `88 / 100` |
 | Invalid output (duplicates / 6 IDs / 0 IDs) | Violates guardrail constraints | `0 / 100` |
 | **3-Stage Pipeline (Stage 2+3 across 12 cases)** | Strict minimal proof + authority filtering | **`100.00 / 100`** |
+
+## 4. UI & Visual Command Desk Upgrade
+
+- **Animated Pastel Theme & CSS System (`globals.css`)**: Added `@keyframes gradientShift` cycling across `#fff1f2`, `#eef2ff`, `#ecfeff`, `#fef9c3`, and `#f3e8ff`, `.cw-card` (`16px` radius + `5px` top-border color variants), `.cw-tag` pastel pills with indigo-pink hover flip, `fadeInUp` stagger classes, `float`, `pulseGlow`, and `@media (prefers-reduced-motion: reduce)`.
+- **Navigation, Hero & Footer (`page.tsx`, `HeroBanner.tsx`)**: Added a sticky frosted-white navbar with sliding gradient underlines, a bold animated gradient hero (`#4338ca -> #6d28d9 -> #be185d -> #0369a1`), and a full-width gradient footer.
+- **Workspace Refactoring (`CaseControls.tsx`, `DecisionClayCard.tsx`, `RecordDossier.tsx`)**: Rebuilt all workspace grids on the `.cw-card` system while keeping `POST /api/context-war`, `POST /api/analyze`, and all 17 Vitest tests intact.
+

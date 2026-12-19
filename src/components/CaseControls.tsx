@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { FileJson, Play, Sparkles, X } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { FileJson, Play, Sparkles } from "lucide-react";
 import type { ContextWarTestCase } from "@/data/testCases";
 import type { ContextWarRequest } from "@/types/contextWar";
 
@@ -11,6 +11,7 @@ export interface CaseControlsProps {
   activeRequest: ContextWarRequest;
   isCustomCase: boolean;
   isAnalyzing: boolean;
+  openModalSignal?: number;
   onSelectPreset: (testCase: ContextWarTestCase) => void;
   onLoadCustomCase: (customCase: ContextWarRequest) => void;
   onAnalyze: () => void;
@@ -20,11 +21,11 @@ const SHORT_LABELS: Record<string, string> = {
   "case-01-nexa-asha-demo": "Nexa Demo",
   "case-02-correction-ineligible-to-eligible": "Correction Flip (+)",
   "case-03-correction-eligible-to-ineligible": "Correction Flip (-)",
-  "case-04-single-disqualifier-minimal": "Disqualifier (2-ID)",
+  "case-04-single-disqualifier-minimal": "Single Disqualifier",
   "case-05-draft-policy-trap": "Draft Trap",
   "case-06-informal-email-trap": "Email Trap",
   "case-07-missing-required-record": "Missing Record",
-  "case-08-equal-authority-conflict": "Authority Conflict",
+  "case-08-equal-authority-conflict": "Conflict",
   "case-09-superseded-policy-version": "Superseded Policy",
   "case-10-single-disqualifier-income-cap": "Income Cap",
   "case-11-missing-medical-clearance": "Missing Clearance",
@@ -37,28 +38,40 @@ export function CaseControls({
   activeRequest,
   isCustomCase,
   isAnalyzing,
+  openModalSignal,
   onSelectPreset,
   onLoadCustomCase,
   onAnalyze,
 }: CaseControlsProps) {
-  const [modalOpen, setModalOpen] = useState(false);
-  const [jsonInput, setJsonInput] = useState("");
+  const [customQuestion, setCustomQuestion] = useState(activeRequest.question);
+  const [jsonInput, setJsonInput] = useState(
+    JSON.stringify(activeRequest, null, 2)
+  );
   const [jsonError, setJsonError] = useState<string | null>(null);
+  const editorRef = useRef<HTMLTextAreaElement>(null);
 
-  const handleOpenModal = () => {
+  useEffect(() => {
+    setCustomQuestion(activeRequest.question);
     setJsonInput(JSON.stringify(activeRequest, null, 2));
     setJsonError(null);
-    setModalOpen(true);
-  };
+  }, [activeRequest]);
 
-  const handleApplyJson = () => {
+  useEffect(() => {
+    if (openModalSignal && openModalSignal > 0) {
+      editorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      editorRef.current?.focus();
+    }
+  }, [openModalSignal]);
+
+  const handleApplyAndAnalyze = () => {
     try {
       const parsed = JSON.parse(jsonInput) as Partial<ContextWarRequest>;
       if (typeof parsed.case_id !== "string" || !parsed.case_id.trim()) {
         throw new Error("JSON must include a non-empty 'case_id' string.");
       }
-      if (typeof parsed.question !== "string" || !parsed.question.trim()) {
-        throw new Error("JSON must include a non-empty 'question' string.");
+      const finalQuestion = customQuestion.trim() || parsed.question;
+      if (typeof finalQuestion !== "string" || !finalQuestion.trim()) {
+        throw new Error("Provide a non-empty 'question' string.");
       }
       if (!Array.isArray(parsed.documents) || parsed.documents.length === 0) {
         throw new Error("JSON must include a non-empty 'documents' array.");
@@ -68,139 +81,147 @@ export function CaseControls({
           throw new Error("Each document must have string 'id' and 'text' fields.");
         }
       }
+      setJsonError(null);
       onLoadCustomCase({
         case_id: parsed.case_id,
-        question: parsed.question,
+        question: finalQuestion,
         documents: parsed.documents,
       });
-      setModalOpen(false);
     } catch (err) {
       setJsonError(err instanceof Error ? err.message : "Invalid JSON payload.");
     }
   };
 
   return (
-    <section className="neu-surface flex h-full flex-col justify-between p-5">
-      <div>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#2563EB]">
-              <Sparkles className="h-3.5 w-3.5" />
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      {/* Left Card (Indigo 5px Top Border): Preset Selector Pills */}
+      <div className="cw-card cw-card-indigo flex flex-col justify-between p-6 cw-fade-in-up cw-delay-1">
+        <div>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#6366F1]">
+              <Sparkles className="h-4 w-4" />
               <span>Preset Case Deck</span>
-              {isCustomCase && (
-                <span className="rounded-full bg-[#F59E0B]/15 px-2 py-0.5 text-[10px] font-bold text-[#D97706]">
-                  CUSTOM JSON
-                </span>
-              )}
             </div>
-            <h2 className="font-display text-base font-bold text-[#18181B]">
-              {activeRequest.question}
-            </h2>
+            <span className="cw-tag font-mono text-[11px]">
+              {isCustomCase ? "CUSTOM" : `${presets.length} PRESETS`}
+            </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={handleOpenModal}
-              className="neu-button inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-[#18181B]"
-            >
-              <FileJson className="h-4 w-4 text-[#8B5CF6]" />
-              <span>Paste Custom JSON</span>
-            </button>
+          <h2 className="mt-3 font-display text-lg font-bold text-[#18181B]">
+            {activeRequest.question}
+          </h2>
 
-            <button
-              type="button"
-              onClick={onAnalyze}
-              disabled={isAnalyzing}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#10B981] px-4 py-2 text-xs font-bold text-white shadow-sm shadow-[#10B981]/30 transition hover:bg-[#059669] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
-            >
-              <Play className="h-3.5 w-3.5 fill-current" />
-              <span>{isAnalyzing ? "Analyzing..." : "Analyze Case"}</span>
-            </button>
+          <p className="mt-1 font-mono text-xs text-[#52525B]">
+            Case ID: {activeRequest.case_id} · {activeRequest.documents.length} records
+          </p>
+
+          <div className="mt-4 flex flex-wrap gap-2">
+            {presets.map((preset) => {
+              const isActive = !isCustomCase && preset.case_id === activeCaseId;
+              const label = SHORT_LABELS[preset.case_id] ?? preset.title;
+              return (
+                <button
+                  key={preset.case_id}
+                  type="button"
+                  onClick={() => onSelectPreset(preset)}
+                  className={
+                    isActive
+                      ? "inline-flex items-center rounded-full bg-gradient-to-r from-[#6366f1] to-[#ec4899] px-3.5 py-1.5 text-xs font-bold text-white shadow-sm cursor-pointer"
+                      : "cw-tag"
+                  }
+                >
+                  {label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-2">
-          {presets.map((preset) => {
-            const isActive = !isCustomCase && preset.case_id === activeCaseId;
-            const label = SHORT_LABELS[preset.case_id] ?? preset.title;
-            return (
-              <button
-                key={preset.case_id}
-                type="button"
-                onClick={() => onSelectPreset(preset)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
-                  isActive
-                    ? "neu-pill-pressed text-[#2563EB]"
-                    : "neu-button text-[#52525B] hover:text-[#18181B]"
-                }`}
-              >
-                {label}
-              </button>
-            );
-          })}
+        <div className="mt-6 flex items-center justify-between border-t border-zinc-100 pt-4">
+          <span className="text-xs text-[#52525B]">
+            Click any preset or edit JSON on the right
+          </span>
+          <button
+            type="button"
+            onClick={onAnalyze}
+            disabled={isAnalyzing}
+            className="cw-pulse-glow inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#2563EB] to-[#6366F1] px-5 py-2.5 text-xs font-bold text-white transition hover:brightness-110 disabled:opacity-60 cursor-pointer"
+          >
+            <Play className="h-3.5 w-3.5 fill-current" />
+            <span>{isAnalyzing ? "Analyzing..." : "Analyze Case"}</span>
+          </button>
         </div>
       </div>
 
-      {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#18181B]/25 p-4 backdrop-blur-md"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Paste Custom Case JSON"
-        >
-          <div className="glass-panel w-full max-w-2xl p-6 animate-fade-slide">
-            <div className="flex items-center justify-between border-b border-zinc-200/70 pb-3">
-              <div>
-                <h3 className="font-display text-base font-bold text-[#18181B]">
-                  Paste Custom Case JSON
-                </h3>
-                <p className="text-xs text-[#52525B]">
-                  Provide a packet with <code>case_id</code>, <code>question</code>, and{" "}
-                  <code>documents</code> (<code>{`{ id, text }`}</code>).
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="neu-button p-2 text-[#52525B] hover:text-[#18181B]"
-                aria-label="Close modal"
-              >
-                <X className="h-4 w-4" />
-              </button>
+      {/* Right Card (Sky Blue 5px Top Border): Custom Question & 30-Record JSON Editor */}
+      <div className="cw-card cw-card-sky flex flex-col justify-between p-6 cw-fade-in-up cw-delay-2">
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#0EA5E9]">
+              <FileJson className="h-4 w-4" />
+              <span>Custom Question &amp; 30-Record JSON</span>
             </div>
+            <span className="cw-tag font-mono text-[11px]">LIVE EDITOR</span>
+          </div>
 
+          <div>
+            <label
+              htmlFor="cw-custom-question"
+              className="block text-[11px] font-semibold uppercase tracking-wider text-[#52525B]"
+            >
+              Case Question
+            </label>
+            <input
+              id="cw-custom-question"
+              type="text"
+              value={customQuestion}
+              onChange={(e) => setCustomQuestion(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2 text-xs text-[#18181B] focus:border-[#0EA5E9] focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="cw-custom-json"
+              className="block text-[11px] font-semibold uppercase tracking-wider text-[#52525B]"
+            >
+              Documents Packet (JSON)
+            </label>
             <textarea
+              id="cw-custom-json"
+              ref={editorRef}
               value={jsonInput}
               onChange={(e) => setJsonInput(e.target.value)}
-              rows={14}
+              rows={6}
               spellCheck={false}
-              className="mt-4 w-full rounded-xl border border-white/90 bg-[#FFFBF2]/95 p-3 font-mono text-xs text-[#18181B] shadow-inner focus:border-[#2563EB] focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 p-3 font-mono text-[11px] text-[#18181B] focus:border-[#0EA5E9] focus:bg-white focus:outline-none"
             />
-
-            {jsonError && (
-              <p className="mt-2 text-xs font-semibold text-[#FF5A5F]">{jsonError}</p>
-            )}
-
-            <div className="mt-4 flex justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="neu-button px-4 py-2 text-xs font-semibold text-[#52525B]"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleApplyJson}
-                className="rounded-xl bg-[#2563EB] px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#1D4ED8] cursor-pointer"
-              >
-                Load Custom Packet
-              </button>
-            </div>
           </div>
+
+          {jsonError && (
+            <p className="text-xs font-semibold text-[#DC2626]">{jsonError}</p>
+          )}
         </div>
-      )}
-    </section>
+
+        <div className="mt-4 flex flex-wrap items-center justify-end gap-2.5 border-t border-zinc-100 pt-4">
+          <button
+            type="button"
+            onClick={handleApplyAndAnalyze}
+            className="cw-tag font-semibold"
+          >
+            Load Custom JSON
+          </button>
+          <button
+            type="button"
+            onClick={onAnalyze}
+            disabled={isAnalyzing}
+            className="cw-pulse-glow inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#0EA5E9] to-[#6366F1] px-5 py-2.5 text-xs font-bold text-white transition hover:brightness-110 disabled:opacity-60 cursor-pointer"
+          >
+            <Play className="h-3.5 w-3.5 fill-current" />
+            <span>{isAnalyzing ? "Analyzing..." : "Analyze Case"}</span>
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }

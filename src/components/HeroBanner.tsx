@@ -1,72 +1,59 @@
 "use client";
 
 import React from "react";
-import { Play, Shuffle } from "lucide-react";
+import { Code2, FileJson, Play } from "lucide-react";
 
 export interface HeroBannerProps {
   isAnalyzing: boolean;
   onRunNexaDemo: () => void;
-  onRunRandomTrap: () => void;
+  onOpenCustomJson: () => void;
+  onViewApiSpec: () => void;
 }
 
 export function HeroBanner({
   isAnalyzing,
   onRunNexaDemo,
-  onRunRandomTrap,
+  onOpenCustomJson,
+  onViewApiSpec,
 }: HeroBannerProps) {
   return (
-    <section className="clay-card relative overflow-hidden border-2 border-[#18181B]/10 p-6 sm:p-8 animate-fade-slide">
-      {/* Swiss Colour-Block Accent Ribbon */}
-      <div className="absolute inset-x-0 top-0 flex h-2">
-        <div className="flex-1 bg-[#2563EB]" />
-        <div className="flex-1 bg-[#10B981]" />
-        <div className="flex-1 bg-[#F59E0B]" />
-        <div className="flex-1 bg-[#8B5CF6]" />
-        <div className="flex-1 bg-[#FF5A5F]" />
-      </div>
-
-      {/* Subtle Geometric Poster Grid SVG */}
-      <svg
+    <section
+      id="overview"
+      className="cw-hero-gradient relative overflow-hidden rounded-3xl p-7 text-white shadow-xl shadow-indigo-950/15 sm:p-10 cw-fade-in-up"
+    >
+      {/* Floating Translucent Circles */}
+      <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.45]"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <defs>
-          <pattern
-            id="swiss-poster-grid"
-            width="32"
-            height="32"
-            patternUnits="userSpaceOnUse"
-          >
-            <path
-              d="M 32 0 L 0 0 0 32"
-              fill="none"
-              stroke="#E5DEC9"
-              strokeWidth="0.7"
-            />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#swiss-poster-grid)" />
-      </svg>
+        className="cw-float pointer-events-none absolute -top-12 -right-10 h-52 w-52 rounded-full bg-white/12 blur-[1px]"
+      />
+      <div
+        aria-hidden="true"
+        className="cw-float pointer-events-none absolute -bottom-16 left-1/3 h-44 w-44 rounded-full bg-amber-300/15"
+        style={{ animationDelay: "1.4s" }}
+      />
+      <div
+        aria-hidden="true"
+        className="cw-float pointer-events-none absolute top-10 right-1/4 h-20 w-20 rounded-full bg-pink-300/20"
+        style={{ animationDelay: "0.7s" }}
+      />
 
-      <div className="relative z-10 flex flex-col gap-6 pt-2 lg:flex-row lg:items-center lg:justify-between">
-        <div className="max-w-2xl space-y-3">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#2563EB] px-3 py-1 font-mono text-[11px] font-bold tracking-wider text-white shadow-xs">
-              CONTEXT WAR // PLACEMENT OFFICE BRIEF
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-md border-2 border-[#FF5A5F] bg-[#FF5A5F]/10 px-2.5 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-widest text-[#FF5A5F] -rotate-2">
-              LIVE HACKATHON BUILD
-            </span>
+      <div className="relative z-10 flex flex-col gap-7 lg:flex-row lg:items-center lg:justify-between">
+        <div className="max-w-2xl space-y-4">
+          {/* Translucent Pill Badge */}
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3.5 py-1.5 font-mono text-[11px] font-bold tracking-wider text-white backdrop-blur-md">
+            <span className="h-2 w-2 rounded-full bg-[#fde047]" />
+            <span>HACKATHON EDITION · MINIMAL PROOF ENGINE</span>
           </div>
 
-          <h1 className="font-display text-3xl font-bold tracking-tight text-[#18181B] sm:text-4xl">
-            Campus Placement &amp; Minimal Proof Command Desk
+          <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-5xl">
+            <span className="text-[#fde047]">Context War</span> Command Desk
           </h1>
 
-          <p className="text-sm leading-relaxed text-[#52525B]">
-            Separates approved policies and official corrigenda from draft traps and
-            rumors—pinpointing the exact 1–5 proof IDs across 30 noisy records.
+          <p className="max-w-xl text-sm leading-relaxed text-white/90 sm:text-base">
+            Filter 30 noisy campus &amp; policy records down to the exact{" "}
+            <span className="font-mono font-bold text-[#fde047]">&le;5</span>{" "}
+            authoritative proof IDs—resolving official corrigenda while rejecting
+            draft traps and informal rumors.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -74,7 +61,7 @@ export function HeroBanner({
               type="button"
               onClick={onRunNexaDemo}
               disabled={isAnalyzing}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-[#2563EB]/25 transition hover:bg-[#1D4ED8] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+              className="cw-pulse-glow inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#fde047] to-[#f97316] px-6 py-3 text-xs font-extrabold uppercase tracking-wide text-[#18181B] shadow-lg transition hover:brightness-105 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
             >
               <Play className="h-3.5 w-3.5 fill-current" />
               <span>{isAnalyzing ? "Analyzing..." : "Run Nexa Demo"}</span>
@@ -82,69 +69,41 @@ export function HeroBanner({
 
             <button
               type="button"
-              onClick={onRunRandomTrap}
-              disabled={isAnalyzing}
-              className="neu-button inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-[#18181B] disabled:opacity-60"
+              onClick={onOpenCustomJson}
+              className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/10 px-5 py-2.5 text-xs font-semibold text-white backdrop-blur-md transition hover:bg-white/20 cursor-pointer"
             >
-              <Shuffle className="h-3.5 w-3.5 text-[#8B5CF6]" />
-              <span>Load Random Trap Case</span>
+              <FileJson className="h-3.5 w-3.5" />
+              <span>Paste Custom JSON</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onViewApiSpec}
+              className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/10 px-5 py-2.5 text-xs font-semibold text-white backdrop-blur-md transition hover:bg-white/20 cursor-pointer"
+            >
+              <Code2 className="h-3.5 w-3.5" />
+              <span>View API Spec</span>
             </button>
           </div>
         </div>
 
-        {/* Geometric Swiss SVG Illustration: Document Stack -> Magnifying Prism -> 30->5 Funnel */}
-        <div className="glass-panel flex flex-col gap-3 p-4 sm:flex-row sm:items-center lg:max-w-lg">
-          {/* 1. Document Stack */}
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] border border-[#2563EB]/25">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <rect x="3" y="3" width="12" height="14" rx="2" fill="#DBEAFE" stroke="#2563EB" strokeWidth="1.5" />
-                <rect x="7" y="6" width="13" height="15" rx="2" fill="#FFFFFF" stroke="#18181B" strokeWidth="1.6" />
-                <path d="M10 11h7M10 14h5" stroke="#2563EB" strokeWidth="1.6" strokeLinecap="round" />
-              </svg>
-            </div>
-            <div>
-              <div className="font-mono text-xs font-bold text-[#18181B]">30 Records</div>
-              <div className="text-[11px] text-[#52525B]">D1..D30 Stack</div>
-            </div>
+        {/* Compact 30 -> <=5 Visual Summary Card */}
+        <div className="rounded-2xl border border-white/25 bg-white/12 p-5 backdrop-blur-md lg:w-72 shrink-0">
+          <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#fde047]">
+            3-STAGE PIPELINE
           </div>
-
-          <svg width="24" height="12" viewBox="0 0 24 12" className="hidden shrink-0 sm:block" aria-hidden="true">
-            <path d="M2 6h18" stroke="#2563EB" strokeWidth="1.8" className="animate-dash-flow" />
-            <path d="M16 2l4 4-4 4" fill="none" stroke="#2563EB" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-
-          {/* 2. Magnifying Prism */}
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F5F3FF] border border-[#8B5CF6]/25">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <polygon points="12,3 21,18 3,18" fill="#EDE9FE" stroke="#8B5CF6" strokeWidth="1.6" strokeLinejoin="round" />
-                <circle cx="12" cy="13" r="3.2" fill="#FFFFFF" stroke="#18181B" strokeWidth="1.5" />
-                <path d="M14.5 15.5L17 18" stroke="#18181B" strokeWidth="1.6" strokeLinecap="round" />
-              </svg>
+          <div className="mt-3 space-y-2.5 text-xs text-white/95">
+            <div className="flex items-center justify-between rounded-xl bg-white/10 px-3 py-2">
+              <span>1. Authority Ranker</span>
+              <span className="font-mono font-bold text-[#fde047]">30 RECS</span>
             </div>
-            <div>
-              <div className="font-mono text-xs font-bold text-[#18181B]">Authority Prism</div>
-              <div className="text-[11px] text-[#52525B]">Drops Traps</div>
+            <div className="flex items-center justify-between rounded-xl bg-white/10 px-3 py-2">
+              <span>2. Minimal Proof</span>
+              <span className="font-mono font-bold text-[#fde047]">&le;5 IDS</span>
             </div>
-          </div>
-
-          <svg width="24" height="12" viewBox="0 0 24 12" className="hidden shrink-0 sm:block" aria-hidden="true">
-            <path d="M2 6h18" stroke="#10B981" strokeWidth="1.8" className="animate-dash-flow" />
-            <path d="M16 2l4 4-4 4" fill="none" stroke="#10B981" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-
-          {/* 3. 30 -> <=5 Funnel */}
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ECFDF5] border border-[#10B981]/30">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M4 5h16l-6 7v6l-4 2v-8L4 5z" fill="#D1FAE5" stroke="#10B981" strokeWidth="1.6" strokeLinejoin="round" />
-                <circle cx="12" cy="19" r="2" fill="#10B981" />
-              </svg>
-            </div>
-            <div>
-              <div className="font-mono text-xs font-bold text-[#10B981]">30 &rarr; &le;5 IDs</div>
-              <div className="text-[11px] text-[#52525B]">Minimal Proof</div>
+            <div className="flex items-center justify-between rounded-xl bg-white/10 px-3 py-2">
+              <span>3. Guardrail Gate</span>
+              <span className="font-mono font-bold text-[#fde047]">STRICT</span>
             </div>
           </div>
         </div>

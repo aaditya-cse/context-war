@@ -2,9 +2,9 @@
 
 import React, { useState } from "react";
 import dynamic from "next/dynamic";
+import { Box, ExternalLink, Terminal } from "lucide-react";
 import { CaseControls } from "@/components/CaseControls";
 import { DecisionClayCard } from "@/components/DecisionClayCard";
-import { DrivePosterCard } from "@/components/DrivePosterCard";
 import { HeroBanner } from "@/components/HeroBanner";
 import { RecordDossier } from "@/components/RecordDossier";
 import { TEST_CASES, type ContextWarTestCase } from "@/data/testCases";
@@ -22,6 +22,15 @@ const EvidenceVault3D = dynamic(
   }
 );
 
+const NAV_LINKS = [
+  { label: "Overview", href: "#overview" },
+  { label: "Presets", href: "#presets" },
+  { label: "3D Vault", href: "#vault" },
+  { label: "Dossier", href: "#dossier" },
+  { label: "Score", href: "#score" },
+  { label: "API", href: "#api" },
+];
+
 export default function ContextWarCommandDesk() {
   const [activePreset, setActivePreset] = useState<ContextWarTestCase | null>(
     TEST_CASES[0]
@@ -35,6 +44,7 @@ export default function ContextWarCommandDesk() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [openModalSignal, setOpenModalSignal] = useState(0);
 
   const runAnalysisFor = async (payload: ContextWarRequest) => {
     setIsAnalyzing(true);
@@ -99,93 +109,209 @@ export default function ContextWarCommandDesk() {
     void runAnalysisFor(req);
   };
 
-  const handleRunRandomTrap = () => {
-    const trapPool = TEST_CASES.slice(1);
-    const candidates = trapPool.filter(
-      (tc) => tc.case_id !== activePreset?.case_id
-    );
-    const chosen =
-      candidates[Math.floor(Math.random() * candidates.length)] ?? trapPool[0];
-
-    const req: ContextWarRequest = {
-      case_id: chosen.case_id,
-      question: chosen.question,
-      documents: chosen.documents,
-    };
-    setActivePreset(chosen);
-    setActiveRequest(req);
-    setAnalysis(null);
-    setSelectedId(null);
-    void runAnalysisFor(req);
+  const handleViewApiSpec = () => {
+    document.getElementById("api")?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
-    <main className="min-h-screen px-4 py-6 text-[#18181B] sm:px-6 lg:px-8">
-      <div className="mx-auto flex max-w-7xl flex-col gap-6">
-        {/* Hero Swiss-Style Campus Poster Banner */}
+    <div className="min-h-screen overflow-x-hidden text-[#18181B]">
+      {/* Sticky Frosted-White Navbar */}
+      <header className="sticky top-0 z-40 border-b border-white/80 bg-white/75 backdrop-blur-xl shadow-xs">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+          <a href="#overview" className="flex items-center gap-2.5 shrink-0">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-pink-500 to-amber-500 font-mono text-xs font-extrabold tracking-tight text-white shadow-sm">
+              CW
+            </span>
+            <span className="font-display text-base font-bold tracking-tight text-[#18181B]">
+              Context War
+            </span>
+          </a>
+
+          <nav
+            aria-label="Primary navigation"
+            className="hidden items-center gap-6 md:flex"
+          >
+            {NAV_LINKS.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="cw-nav-link text-xs font-semibold text-[#52525B] transition-colors hover:text-[#18181B]"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          <a
+            href="https://github.com/aaditya-cse/context-war"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-xs font-bold text-white shadow-sm shadow-indigo-500/25 transition hover:brightness-110 shrink-0"
+          >
+            <span>GitHub</span>
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+        </div>
+      </header>
+
+      <main className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
+        {/* Bold Animated Gradient Hero */}
         <HeroBanner
           isAnalyzing={isAnalyzing}
           onRunNexaDemo={handleRunNexaDemo}
-          onRunRandomTrap={handleRunRandomTrap}
+          onOpenCustomJson={() => setOpenModalSignal((s) => s + 1)}
+          onViewApiSpec={handleViewApiSpec}
         />
 
-        {/* Controls + Active Placement Drive Mini-Poster */}
-        <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="lg:col-span-8">
-            <CaseControls
-              presets={TEST_CASES}
-              activeCaseId={activeRequest.case_id}
-              activeRequest={activeRequest}
-              isCustomCase={activePreset === null}
-              isAnalyzing={isAnalyzing}
-              onSelectPreset={handleSelectPreset}
-              onLoadCustomCase={handleLoadCustomCase}
-              onAnalyze={() => void runAnalysisFor(activeRequest)}
-            />
-          </div>
-          <div className="lg:col-span-4">
-            <DrivePosterCard
-              activePreset={activePreset}
-              activeRequest={activeRequest}
-              analysis={analysis}
-            />
-          </div>
+        {/* 1. Case Controls & Custom Input (2-Column Indigo & Sky Blue Cards) */}
+        <section id="presets">
+          <CaseControls
+            presets={TEST_CASES}
+            activeCaseId={activeRequest.case_id}
+            activeRequest={activeRequest}
+            isCustomCase={activePreset === null}
+            isAnalyzing={isAnalyzing}
+            openModalSignal={openModalSignal}
+            onSelectPreset={handleSelectPreset}
+            onLoadCustomCase={handleLoadCustomCase}
+            onAnalyze={() => void runAnalysisFor(activeRequest)}
+          />
         </section>
 
-        {/* Pastel Claymorphic KPI Cards & Authority Legend Poster Strip */}
-        <DecisionClayCard
-          analysis={analysis}
-          activePreset={activePreset}
-          selectedId={selectedId}
-          errorMessage={errorMessage}
-          isAnalyzing={isAnalyzing}
-          onSelectRecord={setSelectedId}
-        />
+        {/* 2. Decision & Score Breakdown (3-Column Card Grid + Authority Strip) */}
+        <section id="score">
+          <DecisionClayCard
+            analysis={analysis}
+            activePreset={activePreset}
+            selectedId={selectedId}
+            errorMessage={errorMessage}
+            isAnalyzing={isAnalyzing}
+            onSelectRecord={setSelectedId}
+          />
+        </section>
 
-        {/* Split Workspace: 3D Evidence Vault + Frosted Glass Record Inspector */}
-        <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="neu-surface overflow-hidden p-2 lg:col-span-7 xl:col-span-8">
-            <div className="h-[460px] w-full lg:h-[640px]">
-              <EvidenceVault3D
-                documents={activeRequest.documents}
-                analysis={analysis}
-                selectedId={selectedId}
-                onSelectRecord={setSelectedId}
-                isAnalyzing={isAnalyzing}
-              />
+        {/* 3. 3D Evidence Vault Card (Violet 5px Top Border) */}
+        <section id="vault" className="cw-card cw-card-violet p-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 pb-3">
+            <div className="flex items-center gap-2">
+              <Box className="h-4 w-4 text-[#8B5CF6]" />
+              <h2 className="font-display text-base font-bold text-[#18181B]">
+                3D Evidence Vault
+              </h2>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="cw-tag font-mono text-[11px]">
+                {activeRequest.documents.length} Records
+              </span>
+              <span className="cw-tag text-[11px]">Interactive 3D</span>
+              {selectedId && (
+                <span className="cw-tag font-mono text-[11px]">
+                  Selected: {selectedId}
+                </span>
+              )}
             </div>
           </div>
 
-          <div className="lg:col-span-5 xl:col-span-4">
-            <RecordDossier
+          <div className="h-[460px] w-full overflow-hidden rounded-2xl border border-zinc-100 lg:h-[560px]">
+            <EvidenceVault3D
               documents={activeRequest.documents}
               analysis={analysis}
               selectedId={selectedId}
               onSelectRecord={setSelectedId}
+              isAnalyzing={isAnalyzing}
             />
           </div>
         </section>
-      </div>
-    </main>
+
+        {/* 4. 30-Record Dossier & Authority Breakdown (Sky Blue & Pink 2-Column Grid) */}
+        <section id="dossier">
+          <RecordDossier
+            documents={activeRequest.documents}
+            analysis={analysis}
+            selectedId={selectedId}
+            onSelectRecord={setSelectedId}
+          />
+        </section>
+
+        {/* Hackathon API Spec Quick Reference */}
+        <section id="api" className="cw-card cw-card-indigo p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Terminal className="h-4 w-4 text-[#6366F1]" />
+              <h2 className="font-display text-base font-bold text-[#18181B]">
+                API Specification
+              </h2>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <span className="cw-tag font-mono">POST /api/context-war</span>
+              <span className="cw-tag font-mono">POST /api/analyze</span>
+            </div>
+          </div>
+          <p className="mt-2 text-xs leading-relaxed text-[#52525B]">
+            Send{" "}
+            <code className="font-mono font-semibold text-[#18181B]">
+              {`{ case_id, question, documents }`}
+            </code>{" "}
+            to{" "}
+            <code className="font-mono font-semibold text-[#2563EB]">
+              POST /api/context-war
+            </code>{" "}
+            to receive strictly{" "}
+            <code className="font-mono font-semibold text-[#18181B]">
+              {`{ decision, evidence }`}
+            </code>{" "}
+            validated by the 3-stage guardrail.
+          </p>
+        </section>
+      </main>
+
+      {/* Full-Width Gradient Footer */}
+      <footer className="mt-10 w-full bg-gradient-to-r from-[#4338ca] via-[#6d28d9] to-[#be185d] text-white">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-8 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+          <div className="space-y-1">
+            <div className="font-display text-sm font-bold tracking-tight">
+              Context War // Minimal Proof Engine
+            </div>
+            <p className="text-xs text-white/80">
+              3-Stage Authority Resolution · 30-Record Evidence Vault · Deterministic Guardrail
+            </p>
+          </div>
+
+          <nav
+            aria-label="Footer links"
+            className="flex flex-wrap items-center gap-5 text-xs font-semibold"
+          >
+            <a
+              href="https://github.com/aaditya-cse/context-war"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-white underline underline-offset-4 transition hover:text-[#fde047]"
+            >
+              GitHub Repo
+            </a>
+            <a
+              href="#api"
+              className="text-white underline underline-offset-4 transition hover:text-[#fde047]"
+            >
+              Live API Endpoint
+            </a>
+            <a
+              href="https://github.com/aaditya-cse/context-war/blob/main/PROMPTS.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-white underline underline-offset-4 transition hover:text-[#fde047]"
+            >
+              PROMPTS.md
+            </a>
+            <a
+              href="#overview"
+              className="text-white underline underline-offset-4 transition hover:text-[#fde047]"
+            >
+              Back to Top
+            </a>
+          </nav>
+        </div>
+      </footer>
+    </div>
   );
 }

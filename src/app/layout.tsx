@@ -34,7 +34,7 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-[#FFFBF2] text-[#18181B]">{children}</body>
+      <body className="min-h-full text-[#18181B]">{children}</body>
     </html>
   );
 }
