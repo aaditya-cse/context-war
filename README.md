@@ -107,4 +107,4 @@ Returns the full `AnalysisResult` (`decision`, `evidence`, `classifiedRecords`, 
 
 ## Deployment Metadata
 
-- **Deployed Commit Hash**: `<PENDING_DEPLOYMENT_SHA>`
+- **Deployed Commit Hash**: `79ce3300b5ac248b75fe3acde25fb198b9d125fa`
