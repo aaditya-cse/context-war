@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { CaseProvider, useCaseContext } from "@/context/CaseContext";
-import { StarlightCanvas } from "./StarlightCanvas";
+import { AtelierBackdrop } from "./AtelierBackdrop";
 import { CoachlineLoader } from "./CoachlineLoader";
 import { Navbar } from "./Navbar";
 
@@ -15,7 +15,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-hidden text-[#E5E7EB]">
-      <StarlightCanvas />
+      <AtelierBackdrop />
       <CoachlineLoader />
 
       <div className="relative z-10 flex min-h-screen flex-col">

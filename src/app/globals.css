@@ -262,6 +262,66 @@ body {
   animation-play-state: paused;
 }
 
+@keyframes atelierKenBurns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.06) translate3d(-1%, -0.6%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes atelierSweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(110%);
+  }
+}
+
+@keyframes starlightBreath {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.atelier-ken-burns {
+  animation: atelierKenBurns 26s ease-in-out infinite;
+  will-change: transform;
+}
+
+.atelier-light-sweep {
+  background: linear-gradient(
+    110deg,
+    transparent 38%,
+    rgba(212, 175, 55, 0.06) 50%,
+    transparent 62%
+  );
+  animation: atelierSweep 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+.atelier-starlight-specks {
+  background-image:
+    radial-gradient(1.2px 1.2px at 14% 24%, rgba(255, 253, 247, 0.85), transparent),
+    radial-gradient(1px 1px at 28% 12%, rgba(243, 225, 166, 0.8), transparent),
+    radial-gradient(1.4px 1.4px at 46% 32%, rgba(220, 227, 240, 0.75), transparent),
+    radial-gradient(1px 1px at 63% 18%, rgba(255, 253, 247, 0.8), transparent),
+    radial-gradient(1.3px 1.3px at 78% 28%, rgba(243, 225, 166, 0.75), transparent),
+    radial-gradient(1px 1px at 90% 14%, rgba(220, 227, 240, 0.8), transparent),
+    radial-gradient(1.1px 1.1px at 22% 48%, rgba(255, 253, 247, 0.65), transparent),
+    radial-gradient(1.2px 1.2px at 71% 52%, rgba(243, 225, 166, 0.7), transparent);
+  animation: starlightBreath 6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .steel-plate,
   .cw-tag,
@@ -273,7 +333,10 @@ body {
 
   .animate-seal-slam,
   .cw-cursor,
-  .marquee-track {
+  .marquee-track,
+  .atelier-ken-burns,
+  .atelier-light-sweep,
+  .atelier-starlight-specks {
     animation: none !important;
   }
 }

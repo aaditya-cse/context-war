@@ -6,9 +6,9 @@ Context War evaluates a 30-record document packet containing final policies, una
 
 ## Starlight Atelier Experience
 
-- **`StarlightCanvas.tsx`**: Whisper-smooth 60fps fixed background featuring ~84 twinkling fiber-optic stars, occasional diagonal shooting stars, ultra-subtle vertical Pantheon-grille slats (`opacity-[0.06]`), and a slow champagne-gold showroom light sweep (`DPR <= 1.5`, auto-pauses when tab is hidden, respects `prefers-reduced-motion`). Zero external video iframes.
+- **`AtelierBackdrop.tsx`**: GPU-smooth fixed backdrop displaying `public/media/atelier-hero.jpg` (idle showroom with slow Ken Burns glide, champagne-gold light sweep, and Starlight specks) and smoothly crossfading into `public/media/atelier-drift.jpg` while `/analyze` executes or a verdict locks.
 - **`CoachlineLoader.tsx`**: ~1.5s hand-painted champagne-gold SVG coachline entry (`sessionStorage`-gated across route changes) with **Enter with Sound**, **Enter Silently**, and **Skip**.
-- **`atelierAudio.ts`**: Pure Web Audio API luxury soundscape — cabin-quiet Cmaj9 velvet ambient pad (`~0.11` master gain, 800ms fade-in / 500ms fade-out), two-tone celestial chimes on navigation & card flips, subtle silk scan sweep, and a weighted coach-door thud + golden resonant verdict chime.
+- **`atelierAudio.ts`**: Exact 3-state Web Audio API sound engine — **Idle**: serene Fmaj9 velvet pad (`~0.095`, optional `public/media/idle-theme.mp3` hook); **Running**: ducks pad ~70% + plays refined luxury V12 acceleration (`55Hz -> 135Hz`); **Complete**: fades V12 + plays stereo-panned drift tire-scrub sweep (`2400Hz -> 900Hz`) + golden finish chime.
 
 ## Multi-Page App Routes
 

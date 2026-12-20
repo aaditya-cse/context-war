@@ -1,26 +1,43 @@
 import type { Decision } from "@/types/contextWar";
 
 /**
- * Whisper-Quiet Luxury Soundscape (Pure Web Audio API).
- * Zero external MP3s, zero harshness, zero clipping.
- * - Cabin-quiet velvet major-9th pad (~0.10 target, 800ms fade-in / 500ms fade-out)
- * - Delicate two-tone celestial chime on navigation / card flips
- * - Subtle silk sweep while /analyze evaluates 30 records
- * - Weighted coach-door thud + golden resonant chime on verdict lock
+ * Exact 3-State Bespoke Atelier Sound Engine (Pure Web Audio API).
+ * Zero external dependencies; muted by default until user clicks.
+ *
+ * 1) IDLE / NORMAL: Whisper-quiet serene Fmaj9 velvet pad (~0.09). ZERO car noise!
+ *    (Optional: drops in `public/media/idle-theme.mp3` if present, else Web Audio pad.)
+ * 2) TASK RUNNING (`startCarRunSound`): Ducks idle pad ~70% and plays refined
+ *    luxury V12 engine purr & acceleration (55Hz -> 135Hz + turbine air whoosh).
+ * 3) TASK COMPLETE (`playDriftFinishSound`): Fades out V12, fires crisp cinematic
+ *    drift tire-scrub sweep (2400Hz -> 900Hz stereo pan) + golden luxury chime,
+ *    then gently restores the serene idle ambient pad.
  */
 
-const MASTER_TARGET = 0.11;
+const MASTER_TARGET = 0.095;
+const PAD_FULL_GAIN = 0.85;
+const PAD_DUCKED_GAIN = 0.25; // ~70% duck while V12 runs
 
 let audioCtx: AudioContext | null = null;
+let noiseBuffer: AudioBuffer | null = null;
 let masterGain: GainNode | null = null;
 let soundEnabled = false;
 
+// Optional idle MP3 hook
+let idleAudioEl: HTMLAudioElement | null = null;
+let idleMp3Available: boolean | null = null;
+
+// Idle Web Audio velvet pad nodes
 let padRunning = false;
 let padGain: GainNode | null = null;
 let padOscs: OscillatorNode[] = [];
 
-let scanOsc: OscillatorNode | null = null;
-let scanGain: GainNode | null = null;
+// Running V12 engine nodes
+let engineRunning = false;
+let engineOscA: OscillatorNode | null = null;
+let engineOscB: OscillatorNode | null = null;
+let engineGain: GainNode | null = null;
+let whooshSrc: AudioBufferSourceNode | null = null;
+let whooshGain: GainNode | null = null;
 
 function ensureContext(): AudioContext | null {
   if (typeof window === "undefined") return null;
@@ -41,7 +58,60 @@ function ensureContext(): AudioContext | null {
   return audioCtx;
 }
 
+function getNoiseBuffer(ctx: AudioContext): AudioBuffer {
+  if (noiseBuffer) return noiseBuffer;
+  const sampleRate = ctx.sampleRate;
+  const length = sampleRate * 2.5;
+  const buffer = ctx.createBuffer(1, length, sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i += 1) {
+    data[i] = Math.random() * 2 - 1;
+  }
+  noiseBuffer = buffer;
+  return buffer;
+}
+
 function startAmbientPad(): void {
+  if (typeof window === "undefined") return;
+
+  // Try optional user-supplied royalty-free soft track first
+  if (idleMp3Available !== false && !idleAudioEl) {
+    const el = new Audio("/media/idle-theme.mp3");
+    el.loop = true;
+    el.volume = 0.2;
+    el.addEventListener(
+      "error",
+      () => {
+        idleMp3Available = false;
+        idleAudioEl = null;
+        if (soundEnabled) startSynthPad();
+      },
+      { once: true }
+    );
+    idleAudioEl = el;
+    void el.play().then(
+      () => {
+        idleMp3Available = true;
+      },
+      () => {
+        idleMp3Available = false;
+        idleAudioEl = null;
+        if (soundEnabled) startSynthPad();
+      }
+    );
+    return;
+  }
+
+  if (idleMp3Available && idleAudioEl) {
+    idleAudioEl.volume = 0.2;
+    void idleAudioEl.play().catch(() => {});
+    return;
+  }
+
+  startSynthPad();
+}
+
+function startSynthPad(): void {
   if (padRunning) return;
   const ctx = ensureContext();
   if (!ctx || !masterGain) return;
@@ -49,30 +119,30 @@ function startAmbientPad(): void {
   const now = ctx.currentTime;
   const localGain = ctx.createGain();
   localGain.gain.setValueAtTime(0.0001, now);
-  localGain.gain.linearRampToValueAtTime(0.82, now + 0.8);
+  localGain.gain.linearRampToValueAtTime(PAD_FULL_GAIN, now + 0.8);
 
   const lp = ctx.createBiquadFilter();
   lp.type = "lowpass";
-  lp.frequency.setValueAtTime(420, now);
-  lp.Q.value = 0.8;
+  lp.frequency.setValueAtTime(460, now);
+  lp.Q.value = 0.9;
 
-  // Slow warm breathing LFO
+  // Gentle breathing LFO
   const lfo = ctx.createOscillator();
   const lfoGain = ctx.createGain();
   lfo.type = "sine";
-  lfo.frequency.setValueAtTime(0.11, now);
-  lfoGain.gain.setValueAtTime(90, now);
+  lfo.frequency.setValueAtTime(0.12, now);
+  lfoGain.gain.setValueAtTime(95, now);
   lfo.connect(lfoGain);
   lfoGain.connect(lp.frequency);
   lfo.start(now);
 
-  // Soft velvet Cmaj9 chord: C2, G2, D3, E3, B3
+  // Serene warm Fmaj9 chord: F2, C3, E3, G3, A3
   const notes: { hz: number; detune: number; vol: number }[] = [
-    { hz: 65.41, detune: -2, vol: 0.36 },
-    { hz: 98.0, detune: 2, vol: 0.24 },
-    { hz: 146.83, detune: -3, vol: 0.14 },
-    { hz: 164.81, detune: 3, vol: 0.12 },
-    { hz: 246.94, detune: 0, vol: 0.08 },
+    { hz: 87.31, detune: -3, vol: 0.34 },
+    { hz: 130.81, detune: 2, vol: 0.22 },
+    { hz: 164.81, detune: -2, vol: 0.14 },
+    { hz: 196.0, detune: 3, vol: 0.11 },
+    { hz: 220.0, detune: 0, vol: 0.09 },
   ];
 
   const oscs: OscillatorNode[] = [lfo];
@@ -97,7 +167,22 @@ function startAmbientPad(): void {
   padRunning = true;
 }
 
+function duckPad(ducked: boolean): void {
+  if (idleAudioEl && idleMp3Available) {
+    idleAudioEl.volume = ducked ? 0.06 : 0.2;
+  }
+  if (!audioCtx || !padGain || !padRunning) return;
+  const now = audioCtx.currentTime;
+  const target = ducked ? PAD_DUCKED_GAIN : PAD_FULL_GAIN;
+  padGain.gain.cancelScheduledValues(now);
+  padGain.gain.setValueAtTime(Math.max(0.0001, padGain.gain.value), now);
+  padGain.gain.linearRampToValueAtTime(target, now + (ducked ? 0.25 : 0.9));
+}
+
 function stopAmbientPad(): void {
+  if (idleAudioEl) {
+    idleAudioEl.pause();
+  }
   if (!padRunning || !audioCtx || !padGain) return;
   const now = audioCtx.currentTime;
   const oldGain = padGain;
@@ -141,7 +226,7 @@ export function setSoundEnabled(enabled: boolean): boolean {
     masterGain.gain.linearRampToValueAtTime(MASTER_TARGET, now + 0.8);
     startAmbientPad();
   } else {
-    stopScanSweep();
+    stopCarRunSound();
     masterGain.gain.cancelScheduledValues(now);
     masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
     masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.5);
@@ -163,14 +248,13 @@ export function playAtelierChime(baseHz = 523.25): void {
   if (!ctx || !masterGain) return;
 
   const now = ctx.currentTime;
-  const pair = [baseHz, baseHz * 1.5];
-  pair.forEach((hz, idx) => {
+  [baseHz, baseHz * 1.5].forEach((hz, idx) => {
     const osc = ctx.createOscillator();
     osc.type = "sine";
     osc.frequency.setValueAtTime(hz, now + idx * 0.055);
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, now + idx * 0.055);
-    g.gain.linearRampToValueAtTime(idx === 0 ? 0.2 : 0.12, now + idx * 0.055 + 0.015);
+    g.gain.linearRampToValueAtTime(idx === 0 ? 0.22 : 0.12, now + idx * 0.055 + 0.015);
     g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.055 + 0.65);
     osc.connect(g);
     g.connect(masterGain!);
@@ -180,92 +264,187 @@ export function playAtelierChime(baseHz = 523.25): void {
 }
 
 /**
- * Soft silk sweep while /analyze evaluates 30 records.
+ * STATE 2 — TASK RUNNING ONLY:
+ * Ducks idle pad ~70% and plays refined luxury V12 engine purr & acceleration
+ * (dual-oscillator 55Hz -> 135Hz + gentle bandpass turbine air whoosh).
  */
-export function startScanSweep(): void {
+export function startCarRunSound(): void {
   if (!soundEnabled) return;
   const ctx = ensureContext();
   if (!ctx || !masterGain) return;
-  stopScanSweep();
+  stopCarRunSound();
 
+  duckPad(true);
   const now = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  osc.type = "sine";
-  osc.frequency.setValueAtTime(196, now);
-  osc.frequency.linearRampToValueAtTime(293.66, now + 2.2);
 
-  const g = ctx.createGain();
-  g.gain.setValueAtTime(0.0001, now);
-  g.gain.linearRampToValueAtTime(0.14, now + 0.4);
+  const engFilter = ctx.createBiquadFilter();
+  engFilter.type = "lowpass";
+  engFilter.frequency.setValueAtTime(220, now);
+  engFilter.frequency.linearRampToValueAtTime(520, now + 2.4);
 
-  osc.connect(g);
-  g.connect(masterGain);
-  osc.start(now);
+  const engGain = ctx.createGain();
+  engGain.gain.setValueAtTime(0.0001, now);
+  engGain.gain.linearRampToValueAtTime(0.85, now + 0.28);
 
-  scanOsc = osc;
-  scanGain = g;
+  // Dual-oscillator V12 harmonic purr
+  const oscA = ctx.createOscillator();
+  oscA.type = "sawtooth";
+  oscA.frequency.setValueAtTime(55, now);
+  oscA.frequency.exponentialRampToValueAtTime(135, now + 2.4);
+
+  const oscB = ctx.createOscillator();
+  oscB.type = "triangle";
+  oscB.frequency.setValueAtTime(82.5, now);
+  oscB.frequency.exponentialRampToValueAtTime(202.5, now + 2.4);
+
+  const oscBGain = ctx.createGain();
+  oscBGain.gain.value = 0.45;
+
+  oscA.connect(engFilter);
+  oscB.connect(oscBGain);
+  oscBGain.connect(engFilter);
+  engFilter.connect(engGain);
+  engGain.connect(masterGain);
+
+  // Subtle turbine air whoosh
+  const wSrc = ctx.createBufferSource();
+  wSrc.buffer = getNoiseBuffer(ctx);
+  wSrc.loop = true;
+  const wFilter = ctx.createBiquadFilter();
+  wFilter.type = "bandpass";
+  wFilter.frequency.setValueAtTime(600, now);
+  wFilter.frequency.linearRampToValueAtTime(1350, now + 2.4);
+  wFilter.Q.value = 1.6;
+  const wGain = ctx.createGain();
+  wGain.gain.setValueAtTime(0.0001, now);
+  wGain.gain.linearRampToValueAtTime(0.24, now + 0.35);
+  wSrc.connect(wFilter);
+  wFilter.connect(wGain);
+  wGain.connect(masterGain);
+
+  oscA.start(now);
+  oscB.start(now);
+  wSrc.start(now);
+
+  engineOscA = oscA;
+  engineOscB = oscB;
+  engineGain = engGain;
+  whooshSrc = wSrc;
+  whooshGain = wGain;
+  engineRunning = true;
 }
 
-export function stopScanSweep(): void {
-  if (scanOsc && scanGain && audioCtx) {
-    const now = audioCtx.currentTime;
-    try {
-      scanGain.gain.cancelScheduledValues(now);
-      scanGain.gain.setValueAtTime(Math.max(0.0001, scanGain.gain.value), now);
-      scanGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
-      scanOsc.stop(now + 0.26);
-    } catch {
-      // Already stopped
+export function stopCarRunSound(): void {
+  if (!engineRunning || !audioCtx) return;
+  const now = audioCtx.currentTime;
+  const oldA = engineOscA;
+  const oldB = engineOscB;
+  const oldEG = engineGain;
+  const oldW = whooshSrc;
+  const oldWG = whooshGain;
+
+  try {
+    if (oldEG) {
+      oldEG.gain.cancelScheduledValues(now);
+      oldEG.gain.setValueAtTime(Math.max(0.0001, oldEG.gain.value), now);
+      oldEG.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
     }
+    if (oldWG) {
+      oldWG.gain.cancelScheduledValues(now);
+      oldWG.gain.setValueAtTime(Math.max(0.0001, oldWG.gain.value), now);
+      oldWG.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+    }
+    oldA?.stop(now + 0.28);
+    oldB?.stop(now + 0.28);
+    oldW?.stop(now + 0.26);
+  } catch {
+    // Already stopped
   }
-  scanOsc = null;
-  scanGain = null;
+
+  engineOscA = null;
+  engineOscB = null;
+  engineGain = null;
+  whooshSrc = null;
+  whooshGain = null;
+  engineRunning = false;
 }
 
 /**
- * Refined weighted coach-door thud + golden resonant chime when verdict locks.
+ * STATE 3 — TASK COMPLETE:
+ * Smoothly fades out V12, triggers crisp cinematic drift tire-scrub sweep
+ * (bandpass noise 2400Hz -> 900Hz with stereo pan) + golden luxury chime,
+ * then gently restores the soft serene idle ambient pad.
  */
-export function playVerdictChime(decision: Decision): void {
+export function playDriftFinishSound(decision: Decision): void {
   if (!soundEnabled) return;
   const ctx = ensureContext();
   if (!ctx || !masterGain) return;
 
-  stopScanSweep();
+  stopCarRunSound();
   const now = ctx.currentTime;
 
-  // Weighted muffled coach-door thud
-  const thud = ctx.createOscillator();
-  thud.type = "sine";
-  thud.frequency.setValueAtTime(92, now);
-  thud.frequency.exponentialRampToValueAtTime(42, now + 0.28);
-  const thudGain = ctx.createGain();
-  thudGain.gain.setValueAtTime(0.0001, now);
-  thudGain.gain.linearRampToValueAtTime(0.42, now + 0.015);
-  thudGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
-  thud.connect(thudGain);
-  thudGain.connect(masterGain);
-  thud.start(now);
-  thud.stop(now + 0.45);
+  // Drift tire-scrub sweep (2400Hz -> 900Hz with stereo pan left->right)
+  const driftSrc = ctx.createBufferSource();
+  driftSrc.buffer = getNoiseBuffer(ctx);
+  const driftFilter = ctx.createBiquadFilter();
+  driftFilter.type = "bandpass";
+  driftFilter.frequency.setValueAtTime(2400, now);
+  driftFilter.frequency.exponentialRampToValueAtTime(900, now + 0.95);
+  driftFilter.Q.value = 3.2;
 
-  // Golden resonant chord chime tailored to verdict
+  const driftGain = ctx.createGain();
+  driftGain.gain.setValueAtTime(0.0001, now);
+  driftGain.gain.linearRampToValueAtTime(0.32, now + 0.08);
+  driftGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
+
+  if (typeof ctx.createStereoPanner === "function") {
+    const panner = ctx.createStereoPanner();
+    panner.pan.setValueAtTime(-0.65, now);
+    panner.pan.linearRampToValueAtTime(0.65, now + 0.95);
+    driftSrc.connect(driftFilter);
+    driftFilter.connect(driftGain);
+    driftGain.connect(panner);
+    panner.connect(masterGain);
+  } else {
+    driftSrc.connect(driftFilter);
+    driftFilter.connect(driftGain);
+    driftGain.connect(masterGain);
+  }
+
+  driftSrc.start(now);
+  driftSrc.stop(now + 1.1);
+
+  // Golden luxury finish chime
   const chord =
     decision === "eligible"
-      ? [329.63, 493.88, 659.25] // warm E major fifth bloom
+      ? [349.23, 523.25, 659.25] // Fmaj finish
       : decision === "ineligible"
-        ? [261.63, 311.13] // calm low C minor velvet pulse
-        : [293.66, 392.0, 440.0]; // suspended soft bell
+        ? [293.66, 349.23] // Dmin calm pulse
+        : [293.66, 392.0, 440.0]; // suspended bell
 
   chord.forEach((hz, idx) => {
     const osc = ctx.createOscillator();
     osc.type = "sine";
-    osc.frequency.setValueAtTime(hz, now + 0.04 + idx * 0.03);
+    osc.frequency.setValueAtTime(hz, now + 0.35 + idx * 0.035);
     const g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, now + 0.04 + idx * 0.03);
-    g.gain.linearRampToValueAtTime(0.24 / chord.length, now + 0.07 + idx * 0.03);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+    g.gain.setValueAtTime(0.0001, now + 0.35 + idx * 0.035);
+    g.gain.linearRampToValueAtTime(0.28 / chord.length, now + 0.39 + idx * 0.035);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 1.75);
     osc.connect(g);
     g.connect(masterGain!);
-    osc.start(now + 0.04 + idx * 0.03);
-    osc.stop(now + 1.4);
+    osc.start(now + 0.35 + idx * 0.035);
+    osc.stop(now + 1.8);
   });
+
+  // Restore serene idle ambient pad gently after drift settles
+  window.setTimeout(() => {
+    if (soundEnabled && !engineRunning) {
+      duckPad(false);
+    }
+  }, 1150);
 }
+
+// Backwards-compatible aliases
+export const startScanSweep = startCarRunSound;
+export const stopScanSweep = stopCarRunSound;
+export const playVerdictChime = playDriftFinishSound;

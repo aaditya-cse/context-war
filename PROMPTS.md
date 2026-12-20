@@ -142,6 +142,14 @@ To eliminate these failure modes, reasoning was split into LLM extraction follow
 - **Whisper-Quiet Luxury Soundscape (`atelierAudio.ts`)**: Cabin-quiet Cmaj9 velvet ambient pad (`~0.11` master gain, 800ms fade-in / 500ms fade-out), two-tone celestial `playAtelierChime()`, subtle silk scan sweep, and weighted coach-door thud + golden resonant verdict chord chime.
 - **Bespoke Palette & Typography (`globals.css`, `layout.tsx`, All 4 Routes)**: Deep Satin Obsidian (`#06070A`), Velvet Graphite plates (`#0D1017`), Champagne Gold (`#D4AF37` / `#E8C96D`), Liquid Silver (`#E5E7EB` / `#9CA3AF`), British Racing Emerald (`#10B981`), Bordeaux Crimson (`#E11D48`), `Cinzel` + `Inter` + `JetBrains Mono`, and `.gold-shimmer-btn` hairline sheen on primary CTAs.
 
+## 20. Bespoke Sedan Visuals & 3-State Car/Drift Audio Engine
+
+- **Dual Sedan Backdrop (`AtelierBackdrop.tsx`, `public/media/`)**: Copied `atelier-hero.jpg` (poised showroom idle with slow Ken Burns glide, champagne-gold light sweep, and overhead Starlight specks) and `atelier-drift.jpg` (smoothly crossfades & zooms in when `/analyze` runs or a verdict locks, then glides back to showroom).
+- **Exact 3-State Sound Engine (`atelierAudio.ts`)**:
+  1. **Idle**: Whisper-quiet serene Fmaj9 velvet harmonic pad (`~0.095` master gain, zero car noise; optional `public/media/idle-theme.mp3` hook with silent Web Audio fallback).
+  2. **Task Running (`startCarRunSound`)**: Ducks idle pad ~70% and plays refined luxury V12 engine purr & acceleration (`55Hz -> 135Hz` dual-oscillator rumble + bandpass turbine air whoosh).
+  3. **Task Complete (`playDriftFinishSound`)**: Fades out V12, fires cinematic drift tire-scrub sweep (`2400Hz -> 900Hz` stereo-panned bandpass noise) + golden luxury finish chime, then gently restores the idle ambient pad.
+
 
 
 
