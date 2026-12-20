@@ -113,7 +113,7 @@ export default function TribunalGatePage() {
           <div className="max-w-2xl space-y-5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="cw-tag border-[#D4AF37]/45 font-mono text-[10px] tracking-[0.16em] text-[#D4AF37]">
-                CONTEXT WAR // BESPOKE TRIBUNAL
+                CONTEXT WAR // PLACEMENT VERIFICATION
               </span>
               <span className="cw-tag border-[#E5E7EB]/25 font-mono text-[10px] tracking-[0.14em] text-[#E5E7EB]">
                 30 RECORDS &rarr; &le;5 PROOFS
@@ -126,10 +126,9 @@ export default function TribunalGatePage() {
             </h1>
 
             <p className="max-w-xl text-sm leading-relaxed text-[#9CA3AF] sm:text-base">
-              A bespoke verification atelier crafted in satin obsidian and
-              champagne gold. Distill 30 records—draft policies, informal rumors,
-              and official corrigenda—into a singular verdict backed by 1–5
-              minimal proofs.
+              Campus placement eligibility verification with strict minimal
+              proof. Filter 30 noisy records—draft policies, informal rumors,
+              and official corrigenda—into one verdict backed by 1–5 exact IDs.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -137,7 +136,7 @@ export default function TribunalGatePage() {
                 href="/analyze"
                 className="gold-shimmer-btn inline-flex items-center gap-2 rounded-sm border border-[#D4AF37]/80 bg-[#D4AF37] px-6 py-3 font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#06070A] transition hover:bg-[#E8C96D]"
               >
-                <span>Enter Verdict Chamber</span>
+                <span>Open Live Analyzer</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
 

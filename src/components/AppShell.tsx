@@ -69,10 +69,10 @@ function ShellInner({ children }: { children: React.ReactNode }) {
           <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-8 sm:flex-row sm:items-center sm:px-6 lg:px-8">
             <div className="space-y-1">
               <div className="font-crest text-sm font-semibold tracking-[0.22em] text-[#D4AF37]">
-                CONTEXT WAR // BESPOKE TRIBUNAL
+                CONTEXT WAR // MINIMAL PROOF ENGINE
               </div>
               <p className="font-mono text-xs text-[#9CA3AF]">
-                Starlight Atelier Edition · 3-Stage Minimal Proof Engine · Guardrail Locked
+                Campus Placement Eligibility · 30 Records &rarr; &le;5 Proofs · Guardrail Verified
               </p>
             </div>
 
@@ -85,7 +85,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
                 onClick={replayPrologue}
                 className="text-[#D4AF37] underline underline-offset-4 transition hover:text-[#E8C96D] cursor-pointer"
               >
-                Replay Coachline
+                Replay Loader
               </button>
               <a
                 href="https://github.com/aaditya-cse/context-war"
@@ -99,19 +99,19 @@ function ShellInner({ children }: { children: React.ReactNode }) {
                 href="/analyze"
                 className="text-[#9CA3AF] underline underline-offset-4 transition hover:text-[#E8C96D]"
               >
-                Verdict Chamber
+                Analyzer
               </Link>
               <Link
                 href="/dossier"
                 className="text-[#9CA3AF] underline underline-offset-4 transition hover:text-[#E8C96D]"
               >
-                Record Archive
+                Records (30)
               </Link>
               <Link
                 href="/api-docs"
                 className="text-[#9CA3AF] underline underline-offset-4 transition hover:text-[#E8C96D]"
               >
-                Protocol Spec
+                API Docs
               </Link>
             </nav>
           </div>

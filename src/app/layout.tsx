@@ -22,9 +22,9 @@ const cinzel = Cinzel({
 });
 
 export const metadata: Metadata = {
-  title: "CONTEXT WAR // Bespoke Verification Tribunal",
+  title: "CONTEXT WAR — Campus Placement Verification Engine",
   description:
-    "Starlight Bespoke Atelier Command Desk with 30-Cell Reality Collapse Matrix and 3-stage minimal proof verification engine.",
+    "3-stage authority-resolution engine that reduces 30 campus placement records to the 1–5 minimal proof IDs verifying eligibility.",
 };
 
 export default function RootLayout({

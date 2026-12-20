@@ -259,15 +259,15 @@ export default function VerdictChamberPage() {
               <div className="flex items-center gap-2">
                 <Grid3X3 className="h-4 w-4 text-[#38BDF8]" />
                 <h2 className="font-crest text-xs font-bold uppercase tracking-[0.18em] text-[#F8FAFC]">
-                  30-Cell Reality Collapse Matrix
+                  30-Record Collapse Matrix
                 </h2>
               </div>
               <span className="font-mono text-[10px] text-[#FDE047]">
                 {analysis
                   ? `${analysis.evidence.length} LOCKED // ${
                       activeRequest.documents.length - analysis.evidence.length
-                    } COLLAPSED`
-                  : `${activeRequest.documents.length} REALITIES ARMED`}
+                    } FILTERED`
+                  : `${activeRequest.documents.length} RECORDS READY`}
               </span>
             </div>
 
@@ -358,7 +358,7 @@ export default function VerdictChamberPage() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="font-mono text-xs font-bold uppercase tracking-widest text-[#FDE047]">
-              Tribunal Case Selector
+              Placement Case Selector
             </div>
             <p className="mt-1 text-xs text-[#CBD5E1]">
               Choose a 30-record campus reality packet or inject custom JSON.

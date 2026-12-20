@@ -8,10 +8,10 @@ import { ExternalLink, Volume2, VolumeX } from "lucide-react";
 import { useCaseContext } from "@/context/CaseContext";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Atelier" },
-  { href: "/analyze", label: "Verdict Chamber" },
-  { href: "/dossier", label: "Record Archive" },
-  { href: "/api-docs", label: "Protocol Spec" },
+  { href: "/", label: "Overview" },
+  { href: "/analyze", label: "Analyzer" },
+  { href: "/dossier", label: "Records (30)" },
+  { href: "/api-docs", label: "API Docs" },
 ];
 
 export function Navbar() {
@@ -32,8 +32,8 @@ export function Navbar() {
             <span className="font-crest block text-sm font-semibold tracking-[0.22em] text-[#F5F5F7]">
               CONTEXT WAR
             </span>
-            <span className="font-mono text-[9px] tracking-[0.24em] text-[#D4AF37]">
-              BESPOKE TRIBUNAL
+            <span className="font-mono text-[9px] tracking-[0.22em] text-[#D4AF37]">
+              MINIMAL PROOF ENGINE
             </span>
           </div>
         </Link>
