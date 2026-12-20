@@ -144,4 +144,4 @@ By default, `src/lib/atelierAudio.ts` synthesizes a soft, relaxing Web Audio ele
 
 - **Live Vercel URL**: `https://context-war-alpha.vercel.app`
 - **GitHub Repository**: `https://github.com/aaditya-cse/context-war`
-- **Deployed Commit Hash**: `PENDING_SHA`
+- **Deployed Commit Hash**: `e8e1123`
