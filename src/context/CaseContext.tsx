@@ -163,7 +163,7 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
   const toggleSound = useCallback(() => {
     setSoundEnabledState((prev) => {
       const next = !prev;
-      setSoundEnabled(next);
+      setSoundEnabled();
       return next;
     });
   }, []);

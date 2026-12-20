@@ -1,136 +1,73 @@
 /**
- * Clean Real-MP3 Background Track Player (`public/media/theme-song.mp3`).
- * - ZERO Web Audio API synthesizers, oscillators, chords, pads, or beeps.
- * - Uses a lightweight HTML5 `<audio loop preload="none">` element.
- * - Stays cleanly silent with zero 404 console spam if `theme-song.mp3` is absent.
- * - Smooth fade-in / fade-out (default volume: 0.25).
+ * Minimal Tactile UI Click Sound (Pure Web Audio API).
+ * - ZERO background audio, ZERO <audio> elements, ZERO external MP3 requests.
+ * - Single lazily-initialized AudioContext reused across clicks.
+ * - Gentle ~28ms damped sine tap at very low volume (~0.08).
+ * - Throttled (< 20ms gap ignored) and fails silently with zero console errors.
  */
 
-const TRACK_SRC = "/media/theme-song.mp3";
-const TARGET_VOLUME = 0.25;
+let audioCtx: AudioContext | null = null;
+let lastClickAt = 0;
 
-let audioEl: HTMLAudioElement | null = null;
-let trackAvailable: boolean | null = null;
-let soundEnabled = false;
-let fadeTimer: number | null = null;
-const listeners = new Set<(available: boolean) => void>();
-
-function notify(available: boolean): void {
-  listeners.forEach((cb) => cb(available));
-}
-
-export function subscribeTrackAvailability(
-  cb: (available: boolean) => void
-): () => void {
-  listeners.add(cb);
-  if (trackAvailable !== null) {
-    cb(trackAvailable);
-  }
-  return () => {
-    listeners.delete(cb);
-  };
-}
-
-export function isTrackAvailable(): boolean {
-  return trackAvailable === true;
-}
-
-function clearFade(): void {
-  if (fadeTimer !== null) {
-    window.clearInterval(fadeTimer);
-    fadeTimer = null;
-  }
-}
-
-function fadeTo(target: number, pauseAtEnd = false): void {
-  if (!audioEl) return;
-  clearFade();
-  const el = audioEl;
-  const step = target > el.volume ? 0.025 : -0.025;
-  fadeTimer = window.setInterval(() => {
-    const next = Math.max(0, Math.min(1, el.volume + step));
-    el.volume = next;
-    const done = step > 0 ? next >= target : next <= target;
-    if (done) {
-      el.volume = target;
-      clearFade();
-      if (pauseAtEnd) el.pause();
-    }
-  }, 45);
-}
-
-function ensureAudioElement(): HTMLAudioElement | null {
+function getContext(): AudioContext | null {
   if (typeof window === "undefined") return null;
-  if (trackAvailable === false) return null;
-  if (!audioEl) {
-    const el = new Audio(TRACK_SRC);
-    el.loop = true;
-    el.preload = "none";
-    el.volume = 0;
-    el.addEventListener(
-      "canplay",
-      () => {
-        trackAvailable = true;
-        notify(true);
-      },
-      { once: true }
-    );
-    el.addEventListener(
-      "error",
-      () => {
-        trackAvailable = false;
-        soundEnabled = false;
-        audioEl = null;
-        clearFade();
-        notify(false);
-      },
-      { once: true }
-    );
-    audioEl = el;
+  if (!audioCtx) {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext })
+        .webkitAudioContext;
+    if (!AudioCtx) return null;
+    try {
+      audioCtx = new AudioCtx();
+    } catch {
+      return null;
+    }
   }
-  return audioEl;
+  if (audioCtx.state === "suspended") {
+    void audioCtx.resume().catch(() => {
+      // Fail silently if blocked
+    });
+  }
+  return audioCtx;
 }
 
+export function playClick(): void {
+  if (typeof window === "undefined") return;
+  const nowMs = performance.now();
+  if (nowMs - lastClickAt < 20) return;
+  lastClickAt = nowMs;
+
+  const ctx = getContext();
+  if (!ctx) return;
+
+  try {
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(1120, now);
+    osc.frequency.exponentialRampToValueAtTime(520, now + 0.026);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.08, now + 0.003);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.03);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.034);
+  } catch {
+    // Fail silently with zero console errors
+  }
+}
+
+// Harmless no-op compatibility exports
 export function isSoundEnabled(): boolean {
-  return soundEnabled;
+  return false;
 }
-
-export function setSoundEnabled(enabled: boolean): boolean {
-  soundEnabled = enabled;
-  if (typeof window === "undefined") return soundEnabled;
-
-  if (enabled) {
-    const el = ensureAudioElement();
-    if (!el) return false;
-    void el
-      .play()
-      .then(() => {
-        trackAvailable = true;
-        notify(true);
-        fadeTo(TARGET_VOLUME, false);
-      })
-      .catch(() => {
-        // File missing or autoplay blocked — stay cleanly silent
-        if (el.error) {
-          trackAvailable = false;
-          notify(false);
-        }
-        soundEnabled = false;
-      });
-  } else if (audioEl) {
-    fadeTo(0, true);
-  }
-  return soundEnabled;
+export function setSoundEnabled(): boolean {
+  return false;
 }
-
-export function startBackgroundMusic(): void {
-  // Real MP3 player stays silently ready until user explicitly toggles play
-}
-
 export function unlockAudio(): void {
-  // No Web Audio context to resume
-}
-
-export function wireFirstGestureUnlock(): () => void {
-  return () => {};
+  // Handled lazily on click
 }

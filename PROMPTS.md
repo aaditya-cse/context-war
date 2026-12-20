@@ -47,7 +47,7 @@ Early 1-shot prompting against a 30-record campus placement packet failed in two
 
 - **Visual Coherence**: Dark satin obsidian (`#06070A`) + velvet graphite (`#0D1017`) + champagne gold (`#D4AF37`) with semantic Emerald (`#10B981`), Crimson (`#E11D48`), and Amber (`#F59E0B`) verdict indicators.
 - **Clarity for Judges**: Streamlined all navigation and headlines (`Overview`, `Analyzer`, `Records (30)`, `API Docs`) around campus placement eligibility verification (`30 Records → ≤5 Proofs`), plus a 1-click Copy `curl` snippet and Live Probe on `/api-docs`.
-- **Audio Refinement**: Removed all harsh engine/drift/thunder/click SFX and all Web Audio API synthesizers completely. Replaced with a clean HTML5 `<audio>` player hook (`public/media/theme-song.mp3`, stays silently off if absent with zero 404 spam) wired to a discreet Navbar mute/play button.
+- **Audio Refinement**: Removed the Navbar sound/mute icon and all `<audio>` / MP3 background loops completely (zero 404 requests or UI clutter). Kept only a whisper-quiet ~28ms tactile UI click (`playClick()`, damped sine tap at `~0.08`, throttled at `20ms`) triggered via one delegated listener in `AppShell.tsx`.
 
 ## 4. Latency Optimization & Caching (`POST /api/context-war`)
 

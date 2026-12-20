@@ -116,9 +116,9 @@ npm run build
 
 ---
 
-## Optional Background Music (`public/media/theme-song.mp3`)
+## Interaction Audio
 
-All Web Audio synthesizers have been removed. `src/lib/atelierAudio.ts` provides a lightweight HTML5 `<audio loop preload="none">` player with smooth fade-in/fade-out (target volume `0.25`) wired to the discreet Navbar mute/play button. Place any royalty-free track at `public/media/theme-song.mp3` to enable it; if absent, the app stays cleanly silent with zero errors.
+No background music or Navbar sound toggle is used (zero `<audio>` elements, zero external MP3 requests). A single lightweight delegated click listener in `src/components/AppShell.tsx` plays a subtle ~28ms tactile UI click (`src/lib/atelierAudio.ts`, damped sine tap at `~0.08`, throttled at `20ms`).
 
 ---
 
