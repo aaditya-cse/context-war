@@ -2,35 +2,23 @@
 
 import React from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { CaseProvider, useCaseContext } from "@/context/CaseContext";
-import { OdinforcePrologue } from "./OdinforcePrologue";
-import { OdinforceCanvas } from "./OdinforceCanvas";
+import { VideoBackground } from "./VideoBackground";
+import { OdinforceLoader } from "./OdinforceLoader";
 import { Navbar } from "./Navbar";
 
 function ShellInner({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  const router = useRouter();
-  const isHome = pathname === "/";
-  const { isScanning, surgeCounter, toastMessage, dismissToast } =
+  const { isScanning, toastMessage, dismissToast, replayPrologue } =
     useCaseContext();
-
-  const handleBackToPrologue = () => {
-    if (isHome) {
-      document.getElementById("prologue")?.scrollIntoView({ behavior: "smooth" });
-    } else {
-      router.push("/#prologue");
-    }
-  };
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-hidden text-[#F8FAFC]">
-      <OdinforceCanvas isScanning={isScanning} surgeCounter={surgeCounter} />
-      {isHome && <OdinforcePrologue />}
+      <VideoBackground />
+      <OdinforceLoader />
 
-      <div id={isHome ? "tribunal-gate" : undefined} className="relative z-10 flex min-h-screen flex-col scroll-mt-0">
+      <div className="relative z-10 flex min-h-screen flex-col">
         <Navbar />
 
         {/* Pulsing Status Toast */}
@@ -71,7 +59,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
           {children}
         </main>
 
-        <footer className="relative z-10 mt-10 w-full border-t border-[#F59E0B]/20 bg-[#050810]/90 text-[#F8FAFC] backdrop-blur-sm">
+        <footer className="relative z-10 mt-10 w-full border-t border-[#F59E0B]/20 bg-[#050810]/85 text-[#F8FAFC] backdrop-blur-sm">
           <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-8 sm:flex-row sm:items-center sm:px-6 lg:px-8">
             <div className="space-y-1">
               <div className="font-crest text-sm font-bold tracking-[0.18em] text-[#FDE047]">
@@ -88,10 +76,10 @@ function ShellInner({ children }: { children: React.ReactNode }) {
             >
               <button
                 type="button"
-                onClick={handleBackToPrologue}
+                onClick={replayPrologue}
                 className="text-[#38BDF8] underline underline-offset-4 transition hover:text-[#FDE047] cursor-pointer"
               >
-                Back to Prologue
+                Replay Loader
               </button>
               <a
                 href="https://github.com/aaditya-cse/context-war"

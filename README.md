@@ -4,13 +4,11 @@ An **Asgard // Odinforce Tribunal** forge-steel Command Desk (`#050810` Midnight
 
 Context War evaluates a 30-record document packet containing final policies, unapproved drafts, official corrigenda, informal rumors, and unrelated noise—returning a deterministic eligibility verdict (`eligible | ineligible | insufficient_info`) backed by the **strict minimal proof set** (`1–5` document IDs).
 
-## Permanent Full-Bleed Prologue (`#prologue`)
+## Full-Bleed Background Video & Starting Loader
 
-The home route (`/`) opens with a permanent, unobstructed `100vh` `#prologue` section that scrolls seamlessly into `#tribunal-gate`:
-
-- If you supply a short looping MP4 at `public/media/prologue.mp4`, it plays automatically with audio unlocked via **SOUND: OFF / ON**.
-- Otherwise, it seamlessly displays `public/media/odinforce-hero.jpg` with slow Ken Burns zoom, subtle mouse parallax, drifting storm fog, and the live 60fps `OdinforceCanvas` (`mix-blend-screen`) Lichtenberg lightning overlay.
-- Use **SKIP PROLOGUE ↓** or **SCROLL TO ADVANCE FEED ⌄** to jump straight into `#tribunal-gate`.
+- **`VideoBackground.tsx`**: Renders a fixed full-viewport looping YouTube background (`xgC2iSTqoOU`, `youtube-nocookie.com`) directly behind all `z-10` content with 16:9 cover scaling, a dark storm vignette overlay, and `OdinforceCanvas` underneath as an instant fallback.
+- **`OdinforceLoader.tsx`**: Displays a sleek ~1.8s obsidian-and-gold starting loader on initial load (`sessionStorage`-gated across route changes) with **ENTER WITH SOUND** (unlocks Web Audio + unmutes YouTube video at 65% volume), **Skip**, and auto-dismiss.
+- Use the Navbar **SOUND: OFF / ON** button anytime to mute or unmute both effects cleanly.
 
 ## Multi-Page App Routes
 

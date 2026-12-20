@@ -117,6 +117,12 @@ To eliminate these failure modes, reasoning was split into LLM extraction follow
 - **Expanded Test Suite (`src/tests/api.test.ts`)**: Added negative/fuzz tests (empty body, array body, missing `documents`, duplicate input IDs), `>30` record packet (`35` docs), UUID/`REC_7` IDs, extra fields, `POST /api/analyze` schema check, and direct `guardrail.ts` enforcement tests — **21/21 tests passing** (`100.00/100` benchmark).
 - **Concurrency & Security Audit**: Verified zero client secret leaks, zero XSS vectors (`dangerouslySetInnerHTML`/`innerHTML`/`eval`), `OdinforceCanvas` 60fps caps (`DPR <= 1.5`, 2 bolts, 40 sparks, `visibilitychange` pause), `GET -> 405`, and 100% success rate on `5/10/20` parallel validation bursts + `5/5` parallel live LLM inference burst on Vercel.
 
+## 16. Full-Bleed Background Video, Start Loader & Synced Sound
+
+- **Removed Separate `#prologue` Section**: Removed `OdinforcePrologue.tsx` and unused `public/media/odinforce-hero.jpg` so `/` lands directly on the sticky Navbar and `Prove. Cite. DECIDE.` chamfered steel hero card.
+- **Global Looping Video Background (`VideoBackground.tsx`)**: Fixed `z-0` `pointer-events-none` privacy-enhanced YouTube embed (`xgC2iSTqoOU`, 16:9 cover math, dark storm vignette overlay) with `OdinforceCanvas` underneath as an instant fallback. Wired Navbar `SOUND: OFF / ON` toggle to YouTube IFrame API `postMessage` (`unMute` / `mute` + `setVolume` `65`).
+- **Sleek Starting Loader (`OdinforceLoader.tsx`)**: `sessionStorage`-gated obsidian-and-gold ~1.8s loader (`0% -> 100%`) with `ENTER WITH SOUND` (unlocks Web Audio thunder slam + unmutes YouTube video), `Skip`, `Escape`, and automatic fade-out dismissal.
+
 
 
 
