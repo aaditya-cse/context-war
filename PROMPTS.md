@@ -91,6 +91,14 @@ To eliminate these failure modes, reasoning was split into LLM extraction follow
 - **Live Branching Lightning & Rising Sparks (`<canvas>`)**: Procedural branching Thor bolts, Odinforce amber arcs, and Doomsday emerald horizon arcs with occasional double-flashes, 44 parallax-reactive storm embers, and intensified storm pacing when `isScanning` is true (all gated by `prefers-reduced-motion`).
 - **Translucent Brushed Steel (`globals.css`)**: Reduced `.steel-plate` opacity with `backdrop-filter: blur(14px)` so storm flashes and Bifrost runes subtly illuminate behind chamfered card edges without hurting text contrast.
 
+## 12. Real-Time Odinforce VFX, 4-Layer Web Audio & Zero-Hallucination Audit
+
+- **60fps Lichtenberg Lightning Canvas (`OdinforceCanvas.tsx`)**: Unified fixed full-viewport `<canvas>` with recursive midpoint-displacement branching bolts (cyan-blue idle -> molten-gold Odinforce surges), expanding micro-shockwave rings, Doom emerald mist, capped DPR (`<= 1.5`), hard-capped pools (2 bolts, 40 sparks), `visibilitychange` auto-pause, and CSS platelight variables (`--flash-glow`, `--flash-color`).
+- **4-Layer Web Audio Engine (`odinAudio.ts`)**: Pure Web Audio synthesis with transient noise crack, `28Hz–55Hz` sub-bass drop, detuned ionization crackle, stereo-panned thunder roll, scan hum, and verdict anvil slam — muted by default until user opt-in via Prologue or Navbar toggle.
+- **Full-Screen Live Prologue (`BlastDoorIntro.tsx`)**: Added `SKIP PROLOGUE ↓`, `ENTER WITH SOUND ⚡` (unlocks audio + Blue→Gold convergence strike + shockwave), `Enter Silently`, and pulsing `SCROLL TO ADVANCE FEED ⌄` cue.
+- **Latency & Anti-Hallucination Audit (`api.test.ts`, `globals.css`)**: Lightweight `blur(6px)` panels for zero frame drops, explicit test stripping hallucinated/unknown IDs on `POST /api/context-war`, and local endpoint latency logging.
+
+
 
 
 

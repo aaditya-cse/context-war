@@ -2,126 +2,115 @@
 
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { ChevronDown, Zap } from "lucide-react";
+import { useCaseContext } from "@/context/CaseContext";
 
-const INTRO_STORAGE_KEY = "cw_tribunal_intro_seen";
+const PROLOGUE_STORAGE_KEY = "cw_tribunal_prologue_seen";
 
 export function BlastDoorIntro() {
+  const { enableSoundAndSurge, triggerSurge } = useCaseContext();
   const [visible, setVisible] = useState(false);
-  const [doorsOpen, setDoorsOpen] = useState(false);
 
   useEffect(() => {
     try {
-      if (window.sessionStorage.getItem(INTRO_STORAGE_KEY) === "1") {
+      if (window.sessionStorage.getItem(PROLOGUE_STORAGE_KEY) === "1") {
         return;
       }
     } catch {
       // Ignore sessionStorage restrictions
     }
-
     setVisible(true);
-    const openTimer = window.setTimeout(() => setDoorsOpen(true), 240);
-    const hideTimer = window.setTimeout(() => {
-      try {
-        window.sessionStorage.setItem(INTRO_STORAGE_KEY, "1");
-      } catch {
-        // Ignore
-      }
-      setVisible(false);
-    }, 1250);
-
-    return () => {
-      window.clearTimeout(openTimer);
-      window.clearTimeout(hideTimer);
-    };
   }, []);
 
-  const handleSkip = () => {
+  const dismiss = () => {
     try {
-      window.sessionStorage.setItem(INTRO_STORAGE_KEY, "1");
+      window.sessionStorage.setItem(PROLOGUE_STORAGE_KEY, "1");
     } catch {
       // Ignore
     }
     setVisible(false);
   };
 
+  const handleEnterWithSound = () => {
+    enableSoundAndSurge();
+    window.setTimeout(dismiss, 240);
+  };
+
+  const handleEnterSilently = () => {
+    triggerSurge();
+    dismiss();
+  };
+
   return (
     <AnimatePresence>
       {visible && (
         <motion.div
-          key="blast-door-intro"
+          key="odinforce-prologue"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.3 } }}
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#050606]/95"
+          exit={{
+            y: "-100%",
+            opacity: 0,
+            transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
+          }}
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#040706]/55 px-6"
           role="dialog"
-          aria-label="Doomsday Tribunal blast door sequence"
+          aria-label="Doomsday Tribunal real-time prologue"
         >
-          {/* Left Brushed-Steel Shutter */}
-          <motion.div
-            initial={{ x: 0 }}
-            animate={{ x: doorsOpen ? "-100%" : 0 }}
-            transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-y-0 left-0 w-1/2 border-r-2 border-[#34D399]/50 bg-gradient-to-r from-[#0B0D0C] via-[#141716] to-[#1C1F1E] shadow-2xl"
-          />
-
-          {/* Right Brushed-Steel Shutter */}
-          <motion.div
-            initial={{ x: 0 }}
-            animate={{ x: doorsOpen ? "100%" : 0 }}
-            transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-y-0 right-0 w-1/2 border-l-2 border-[#34D399]/50 bg-gradient-to-l from-[#0B0D0C] via-[#141716] to-[#1C1F1E] shadow-2xl"
-          />
-
+          {/* Top-Right Outlined Emerald Skip Button */}
           <button
             type="button"
-            onClick={handleSkip}
-            className="cw-tag absolute top-6 right-6 z-20 font-mono text-xs"
+            onClick={dismiss}
+            className="absolute top-6 right-6 rounded border border-[#34D399]/60 bg-[#050606]/70 px-4 py-2 font-mono text-xs font-bold tracking-widest text-[#34D399] transition hover:bg-[#1D761C]/35 cursor-pointer"
           >
-            Skip &rarr;
+            SKIP PROLOGUE &darr;
           </button>
 
-          {/* Engraved Emerald/Bronze Starburst Scales Emblem */}
+          {/* Center Emblem & CTAs */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.35 }}
-            className="relative z-10 flex flex-col items-center px-6 text-center"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
+            className="flex flex-col items-center text-center"
           >
-            <svg
-              width="96"
-              height="96"
-              viewBox="0 0 96 96"
-              fill="none"
-              aria-hidden="true"
-            >
-              <circle
-                cx="48"
-                cy="48"
-                r="40"
-                stroke="#B48A4E"
-                strokeWidth="1.5"
-                strokeDasharray="6 4"
-              />
-              <polygon
-                points="48,10 56,36 84,48 56,60 48,86 40,60 12,48 40,36"
-                fill="rgba(29, 118, 28, 0.25)"
-                stroke="#34D399"
-                strokeWidth="1.8"
-              />
-              <path
-                d="M48 28V66M34 38L62 34"
-                stroke="#F3F5F2"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </svg>
-
-            <div className="font-crest mt-4 text-sm font-bold tracking-[0.26em] text-[#34D399] sm:text-base">
-              DOOMSDAY TRIBUNAL
-            </div>
-            <div className="mt-1.5 font-mono text-xs font-semibold tracking-widest text-[#B4B9B3]">
+            <div className="font-mono text-[11px] font-bold uppercase tracking-[0.28em] text-[#B48A4E]">
               30 REALITIES DETECTED // COLLAPSING TO &le; 5 PROOFS
             </div>
+            <h1 className="font-crest mt-3 text-3xl font-bold tracking-[0.18em] text-[#F3F5F2] sm:text-5xl">
+              DOOMSDAY TRIBUNAL
+            </h1>
+            <p className="mt-2 font-mono text-xs text-[#B4B9B3] sm:text-sm">
+              CONTEXT WAR // REAL-TIME ODINFORCE ENGINE
+            </p>
+
+            <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">
+              <button
+                type="button"
+                onClick={handleEnterWithSound}
+                className="cw-pulse-sovereign border-trace inline-flex items-center gap-2 rounded bg-[#1D761C] px-7 py-3.5 font-mono text-xs font-extrabold uppercase tracking-widest text-[#F3F5F2] transition hover:bg-[#238E22] cursor-pointer"
+              >
+                <span>ENTER WITH SOUND</span>
+                <Zap className="h-4 w-4 text-[#FEF08A] fill-current" />
+              </button>
+
+              <button
+                type="button"
+                onClick={handleEnterSilently}
+                className="rounded border border-[#585855]/60 bg-[#0B0F0E]/70 px-5 py-3.5 font-mono text-xs font-semibold uppercase tracking-wider text-[#B4B9B3] transition hover:border-[#34D399]/50 hover:text-[#F3F5F2] cursor-pointer"
+              >
+                Enter Silently
+              </button>
+            </div>
           </motion.div>
+
+          {/* Bottom-Center Pulsing Scroll Cue */}
+          <button
+            type="button"
+            onClick={handleEnterSilently}
+            className="absolute bottom-8 flex flex-col items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-[#34D399] animate-pulse cursor-pointer"
+          >
+            <span>SCROLL TO ADVANCE FEED</span>
+            <ChevronDown className="h-4 w-4" />
+          </button>
         </motion.div>
       )}
     </AnimatePresence>

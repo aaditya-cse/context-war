@@ -253,4 +253,70 @@ describe("POST /api/context-war edge cases", () => {
     const json = (await res.json()) as Record<string, unknown>;
     expect(json).toEqual({ decision: "eligible", evidence: ["D1", "D2"] });
   });
+
+  it("strips hallucinated/unknown IDs strictly and logs local API latency", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "test-gemini-key");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                content: {
+                  parts: [
+                    {
+                      text: JSON.stringify({
+                        classifiedRecords: [
+                          { id: "D1", authorityType: "final_policy", isSuperseded: false },
+                          { id: "D3", authorityType: "official_record", isSuperseded: false },
+                          { id: "HALLUCINATED-99", authorityType: "official_record", isSuperseded: false },
+                          { id: "D5", authorityType: "official_record", isSuperseded: false },
+                        ],
+                        supersededIds: [],
+                        policyRules: [
+                          { criterion: "CGPA >= 7.0", policyId: "D1", satisfiedByRecordId: "D3" },
+                          { criterion: "0 backlogs", policyId: "D1", satisfiedByRecordId: "D5" },
+                          { criterion: "Fake rule", policyId: "HALLUCINATED-99", satisfiedByRecordId: "HALLUCINATED-99" },
+                        ],
+                        reasoningSummary: "Should never cite HALLUCINATED-99.",
+                      }),
+                    },
+                  ],
+                },
+              },
+            ],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        )
+      )
+    );
+
+    const start = performance.now();
+    const req = new Request("http://localhost/api/context-war", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        case_id: "anti-hallucination-audit",
+        question: "Is Asha eligible?",
+        documents: [
+          { id: "D1", text: "Final Policy: CGPA >= 7.0 and 0 backlogs." },
+          { id: "D3", text: "Official Grade Sheet: Asha CGPA 7.20." },
+          { id: "D5", text: "Official Backlog Ledger: Asha 0 backlogs." },
+        ],
+      }),
+    });
+
+    const res = await POST(req);
+    const elapsedMs = (performance.now() - start).toFixed(2);
+    console.log(`[Audit] Local POST /api/context-war latency: ${elapsedMs} ms`);
+
+    expect(res.status).toBe(200);
+    const json = (await res.json()) as { decision: string; evidence: string[] };
+    expect(Object.keys(json).sort()).toEqual(["decision", "evidence"]);
+    expect(json.evidence).not.toContain("HALLUCINATED-99");
+    expect(json.evidence.length).toBeGreaterThanOrEqual(1);
+    expect(json.evidence.length).toBeLessThanOrEqual(5);
+    expect(new Set(json.evidence).size).toBe(json.evidence.length);
+  });
 });

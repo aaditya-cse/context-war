@@ -6,15 +6,15 @@ import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { CaseProvider, useCaseContext } from "@/context/CaseContext";
 import { BlastDoorIntro } from "./BlastDoorIntro";
-import { IncursionBackground } from "./IncursionBackground";
+import { OdinforceCanvas } from "./OdinforceCanvas";
 import { Navbar } from "./Navbar";
 
 function ShellInner({ children }: { children: React.ReactNode }) {
-  const { isScanning, toastMessage, dismissToast } = useCaseContext();
+  const { isScanning, surgeCounter, toastMessage, dismissToast } = useCaseContext();
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-hidden text-[#F3F5F2]">
-      <IncursionBackground isScanning={isScanning} />
+      <OdinforceCanvas isScanning={isScanning} surgeCounter={surgeCounter} />
       <BlastDoorIntro />
       <Navbar />
 

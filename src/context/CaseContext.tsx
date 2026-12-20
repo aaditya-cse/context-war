@@ -3,6 +3,13 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { TEST_CASES, type ContextWarTestCase } from "@/data/testCases";
 import { scoreResponse, type ScoreBreakdown } from "@/engine/scorer";
+import {
+  playVerdictSlam,
+  setSoundEnabled,
+  startScanHum,
+  stopScanHum,
+  unlockAudio,
+} from "@/lib/odinAudio";
 import type { AnalysisResult, ContextWarRequest } from "@/types/contextWar";
 
 const SESSION_STORAGE_KEY = "cw_shared_state_v1";
@@ -23,12 +30,20 @@ interface CaseContextValue {
   errorMessage: string | null;
   lastScore: ScoreBreakdown | null;
   toastMessage: string | null;
+  soundEnabled: boolean;
+  surgeCounter: number;
   selectPreset: (preset: ContextWarTestCase) => void;
   loadCustomCase: (customCase: ContextWarRequest) => void;
-  analyzeCase: (overrideRequest?: ContextWarRequest, overridePreset?: ContextWarTestCase | null) => Promise<AnalysisResult | null>;
+  analyzeCase: (
+    overrideRequest?: ContextWarRequest,
+    overridePreset?: ContextWarTestCase | null
+  ) => Promise<AnalysisResult | null>;
   runNexaDemo: () => Promise<AnalysisResult | null>;
   setSelectedId: (id: string | null) => void;
   dismissToast: () => void;
+  toggleSound: () => void;
+  enableSoundAndSurge: () => void;
+  triggerSurge: () => void;
 }
 
 const DEFAULT_PRESET = TEST_CASES[0];
@@ -48,9 +63,10 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
   const [isScanning, setIsScanning] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [soundEnabled, setSoundEnabledState] = useState(false);
+  const [surgeCounter, setSurgeCounter] = useState(0);
   const [hydrated, setHydrated] = useState(false);
 
-  // Restore sessionStorage on client mount (after SSR hydration)
   useEffect(() => {
     try {
       const raw = window.sessionStorage.getItem(SESSION_STORAGE_KEY);
@@ -71,9 +87,12 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setHydrated(true);
     }
+
+    return () => {
+      stopScanHum();
+    };
   }, []);
 
-  // Persist to sessionStorage whenever state changes after initial hydration
   useEffect(() => {
     if (!hydrated) return;
     try {
@@ -89,7 +108,6 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
     }
   }, [hydrated, activePreset, activeRequest, analysis, selectedId]);
 
-  // Auto-dismiss toast after 4.5s once scanning finishes
   useEffect(() => {
     if (!toastMessage || isScanning) return;
     const timer = window.setTimeout(() => setToastMessage(null), 4500);
@@ -129,6 +147,24 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
     setErrorMessage(null);
   }, []);
 
+  const triggerSurge = useCallback(() => {
+    setSurgeCounter((c) => c + 1);
+  }, []);
+
+  const toggleSound = useCallback(() => {
+    setSoundEnabledState((prev) => {
+      const next = !prev;
+      setSoundEnabled(next);
+      return next;
+    });
+  }, []);
+
+  const enableSoundAndSurge = useCallback(() => {
+    unlockAudio();
+    setSoundEnabledState(true);
+    setSurgeCounter((c) => c + 1);
+  }, []);
+
   const analyzeCase = useCallback(
     async (
       overrideRequest?: ContextWarRequest,
@@ -146,6 +182,7 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
       setErrorMessage(null);
       setAnalysis(null);
       setToastMessage(`Collapsing ${payload.documents.length} realities...`);
+      startScanHum();
 
       try {
         const response = await fetch("/api/analyze", {
@@ -163,17 +200,21 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
         if (data.evidence.length > 0) {
           setSelectedId(data.evidence[0]);
         }
+        setSurgeCounter((c) => c + 1);
+        playVerdictSlam(data.decision);
         setToastMessage(
           `DECREE LOCKED: ${data.decision.toUpperCase()} [${data.evidence.join(", ")}]`
         );
         return data;
       } catch (err) {
+        stopScanHum();
         const msg =
           err instanceof Error ? err.message : "Failed to analyze case packet.";
         setErrorMessage(msg);
         setToastMessage(`Tribunal Error: ${msg}`);
         return null;
       } finally {
+        stopScanHum();
         setIsScanning(false);
       }
     },
@@ -201,12 +242,17 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
     errorMessage,
     lastScore,
     toastMessage,
+    soundEnabled,
+    surgeCounter,
     selectPreset,
     loadCustomCase,
     analyzeCase,
     runNexaDemo,
     setSelectedId,
     dismissToast,
+    toggleSound,
+    enableSoundAndSurge,
+    triggerSurge,
   };
 
   return <CaseContext.Provider value={value}>{children}</CaseContext.Provider>;

@@ -16,6 +16,8 @@
 
   --background: var(--doom-obsidian);
   --foreground: var(--doom-text-primary);
+  --flash-glow: 0;
+  --flash-color: rgba(56, 189, 248, 0.45);
 }
 
 @theme inline {
@@ -59,14 +61,9 @@ body {
 
 .steel-plate {
   position: relative;
-  background: linear-gradient(
-    145deg,
-    rgba(22, 27, 25, 0.74) 0%,
-    rgba(13, 17, 16, 0.78) 55%,
-    rgba(10, 14, 15, 0.82) 100%
-  );
-  backdrop-filter: blur(14px) saturate(125%);
-  -webkit-backdrop-filter: blur(14px) saturate(125%);
+  background: rgba(11, 15, 14, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   border: 1px solid rgba(88, 88, 85, 0.52);
   clip-path: polygon(
     14px 0,
@@ -77,11 +74,12 @@ body {
     0 14px
   );
   box-shadow:
-    0 20px 44px -14px rgba(0, 0, 0, 0.82),
-    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    0 18px 40px -14px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 calc(var(--flash-glow) * 18px) var(--flash-color);
   transition:
-    border-color 220ms ease,
-    box-shadow 220ms ease;
+    border-color 200ms ease,
+    box-shadow 180ms ease;
 }
 
 .steel-plate-emerald {

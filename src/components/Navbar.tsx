@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Volume2, VolumeX } from "lucide-react";
 import { useCaseContext } from "@/context/CaseContext";
 
 const NAV_ITEMS = [
@@ -16,7 +16,7 @@ const NAV_ITEMS = [
 
 export function Navbar() {
   const pathname = usePathname();
-  const { isScanning, analysis } = useCaseContext();
+  const { isScanning, analysis, soundEnabled, toggleSound } = useCaseContext();
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#585855]/45 bg-[#050606]/85 backdrop-blur-xl">
@@ -63,7 +63,27 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-label={soundEnabled ? "Mute storm sound" : "Enable storm sound"}
+            className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider transition cursor-pointer ${
+              soundEnabled
+                ? "border-[#F59E0B]/60 bg-[#F59E0B]/15 text-[#FEF08A]"
+                : "border-[#585855]/60 bg-[#141716] text-[#B4B9B3] hover:text-[#F3F5F2]"
+            }`}
+          >
+            {soundEnabled ? (
+              <Volume2 className="h-3.5 w-3.5" />
+            ) : (
+              <VolumeX className="h-3.5 w-3.5" />
+            )}
+            <span className="hidden sm:inline">
+              {soundEnabled ? "SOUND: ON" : "SOUND: OFF"}
+            </span>
+          </button>
+
           <span
             className={`hidden items-center gap-1.5 rounded border px-2.5 py-1 font-mono text-[10px] font-bold sm:inline-flex ${
               isScanning
