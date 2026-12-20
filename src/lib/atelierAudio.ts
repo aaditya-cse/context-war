@@ -1,21 +1,16 @@
 /**
- * Minimal Aesthetic Audio Engine (Pure Web Audio API).
- * Zero external MP3s, zero engine/drift/thunder SFX, zero lag.
- *
- * Contains ONLY two refined sounds:
- * 1) Soft dreamy Fmaj9 ambient pad (~0.09 master gain, 600ms fade-in / 400ms fade-out)
- * 2) Subtle crisp tactile click (`playClick`, ~45ms delicate sine/triangle envelope)
+ * Minimal Luxury Car Audio Engine (Pure Web Audio API).
+ * - ZERO continuous background/ambient audio, pads, drones, or loops.
+ * - `playLoaderAcceleration()`: sleek ~1.6s V12 ignition + acceleration sweep
+ *   (48Hz -> 145Hz + subtle turbine air whoosh) that plays ONLY once on initial load.
+ * - `playCarClick()`: crisp ~45ms luxury cockpit toggle/switch detent
+ *   (muted metallic tap + soft low thump) on interactive clicks after load.
  */
 
-const MASTER_TARGET = 0.09;
-
 let audioCtx: AudioContext | null = null;
+let noiseBuffer: AudioBuffer | null = null;
 let masterGain: GainNode | null = null;
-let soundEnabled = false;
-
-let padRunning = false;
-let padGain: GainNode | null = null;
-let padOscs: OscillatorNode[] = [];
+let loaderPlayed = false;
 
 function ensureContext(): AudioContext | null {
   if (typeof window === "undefined") return null;
@@ -27,149 +22,161 @@ function ensureContext(): AudioContext | null {
     if (!AudioCtx) return null;
     audioCtx = new AudioCtx();
     masterGain = audioCtx.createGain();
-    masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+    masterGain.gain.value = 0.28;
     masterGain.connect(audioCtx.destination);
   }
   if (audioCtx.state === "suspended") {
-    void audioCtx.resume();
+    void audioCtx.resume().catch(() => {
+      // Ignore autoplay restriction until user gesture
+    });
   }
   return audioCtx;
 }
 
-function startAmbientPad(): void {
-  if (padRunning) return;
-  const ctx = ensureContext();
-  if (!ctx || !masterGain) return;
-
-  const now = ctx.currentTime;
-  const localGain = ctx.createGain();
-  localGain.gain.setValueAtTime(0.0001, now);
-  localGain.gain.linearRampToValueAtTime(0.9, now + 0.6);
-
-  const lp = ctx.createBiquadFilter();
-  lp.type = "lowpass";
-  lp.frequency.setValueAtTime(440, now);
-  lp.Q.value = 0.85;
-
-  // Slow breathing filter sweep
-  const lfo = ctx.createOscillator();
-  const lfoGain = ctx.createGain();
-  lfo.type = "sine";
-  lfo.frequency.setValueAtTime(0.11, now);
-  lfoGain.gain.setValueAtTime(95, now);
-  lfo.connect(lfoGain);
-  lfoGain.connect(lp.frequency);
-  lfo.start(now);
-
-  // Warm dreamy major-9th chord (F2, C3, E3, G3, A3)
-  const notes: { hz: number; detune: number; vol: number }[] = [
-    { hz: 87.31, detune: -3, vol: 0.34 },
-    { hz: 130.81, detune: 2, vol: 0.22 },
-    { hz: 164.81, detune: -2, vol: 0.14 },
-    { hz: 196.0, detune: 3, vol: 0.11 },
-    { hz: 220.0, detune: 0, vol: 0.09 },
-  ];
-
-  const oscs: OscillatorNode[] = [lfo];
-  for (const n of notes) {
-    const osc = ctx.createOscillator();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(n.hz, now);
-    osc.detune.setValueAtTime(n.detune, now);
-    const g = ctx.createGain();
-    g.gain.value = n.vol;
-    osc.connect(g);
-    g.connect(lp);
-    osc.start(now);
-    oscs.push(osc);
+function getNoiseBuffer(ctx: AudioContext): AudioBuffer {
+  if (noiseBuffer) return noiseBuffer;
+  const sampleRate = ctx.sampleRate;
+  const length = sampleRate * 2;
+  const buffer = ctx.createBuffer(1, length, sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i += 1) {
+    data[i] = Math.random() * 2 - 1;
   }
-
-  lp.connect(localGain);
-  localGain.connect(masterGain);
-
-  padGain = localGain;
-  padOscs = oscs;
-  padRunning = true;
-}
-
-function stopAmbientPad(): void {
-  if (!padRunning || !audioCtx || !padGain) return;
-  const now = audioCtx.currentTime;
-  const oldGain = padGain;
-  const oldOscs = padOscs;
-
-  try {
-    oldGain.gain.cancelScheduledValues(now);
-    oldGain.gain.setValueAtTime(Math.max(0.0001, oldGain.gain.value), now);
-    oldGain.gain.linearRampToValueAtTime(0.0001, now + 0.4);
-    window.setTimeout(() => {
-      for (const osc of oldOscs) {
-        try {
-          osc.stop();
-        } catch {
-          // Already stopped
-        }
-      }
-    }, 450);
-  } catch {
-    // Ignore teardown errors
-  }
-
-  padGain = null;
-  padOscs = [];
-  padRunning = false;
+  noiseBuffer = buffer;
+  return buffer;
 }
 
 export function isSoundEnabled(): boolean {
-  return soundEnabled;
+  return true;
 }
 
-export function setSoundEnabled(enabled: boolean): boolean {
-  soundEnabled = enabled;
-  const ctx = ensureContext();
-  if (!ctx || !masterGain) return soundEnabled;
-
-  const now = ctx.currentTime;
-  if (enabled) {
-    masterGain.gain.cancelScheduledValues(now);
-    masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
-    masterGain.gain.linearRampToValueAtTime(MASTER_TARGET, now + 0.6);
-    startAmbientPad();
-  } else {
-    masterGain.gain.cancelScheduledValues(now);
-    masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
-    masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.4);
-    stopAmbientPad();
-  }
-  return soundEnabled;
+export function setSoundEnabled(): boolean {
+  return true;
 }
 
 export function unlockAudio(): void {
-  setSoundEnabled(true);
+  ensureContext();
 }
 
 /**
- * Subtle crisp tactile UI click (~45ms delicate sine/triangle tick).
- * Plays only when Sound is enabled.
+ * Plays ONCE on initial loading / entry:
+ * Sleek ~1.6s luxury V12 ignition + smooth acceleration sweep (48Hz -> 145Hz)
+ * + subtle turbine air whoosh, tapering cleanly to complete silence.
  */
-export function playClick(): void {
-  if (!soundEnabled) return;
+export function playLoaderAcceleration(): void {
+  if (loaderPlayed) return;
   const ctx = ensureContext();
-  if (!ctx || !masterGain) return;
+  if (!ctx || !masterGain || ctx.state !== "running") return;
+
+  loaderPlayed = true;
+  const now = ctx.currentTime;
+
+  // Warm V12 low-end rumble rising 48Hz -> 145Hz
+  const filter = ctx.createBiquadFilter();
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(190, now);
+  filter.frequency.linearRampToValueAtTime(480, now + 0.95);
+  filter.frequency.exponentialRampToValueAtTime(140, now + 1.65);
+
+  const engGain = ctx.createGain();
+  engGain.gain.setValueAtTime(0.0001, now);
+  engGain.gain.linearRampToValueAtTime(0.55, now + 0.14);
+  engGain.gain.linearRampToValueAtTime(0.42, now + 0.95);
+  engGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.68);
+
+  const oscA = ctx.createOscillator();
+  oscA.type = "sawtooth";
+  oscA.frequency.setValueAtTime(48, now);
+  oscA.frequency.exponentialRampToValueAtTime(145, now + 1.0);
+  oscA.frequency.exponentialRampToValueAtTime(62, now + 1.65);
+
+  const oscB = ctx.createOscillator();
+  oscB.type = "triangle";
+  oscB.frequency.setValueAtTime(72, now);
+  oscB.frequency.exponentialRampToValueAtTime(217.5, now + 1.0);
+  oscB.frequency.exponentialRampToValueAtTime(93, now + 1.65);
+
+  const oscBGain = ctx.createGain();
+  oscBGain.gain.value = 0.48;
+
+  oscA.connect(filter);
+  oscB.connect(oscBGain);
+  oscBGain.connect(filter);
+  filter.connect(engGain);
+  engGain.connect(masterGain);
+
+  // Subtle turbine air whoosh
+  const wSrc = ctx.createBufferSource();
+  wSrc.buffer = getNoiseBuffer(ctx);
+  const wFilter = ctx.createBiquadFilter();
+  wFilter.type = "bandpass";
+  wFilter.frequency.setValueAtTime(520, now);
+  wFilter.frequency.linearRampToValueAtTime(1300, now + 0.95);
+  wFilter.frequency.exponentialRampToValueAtTime(480, now + 1.62);
+  wFilter.Q.value = 1.8;
+
+  const wGain = ctx.createGain();
+  wGain.gain.setValueAtTime(0.0001, now);
+  wGain.gain.linearRampToValueAtTime(0.18, now + 0.25);
+  wGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.65);
+
+  wSrc.connect(wFilter);
+  wFilter.connect(wGain);
+  wGain.connect(masterGain);
+
+  oscA.start(now);
+  oscB.start(now);
+  wSrc.start(now);
+  oscA.stop(now + 1.72);
+  oscB.stop(now + 1.72);
+  wSrc.stop(now + 1.7);
+}
+
+/**
+ * Crisp ~45ms luxury car cockpit switch detent:
+ * Muted metallic tap + soft low weighted thump (zero harsh beeps).
+ */
+export function playCarClick(): void {
+  const ctx = ensureContext();
+  if (!ctx || !masterGain || ctx.state !== "running") return;
 
   const now = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  osc.type = "triangle";
-  osc.frequency.setValueAtTime(980, now);
-  osc.frequency.exponentialRampToValueAtTime(620, now + 0.045);
 
-  const g = ctx.createGain();
-  g.gain.setValueAtTime(0.0001, now);
-  g.gain.linearRampToValueAtTime(0.32, now + 0.006);
-  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+  // Soft low weighted detent thump
+  const thump = ctx.createOscillator();
+  thump.type = "sine";
+  thump.frequency.setValueAtTime(190, now);
+  thump.frequency.exponentialRampToValueAtTime(75, now + 0.038);
 
-  osc.connect(g);
-  g.connect(masterGain);
-  osc.start(now);
-  osc.stop(now + 0.055);
+  const thumpGain = ctx.createGain();
+  thumpGain.gain.setValueAtTime(0.0001, now);
+  thumpGain.gain.linearRampToValueAtTime(0.32, now + 0.004);
+  thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.048);
+
+  thump.connect(thumpGain);
+  thumpGain.connect(masterGain);
+  thump.start(now);
+  thump.stop(now + 0.052);
+
+  // Subtle muted metallic tap
+  const tap = ctx.createBufferSource();
+  tap.buffer = getNoiseBuffer(ctx);
+  const tapFilter = ctx.createBiquadFilter();
+  tapFilter.type = "bandpass";
+  tapFilter.frequency.setValueAtTime(1650, now);
+  tapFilter.Q.value = 3.5;
+
+  const tapGain = ctx.createGain();
+  tapGain.gain.setValueAtTime(0.0001, now);
+  tapGain.gain.linearRampToValueAtTime(0.22, now + 0.003);
+  tapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.026);
+
+  tap.connect(tapFilter);
+  tapFilter.connect(tapGain);
+  tapGain.connect(masterGain);
+  tap.start(now);
+  tap.stop(now + 0.03);
 }
+
+// Backwards-compatible alias
+export const playClick = playCarClick;

@@ -4,7 +4,6 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { TEST_CASES, type ContextWarTestCase } from "@/data/testCases";
 import { scoreResponse, type ScoreBreakdown } from "@/engine/scorer";
 import {
-  playClick,
   setSoundEnabled,
   unlockAudio,
 } from "@/lib/atelierAudio";
@@ -164,7 +163,7 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
   const toggleSound = useCallback(() => {
     setSoundEnabledState((prev) => {
       const next = !prev;
-      setSoundEnabled(next);
+      setSoundEnabled();
       return next;
     });
   }, []);
@@ -192,7 +191,6 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
       setErrorMessage(null);
       setAnalysis(null);
       setToastMessage(`Collapsing ${payload.documents.length} realities...`);
-      playClick();
 
       try {
         const response = await fetch("/api/analyze", {

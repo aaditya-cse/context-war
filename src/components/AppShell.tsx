@@ -1,10 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { CaseProvider, useCaseContext } from "@/context/CaseContext";
+import { playCarClick } from "@/lib/atelierAudio";
 import { AtelierBackdrop } from "./AtelierBackdrop";
 import { CoachlineLoader } from "./CoachlineLoader";
 import { Navbar } from "./Navbar";
@@ -12,6 +13,19 @@ import { Navbar } from "./Navbar";
 function ShellInner({ children }: { children: React.ReactNode }) {
   const { isScanning, toastMessage, dismissToast, replayPrologue } =
     useCaseContext();
+
+  // Lightweight global delegated cockpit click sound for interactive controls
+  useEffect(() => {
+    const onGlobalClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      if (target.closest("button, a, [role='button']")) {
+        playCarClick();
+      }
+    };
+    document.addEventListener("click", onGlobalClick, { passive: true });
+    return () => document.removeEventListener("click", onGlobalClick);
+  }, []);
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-hidden text-[#E5E7EB]">

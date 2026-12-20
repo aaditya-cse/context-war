@@ -157,6 +157,13 @@ To eliminate these failure modes, reasoning was split into LLM extraction follow
   1. Soft dreamy **Fmaj9 ambient pad** (`~0.09` master gain, slow breathing low-pass filter sweep, 600ms fade-in / 400ms fade-out).
   2. Subtle crisp tactile **`playClick()`** (~45ms delicate triangle envelope) wired to navbar links, preset pills, filter tabs, loader entry, and 3D dossier/home flip cards.
 
+## 22. Load-Only Car Acceleration & Cockpit Click Audio
+
+- **Zero Continuous Background Audio (`atelierAudio.ts`)**: Removed all ambient pads, drones, chords, and music loops.
+- **Load-Only V12 Acceleration (`playLoaderAcceleration()`)**: ~1.6s luxury V12 ignition & smooth acceleration sweep (`48Hz -> 145Hz` + subtle turbine air whoosh) guarded to play **once** on initial load/entry, tapering cleanly to silence (safe autoplay fallback on `ENTER`).
+- **Clean Minimal Loader (`CoachlineLoader.tsx`, `Navbar.tsx`)**: Removed `SOUND: ON / OFF` toggles and startup sound prompt clutter; loader shows `CONTEXT WAR`, gold coachline brushstroke, progress bar, and crisp `ENTER` button.
+- **Global Cockpit Click SFX (`AppShell.tsx`)**: Added a single lightweight delegated click listener calling `playCarClick()` (~45ms weighted mechanical toggle detent — muted metallic tap + soft low thump) with zero double-triggering across all interactive controls.
+
 
 
 

@@ -7,8 +7,8 @@ Context War evaluates a 30-record document packet containing final policies, una
 ## Starlight Atelier Experience
 
 - **`AtelierBackdrop.tsx`**: GPU-smooth fixed backdrop displaying `public/media/atelier-hero.jpg` (idle showroom with slow Ken Burns glide, champagne-gold light sweep, and Starlight specks) and smoothly crossfading into `public/media/atelier-drift.jpg` while `/analyze` executes or a verdict locks.
-- **`CoachlineLoader.tsx`**: ~1.5s hand-painted champagne-gold SVG coachline entry (`sessionStorage`-gated across route changes) with **Enter with Sound**, **Enter Silently**, and **Skip**.
-- **`atelierAudio.ts`**: Minimal Web Audio API engine with only two refined sounds — a whisper-quiet dreamy Fmaj9 ambient pad (`~0.09`, 600ms fade-in / 400ms fade-out) and a delicate tactile `playClick()` (~45ms) on buttons, tabs, presets, nav links, and flip cards.
+- **`CoachlineLoader.tsx`**: Clean minimal ~1.6s hand-painted champagne-gold SVG coachline loader (`sessionStorage`-gated across routes) with progress bar and crisp **ENTER** button (no sound toggle clutter).
+- **`atelierAudio.ts`**: Pure Web Audio API engine with **zero continuous background audio** — plays a sleek ~1.6s luxury V12 ignition/acceleration sweep **once** during initial load/entry, plus a crisp ~45ms car cockpit switch detent (`playCarClick()`) on interactive clicks via a single delegated listener in `AppShell.tsx`.
 
 ## Multi-Page App Routes
 
