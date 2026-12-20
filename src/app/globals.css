@@ -61,11 +61,13 @@ body {
   position: relative;
   background: linear-gradient(
     145deg,
-    rgba(28, 31, 30, 0.94) 0%,
-    rgba(20, 23, 22, 0.96) 55%,
-    rgba(16, 19, 18, 0.98) 100%
+    rgba(22, 27, 25, 0.74) 0%,
+    rgba(13, 17, 16, 0.78) 55%,
+    rgba(10, 14, 15, 0.82) 100%
   );
-  border: 1px solid rgba(88, 88, 85, 0.5);
+  backdrop-filter: blur(14px) saturate(125%);
+  -webkit-backdrop-filter: blur(14px) saturate(125%);
+  border: 1px solid rgba(88, 88, 85, 0.52);
   clip-path: polygon(
     14px 0,
     100% 0,
@@ -75,8 +77,8 @@ body {
     0 14px
   );
   box-shadow:
-    0 20px 44px -14px rgba(0, 0, 0, 0.85),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    0 20px 44px -14px rgba(0, 0, 0, 0.82),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
   transition:
     border-color 220ms ease,
     box-shadow 220ms ease;
@@ -302,6 +304,36 @@ body {
   animation-play-state: paused;
 }
 
+@keyframes stormCloudDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(38px, 24px, 0) scale(1.08);
+  }
+}
+
+@keyframes stormCloudDriftAlt {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-42px, 18px, 0) scale(1.06);
+  }
+}
+
+.storm-cloud {
+  animation: stormCloudDrift 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.storm-cloud-alt {
+  animation: stormCloudDriftAlt 22s ease-in-out infinite;
+  will-change: transform;
+}
+
 /* ============================================================================
    Accessibility: Reduced Motion
    ============================================================================ */
@@ -317,7 +349,9 @@ body {
   .animate-seal-slam,
   .cw-cursor,
   .cw-pulse-sovereign,
-  .marquee-track {
+  .marquee-track,
+  .storm-cloud,
+  .storm-cloud-alt {
     animation: none !important;
   }
 }

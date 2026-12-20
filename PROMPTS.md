@@ -85,6 +85,13 @@ To eliminate these failure modes, reasoning was split into LLM extraction follow
 - **Kinetic Components (`IncursionBackground.tsx`, `BlastDoorIntro.tsx`, `Navbar.tsx`)**: Counter-rotating multiversal incursion rings, skippable brushed-steel blast-door intro, and obsidian-steel sticky navbar with `CW` crest and emerald `layoutId` active indicator.
 - **Verdict Chamber & Iron Archive (`/`, `/analyze`, `/dossier`, `/api-docs`)**: Added the above-the-fold **30-Cell Reality Collapse Matrix**, **Verdict Seal Pedestal** (`animate-seal-slam` + `ScoreGaugeSVG`), sequential `ReasoningTerminal` decree logs, click-only chamfered steel Iron Archive flip plates, and Live API Probe.
 
+## 11. Doomsday × Thor Odinforce Storm Background
+
+- **Layered Atmospheric Storm & Bifrost Ring (`IncursionBackground.tsx`)**: Added deep storm-void gradient (`#030607 -> #07110D -> #060B12`), drifting Doom Green (`#1D761C`), Odinforce Gold (`#F59E0B`), and Thor Blue (`#38BDF8`) nebula clouds, engraved counter-rotating Bifrost/Incursion rune rings, and a jagged horizon fracture silhouette.
+- **Live Branching Lightning & Rising Sparks (`<canvas>`)**: Procedural branching Thor bolts, Odinforce amber arcs, and Doomsday emerald horizon arcs with occasional double-flashes, 44 parallax-reactive storm embers, and intensified storm pacing when `isScanning` is true (all gated by `prefers-reduced-motion`).
+- **Translucent Brushed Steel (`globals.css`)**: Reduced `.steel-plate` opacity with `backdrop-filter: blur(14px)` so storm flashes and Bifrost runes subtly illuminate behind chamfered card edges without hurting text contrast.
+
+
 
 
 
