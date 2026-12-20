@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, FileText, Filter, Play, RotateCw } from "lucide-react";
 import { useCaseContext } from "@/context/CaseContext";
+import { playUiChime } from "@/lib/odinAudio";
 import type { AuthorityType, ClassifiedDocumentRecord } from "@/types/contextWar";
 
 type ArchiveTab = "all" | "proof" | "pruned";
@@ -66,6 +67,7 @@ export default function IronArchivePage() {
   ];
 
   const toggleCardFlip = (id: string) => {
+    playUiChime(523.25);
     setSelectedId(id);
     setFlippedIds((prev) => ({ ...prev, [id]: !prev[id] }));
   };

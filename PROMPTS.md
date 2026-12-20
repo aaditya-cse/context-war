@@ -130,6 +130,11 @@ To eliminate these failure modes, reasoning was split into LLM extraction follow
 - **Tab Visibility & Smooth Volume Ramp (`VideoBackground.tsx`)**: Pauses and mutes cleanly on `document.visibilitychange` and smoothly ramps volume `0 -> 60` in `postMessage` steps when unmuted.
 - **Removed Per-Card Blur Jank (`globals.css`)**: Replaced `backdrop-filter: blur(6px)` on `.steel-plate` with lightweight translucent steel gradients (`rgba(16,25,43,0.86) -> rgba(10,16,29,0.82)`), reserving `backdrop-blur-sm` only for the sticky Navbar/toast/footer.
 
+## 18. Highlight Segment Loop & Aesthetic Nordic Web Audio Score
+
+- **Muted Peak-Moment Loop (`VideoBackground.tsx`)**: Added configurable `ODINFORCE_START_SEC = 45` / `ODINFORCE_END_SEC = 75` constants, permanently locked YouTube audio muted (`mute=1` + `mute` postMessage lock, removed all `unMute`/`setVolume` calls), and added a lightweight timer + `onStateChange` loop guard calling `seekTo` back to `ODINFORCE_START_SEC`.
+- **Aesthetic Ambient Soundscape (`odinAudio.ts`)**: Replaced harsh thunder bursts with a warm detuned Nordic cosmic drone (D2 + A2 + D3 with slow LFO low-pass sweep + soft atmospheric rumble, `0.18` master gain, 600ms fade-in / 400ms fade-out), crystalline `playUiChime()`, gentle scan shimmer swell, and resonant verdict chord blooms (`eligible` major fifth, `ineligible` minor pulse, `insufficient_info` suspended chime).
+
 
 
 

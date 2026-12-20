@@ -6,9 +6,9 @@ Context War evaluates a 30-record document packet containing final policies, una
 
 ## Full-Bleed Background Video & Starting Loader
 
-- **`VideoBackground.tsx`**: Renders a fixed full-viewport looping YouTube background (`xgC2iSTqoOU`, `youtube-nocookie.com`) directly behind all `z-10` content with 16:9 cover scaling, a dark storm vignette overlay, and `OdinforceCanvas` underneath as an instant fallback.
-- **`OdinforceLoader.tsx`**: Displays a sleek ~1.8s obsidian-and-gold starting loader on initial load (`sessionStorage`-gated across route changes) with **ENTER WITH SOUND** (unlocks Web Audio + unmutes YouTube video at 65% volume), **Skip**, and auto-dismiss.
-- Use the Navbar **SOUND: OFF / ON** button anytime to mute or unmute both effects cleanly.
+- **`VideoBackground.tsx`**: Renders a permanently-muted looping YouTube highlight (`xgC2iSTqoOU`, `youtube-nocookie.com`) directly behind all `z-10` content with 16:9 cover scaling, a dark storm vignette overlay, and `OdinforceCanvas` strictly as a fallback. Fine-tune the looped segment in 1 line via `ODINFORCE_START_SEC` / `ODINFORCE_END_SEC` at the top of `src/components/VideoBackground.tsx`.
+- **`OdinforceLoader.tsx`**: Displays a sleek ~1.8s obsidian-and-gold starting loader on initial load (`sessionStorage`-gated across route changes) with **ENTER WITH SOUND** (starts the aesthetic Web Audio Nordic drone & verdict chimes in `src/lib/odinAudio.ts`), **Skip**, and auto-dismiss.
+- Use the Navbar **SOUND: OFF / ON** button anytime to fade the ambient soundscape in/out smoothly while keeping the YouTube video permanently muted.
 
 ## Multi-Page App Routes
 

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { ArrowRight, Filter, Layers, Play, RotateCw, ShieldCheck } from "lucide-react";
 import { useCaseContext } from "@/context/CaseContext";
+import { playUiChime } from "@/lib/odinAudio";
 
 const INCURSION_TICKER_CARDS = [
   {
@@ -96,6 +97,7 @@ export default function TribunalGatePage() {
   };
 
   const togglePlate = (idx: number) => {
+    playUiChime(587.33);
     setFlippedIdx((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
 

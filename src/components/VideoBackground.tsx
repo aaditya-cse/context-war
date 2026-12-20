@@ -5,21 +5,25 @@ import { useCaseContext } from "@/context/CaseContext";
 import { OdinforceCanvas } from "./OdinforceCanvas";
 
 const YOUTUBE_ID = "xgC2iSTqoOU";
-const YOUTUBE_EMBED_SRC = `https://www.youtube-nocookie.com/embed/${YOUTUBE_ID}?autoplay=1&mute=1&loop=1&playlist=${YOUTUBE_ID}&controls=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&disablekb=1&enablejsapi=1`;
-const TARGET_VOLUME = 60;
+// Adjust these two constants to fine-tune the looping Odinforce peak segment:
+const ODINFORCE_START_SEC = 45; // adjust exact second if needed
+const ODINFORCE_END_SEC = 75;   // loops only this 30s peak moment
+const SEGMENT_DURATION_MS = Math.max(5, ODINFORCE_END_SEC - ODINFORCE_START_SEC) * 1000;
+
+const YOUTUBE_EMBED_SRC = `https://www.youtube-nocookie.com/embed/${YOUTUBE_ID}?autoplay=1&mute=1&loop=1&playlist=${YOUTUBE_ID}&start=${ODINFORCE_START_SEC}&end=${ODINFORCE_END_SEC}&controls=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&disablekb=1&enablejsapi=1`;
 
 /**
  * GPU-optimized full-bleed fixed background layer behind all `z-10` content:
+ * - Permanently muted (`mute=1` + explicit `mute` postMessage lock).
+ * - Loops ONLY `ODINFORCE_START_SEC -> ODINFORCE_END_SEC` via timer + state guard.
  * - Unmounts the procedural `OdinforceCanvas` once the YouTube iframe loads
- *   to eliminate double-GPU rendering (keeps it as an instant fallback if blocked/slow).
- * - Uses GPU compositing (`translate3d`, `will-change`, `contain: layout paint`).
- * - Pauses/mutes cleanly on hidden tabs (`document.visibilitychange`).
- * - Smoothly ramps YouTube volume (0 -> 60) via IFrame API `postMessage`.
+ *   to eliminate double-GPU rendering (keeps it as an instant fallback).
+ * - Pauses cleanly when tab is hidden (`document.visibilitychange`).
  */
 export function VideoBackground() {
-  const { isScanning, surgeCounter, soundEnabled } = useCaseContext();
+  const { isScanning, surgeCounter } = useCaseContext();
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
-  const rampTimerRef = useRef<number | null>(null);
+  const loopTimerRef = useRef<number | null>(null);
   const [iframeReady, setIframeReady] = useState(false);
 
   const sendCommand = useCallback((func: string, args: unknown[] = []) => {
@@ -31,67 +35,74 @@ export function VideoBackground() {
     );
   }, []);
 
-  const clearRamp = useCallback(() => {
-    if (rampTimerRef.current !== null) {
-      window.clearInterval(rampTimerRef.current);
-      rampTimerRef.current = null;
+  const seekToSegmentStart = useCallback(() => {
+    sendCommand("mute");
+    sendCommand("seekTo", [ODINFORCE_START_SEC, true]);
+    sendCommand("playVideo");
+  }, [sendCommand]);
+
+  const clearLoopTimer = useCallback(() => {
+    if (loopTimerRef.current !== null) {
+      window.clearInterval(loopTimerRef.current);
+      loopTimerRef.current = null;
     }
   }, []);
 
-  const rampVolumeUp = useCallback(() => {
-    clearRamp();
-    let current = 0;
-    sendCommand("setVolume", [0]);
-    sendCommand("unMute");
-    sendCommand("playVideo");
-    rampTimerRef.current = window.setInterval(() => {
-      current = Math.min(TARGET_VOLUME, current + 12);
-      sendCommand("setVolume", [current]);
-      if (current >= TARGET_VOLUME) {
-        clearRamp();
+  const startLoopGuard = useCallback(() => {
+    clearLoopTimer();
+    loopTimerRef.current = window.setInterval(() => {
+      if (!document.hidden) {
+        seekToSegmentStart();
       }
-    }, 60);
-  }, [clearRamp, sendCommand]);
+    }, SEGMENT_DURATION_MS);
+  }, [clearLoopTimer, seekToSegmentStart]);
 
+  // Listen for YouTube player ended event (state === 0) as an extra loop safety net
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== "https://www.youtube-nocookie.com") return;
+      try {
+        const data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+        if (data?.event === "onStateChange" && data?.info === 0) {
+          seekToSegmentStart();
+        }
+      } catch {
+        // Ignore unrelated postMessage payloads
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [seekToSegmentStart]);
+
+  // Keep loop active while visible, pause cleanly when tab is hidden
   useEffect(() => {
     if (!iframeReady) return;
-    if (soundEnabled) {
-      rampVolumeUp();
-    } else {
-      clearRamp();
-      sendCommand("mute");
-    }
-    return clearRamp;
-  }, [iframeReady, soundEnabled, rampVolumeUp, clearRamp, sendCommand]);
+    startLoopGuard();
 
-  // Pause & mute cleanly when tab is hidden to save CPU/RAM
-  useEffect(() => {
     const onVisibility = () => {
       if (document.hidden) {
-        clearRamp();
+        clearLoopTimer();
         sendCommand("pauseVideo");
         sendCommand("mute");
-      } else if (iframeReady) {
-        sendCommand("playVideo");
-        if (soundEnabled) {
-          rampVolumeUp();
-        }
+      } else {
+        seekToSegmentStart();
+        startLoopGuard();
       }
     };
+
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
+      clearLoopTimer();
       document.removeEventListener("visibilitychange", onVisibility);
-      clearRamp();
     };
-  }, [iframeReady, soundEnabled, rampVolumeUp, clearRamp, sendCommand]);
+  }, [iframeReady, startLoopGuard, clearLoopTimer, sendCommand, seekToSegmentStart]);
 
   const handleLoad = () => {
     setIframeReady(true);
+    // Permanently lock YouTube audio muted and start inside highlight window
     sendCommand("mute");
+    sendCommand("seekTo", [ODINFORCE_START_SEC, true]);
     sendCommand("playVideo");
-    if (soundEnabled) {
-      rampVolumeUp();
-    }
   };
 
   return (
@@ -100,7 +111,7 @@ export function VideoBackground() {
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#050810]"
       style={{ contain: "layout paint" }}
     >
-      {/* Strictly Fallback Only: Unmounts once YouTube iframe is ready (Zero Double-GPU!) */}
+      {/* Strictly Fallback Only: Unmounts once YouTube iframe loads (Zero Double-GPU!) */}
       {!iframeReady && (
         <OdinforceCanvas
           isScanning={isScanning}
@@ -109,15 +120,15 @@ export function VideoBackground() {
         />
       )}
 
-      {/* Full-Bleed Hardware-Accelerated Looping YouTube Background (16:9 cover math) */}
+      {/* Full-Bleed Permanently-Muted Highlight Loop (16:9 cover math) */}
       <iframe
         ref={iframeRef}
         src={YOUTUBE_EMBED_SRC}
-        title="Asgard Odinforce atmospheric background video"
+        title="Asgard Odinforce atmospheric background video (muted loop)"
         onLoad={handleLoad}
         allow="autoplay; encrypted-media; picture-in-picture"
         tabIndex={-1}
-        className="pointer-events-none absolute top-1/2 left-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full border-0 opacity-80"
+        className="pointer-events-none absolute top-1/2 left-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2 border-0 opacity-80"
         style={{
           transform: "translate3d(-50%, -50%, 0)",
           willChange: "transform",
