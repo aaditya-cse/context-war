@@ -42,6 +42,10 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${jetbrainsMono.variable} ${spaceGrotesk.variable} ${cinzel.variable} h-full antialiased`}
     >
+      <head>
+        <link rel="preconnect" href="https://www.youtube-nocookie.com" />
+        <link rel="preconnect" href="https://i.ytimg.com" />
+      </head>
       <body className="min-h-full text-[#F8FAFC]">
         <AppShell>{children}</AppShell>
       </body>

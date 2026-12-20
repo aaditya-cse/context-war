@@ -123,6 +123,13 @@ To eliminate these failure modes, reasoning was split into LLM extraction follow
 - **Global Looping Video Background (`VideoBackground.tsx`)**: Fixed `z-0` `pointer-events-none` privacy-enhanced YouTube embed (`xgC2iSTqoOU`, 16:9 cover math, dark storm vignette overlay) with `OdinforceCanvas` underneath as an instant fallback. Wired Navbar `SOUND: OFF / ON` toggle to YouTube IFrame API `postMessage` (`unMute` / `mute` + `setVolume` `65`).
 - **Sleek Starting Loader (`OdinforceLoader.tsx`)**: `sessionStorage`-gated obsidian-and-gold ~1.8s loader (`0% -> 100%`) with `ENTER WITH SOUND` (unlocks Web Audio thunder slam + unmutes YouTube video), `Skip`, `Escape`, and automatic fade-out dismissal.
 
+## 17. Zero-Lag Video & GPU Compositing Optimization
+
+- **Eliminated Double-GPU Rendering (`VideoBackground.tsx`)**: Automatically unmounts `OdinforceCanvas` once the YouTube iframe fires `onLoad`, keeping the procedural canvas strictly as a fallback if the iframe is blocked or slow.
+- **Hardware Acceleration & Preconnects (`VideoBackground.tsx`, `layout.tsx`)**: Applied `translate3d(-50%, -50%, 0)`, `will-change: transform`, and `contain: layout paint` on the iframe layer, plus `<link rel="preconnect">` hints for `youtube-nocookie.com` and `i.ytimg.com`.
+- **Tab Visibility & Smooth Volume Ramp (`VideoBackground.tsx`)**: Pauses and mutes cleanly on `document.visibilitychange` and smoothly ramps volume `0 -> 60` in `postMessage` steps when unmuted.
+- **Removed Per-Card Blur Jank (`globals.css`)**: Replaced `backdrop-filter: blur(6px)` on `.steel-plate` with lightweight translucent steel gradients (`rgba(16,25,43,0.86) -> rgba(10,16,29,0.82)`), reserving `backdrop-blur-sm` only for the sticky Navbar/toast/footer.
+
 
 
 

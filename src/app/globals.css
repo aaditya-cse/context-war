@@ -55,14 +55,16 @@ body {
 }
 
 /* ============================================================================
-   Asgard Forge-Steel Chamfered Plates (Lightweight 60fps Blur)
+   Asgard Forge-Steel Chamfered Plates (Zero-Lag Translucent — No Heavy Blur)
    ============================================================================ */
 
 .steel-plate {
   position: relative;
-  background: rgba(10, 16, 29, 0.78);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: linear-gradient(
+    155deg,
+    rgba(16, 25, 43, 0.86) 0%,
+    rgba(10, 16, 29, 0.82) 100%
+  );
   border: 1px solid rgba(251, 191, 36, 0.25);
   clip-path: polygon(
     14px 0,
