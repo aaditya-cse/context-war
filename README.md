@@ -123,4 +123,4 @@ Returns the full `AnalysisResult` (`decision`, `evidence`, `classifiedRecords`, 
 
 ## Deployment Metadata
 
-- **Deployed Commit Hash**: `afde9b1395247d974bd2dfe81471b55be2f10675`
+- **Deployed Commit Hash**: `836805f4d0e19ee3c1f2a874684f42b7d153e364`
