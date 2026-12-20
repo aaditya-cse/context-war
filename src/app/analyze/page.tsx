@@ -88,6 +88,18 @@ export default function VerdictChamberPage() {
     setJsonError(null);
   }, [activeRequest]);
 
+  // Close Custom JSON modal on Escape for keyboard accessibility
+  useEffect(() => {
+    if (!modalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setModalOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [modalOpen]);
+
   const citedSet = useMemo(() => new Set(analysis?.evidence ?? []), [analysis]);
   const classifiedMap = useMemo(() => {
     const map = new Map<string, ClassifiedDocumentRecord>();

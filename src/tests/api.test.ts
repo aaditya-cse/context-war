@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/context-war/route";
+import { POST as ANALYZE_POST } from "@/app/api/analyze/route";
+import { applyGuardrail } from "@/engine/guardrail";
 
 describe("POST /api/context-war edge cases", () => {
   afterEach(() => {
@@ -318,5 +320,165 @@ describe("POST /api/context-war edge cases", () => {
     expect(json.evidence.length).toBeGreaterThanOrEqual(1);
     expect(json.evidence.length).toBeLessThanOrEqual(5);
     expect(new Set(json.evidence).size).toBe(json.evidence.length);
+  });
+
+  it("rejects empty body, array body, missing documents, and duplicate input IDs with 400", async () => {
+    const emptyBodyRes = await POST(
+      new Request("http://localhost/api/context-war", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "",
+      })
+    );
+    expect(emptyBodyRes.status).toBe(400);
+
+    const arrayBodyRes = await POST(
+      new Request("http://localhost/api/context-war", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify([{ id: "D1", text: "Invalid root array" }]),
+      })
+    );
+    expect(arrayBodyRes.status).toBe(400);
+
+    const missingDocsKeyRes = await POST(
+      new Request("http://localhost/api/context-war", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ case_id: "c1", question: "Eligible?" }),
+      })
+    );
+    expect(missingDocsKeyRes.status).toBe(400);
+
+    const dupIdsRes = await POST(
+      new Request("http://localhost/api/context-war", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          case_id: "dup-ids",
+          question: "Eligible?",
+          documents: [
+            { id: "D1", text: "First D1" },
+            { id: "D1", text: "Duplicate D1" },
+          ],
+        }),
+      })
+    );
+    expect(dupIdsRes.status).toBe(400);
+    const dupJson = (await dupIdsRes.json()) as { error: string };
+    expect(dupJson.error).toContain("Duplicate document ID");
+  });
+
+  it("handles >30 records, UUID-style IDs, extra fields, and POST /api/analyze cleanly", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "test-gemini-key");
+    const uuidPolicy = "550e8400-e29b-41d4-a716-446655440001";
+    const recId = "REC_7";
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation(() =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify({
+              candidates: [
+                {
+                  content: {
+                    parts: [
+                      {
+                        text: JSON.stringify({
+                          classifiedRecords: [
+                            { id: uuidPolicy, authorityType: "final_policy", isSuperseded: false },
+                            { id: recId, authorityType: "official_record", isSuperseded: false },
+                          ],
+                          supersededIds: [],
+                          policyRules: [
+                            {
+                              criterion: "CGPA >= 7.0",
+                              policyId: uuidPolicy,
+                              satisfiedByRecordId: recId,
+                            },
+                          ],
+                          reasoningSummary: "UUID policy satisfied by REC_7.",
+                        }),
+                      },
+                    ],
+                  },
+                },
+              ],
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } }
+          )
+        )
+      )
+    );
+
+    const docs = [
+      { id: uuidPolicy, text: "Final Policy: CGPA >= 7.0." },
+      { id: recId, text: "Official Transcript: CGPA 8.1." },
+      ...Array.from({ length: 33 }, (_, i) => ({
+        id: `EXTRA-${i + 1}`,
+        text: `Campus notice #${i + 1} unrelated to eligibility.`,
+      })),
+    ];
+
+    const payload = {
+      case_id: "fuzz-35-records",
+      question: "Is candidate eligible?",
+      documents: docs,
+      unexpected_extra_field: "should-be-ignored",
+    };
+
+    const cwRes = await POST(
+      new Request("http://localhost/api/context-war", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      })
+    );
+    expect(cwRes.status).toBe(200);
+    expect(cwRes.headers.get("content-type")).toContain("application/json");
+    const cwJson = (await cwRes.json()) as Record<string, unknown>;
+    expect(Object.keys(cwJson).sort()).toEqual(["decision", "evidence"]);
+    expect(cwJson).toEqual({ decision: "eligible", evidence: [uuidPolicy, recId] });
+
+    const analyzeRes = await ANALYZE_POST(
+      new Request("http://localhost/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      })
+    );
+    expect(analyzeRes.status).toBe(200);
+    const analyzeJson = (await analyzeRes.json()) as Record<string, unknown>;
+    expect(analyzeJson).toHaveProperty("decision", "eligible");
+    expect(analyzeJson).toHaveProperty("evidence");
+    expect(analyzeJson).toHaveProperty("classifiedRecords");
+    expect(analyzeJson).toHaveProperty("reasoningSummary");
+  });
+
+  it("guardrail blocks invalid enum, unknown IDs, duplicate IDs, 0 IDs, and >5 IDs", () => {
+    const docs = [
+      { id: "D1", text: "Doc 1" },
+      { id: "D2", text: "Doc 2" },
+      { id: "D3", text: "Doc 3" },
+      { id: "D4", text: "Doc 4" },
+      { id: "D5", text: "Doc 5" },
+      { id: "D6", text: "Doc 6" },
+    ];
+
+    const res = applyGuardrail(
+      {
+        decision: "definitely_yes" as never,
+        evidence: ["D1", "INVENTED-999", "D1", "D2", "D3", "D4", "D5", "D6"],
+      },
+      docs
+    );
+    expect(res.decision).toBe("insufficient_info");
+    expect(res.evidence).toEqual(["D1", "D2", "D3", "D4", "D5"]);
+    expect(res.adjustments.length).toBeGreaterThanOrEqual(3);
+
+    const emptyRes = applyGuardrail({ decision: "eligible", evidence: [] }, docs);
+    expect(emptyRes.evidence).toEqual(["D1"]);
+    expect(emptyRes.evidence.length).toBe(1);
   });
 });

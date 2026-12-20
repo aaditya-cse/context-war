@@ -1,7 +1,7 @@
 import type { ContextWarRequest } from "@/types/contextWar";
 
 export function validateContextWarRequest(body: unknown): ContextWarRequest {
-  if (!body || typeof body !== "object") {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
     throw new Error("Request body must be a JSON object.");
   }
 
@@ -16,6 +16,7 @@ export function validateContextWarRequest(body: unknown): ContextWarRequest {
     throw new Error("'documents' must be a non-empty array.");
   }
 
+  const seenIds = new Set<string>();
   for (const doc of candidate.documents) {
     if (
       !doc ||
@@ -25,6 +26,10 @@ export function validateContextWarRequest(body: unknown): ContextWarRequest {
     ) {
       throw new Error("Each document must have string 'id' and 'text' fields.");
     }
+    if (seenIds.has(doc.id)) {
+      throw new Error(`Duplicate document ID '${doc.id}' in input packet.`);
+    }
+    seenIds.add(doc.id);
   }
 
   return {

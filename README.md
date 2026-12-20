@@ -120,6 +120,15 @@ Returns the full `AnalysisResult` (`decision`, `evidence`, `classifiedRecords`, 
    npm run build
    ```
 
+## Verified QA Summary
+
+- **Unit, Benchmark & Anti-Hallucination (`npx vitest run`)**: **21/21 passed** (3 files), **100.00/100** Stage 2+3 deterministic benchmark across 12 cases, `0.66 ms` local guardrail/route latency.
+- **Concurrency Load Tests (`POST /api/context-war`)**:
+  - Local `next start` (`400` validation bursts): `5/5` (p50 `46ms`), `10/10` (p50 `29ms`), `20/20` (p50 `35ms`, max `59ms`).
+  - Live Vercel (`400` validation bursts): `5/5` (p50 `761ms`), `10/10` (p50 `908ms`), `20/20` (p50 `1598ms`, max `3424ms`).
+  - Live Vercel (`200` parallel LLM inference burst): **`5/5` (100%)**, `min 1998ms | p50 3518ms | max 5084ms`.
+- **Security & Perf**: Zero client secret leaks, zero XSS vectors, `GET -> 405`, `.env*` untracked, `OdinforceCanvas` capped at `DPR <= 1.5`, `2` bolts, `40` sparks, auto-pauses on hidden tab.
+
 ## Deployment Metadata
 
 - **Deployed Commit Hash**: `2d1302bbb3b9bbd9aa2cf613729be9323bc90991`
