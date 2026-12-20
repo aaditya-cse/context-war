@@ -17,17 +17,17 @@ export interface ReasoningTerminalProps {
 const DECISION_COLOR: Record<Decision, { hex: string; badge: string; label: string }> = {
   eligible: {
     hex: "#10B981",
-    badge: "border-[#10B981]/55 bg-[#10B981]/20 text-[#34D399]",
+    badge: "border-[#10B981]/50 bg-[#10B981]/15 text-[#34D399]",
     label: "ELIGIBLE",
   },
   ineligible: {
-    hex: "#F43F5E",
-    badge: "border-[#F43F5E]/55 bg-[#F43F5E]/20 text-[#FB7185]",
+    hex: "#E11D48",
+    badge: "border-[#E11D48]/50 bg-[#E11D48]/15 text-[#FB7185]",
     label: "INELIGIBLE",
   },
   insufficient_info: {
     hex: "#F59E0B",
-    badge: "border-[#F59E0B]/60 bg-[#F59E0B]/20 text-[#FDE047]",
+    badge: "border-[#F59E0B]/55 bg-[#F59E0B]/15 text-[#FDE047]",
     label: "INSUFFICIENT_INFO",
   },
 };
@@ -154,9 +154,9 @@ export function ReasoningTerminal({
         {/* Terminal Chrome Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F59E0B]/20 bg-[#0A101D] px-4 py-2.5">
           <div className="flex items-center gap-2">
-            <Terminal className="h-3.5 w-3.5 text-[#38BDF8]" />
-            <span className="font-mono text-[11px] font-bold tracking-wider text-[#F8FAFC]">
-              odinforce://decree-stream
+            <Terminal className="h-3.5 w-3.5 text-[#D4AF37]" />
+            <span className="font-mono text-[11px] font-semibold tracking-wider text-[#F5F5F7]">
+              atelier://decree-stream
             </span>
           </div>
 
@@ -173,7 +173,7 @@ export function ReasoningTerminal({
           {isAnalyzing && (
             <motion.div
               aria-hidden="true"
-              className="absolute inset-y-0 left-0 w-2/5 bg-gradient-to-r from-transparent via-[#F59E0B] to-transparent"
+              className="absolute inset-y-0 left-0 w-2/5 bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent"
               animate={{ x: ["-100%", "280%"] }}
               transition={{ duration: 1.0, repeat: Infinity, ease: "linear" }}
             />

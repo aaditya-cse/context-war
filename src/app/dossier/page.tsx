@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, FileText, Filter, Play, RotateCw } from "lucide-react";
 import { useCaseContext } from "@/context/CaseContext";
-import { playUiChime } from "@/lib/odinAudio";
+import { playAtelierChime } from "@/lib/atelierAudio";
 import type { AuthorityType, ClassifiedDocumentRecord } from "@/types/contextWar";
 
 type ArchiveTab = "all" | "proof" | "pruned";
@@ -67,7 +67,7 @@ export default function IronArchivePage() {
   ];
 
   const toggleCardFlip = (id: string) => {
-    playUiChime(523.25);
+    playAtelierChime(523.25);
     setSelectedId(id);
     setFlippedIds((prev) => ({ ...prev, [id]: !prev[id] }));
   };
@@ -78,21 +78,21 @@ export default function IronArchivePage() {
       <section className="steel-plate steel-rivets steel-plate-gold p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <div className="flex items-center gap-2 font-crest text-xs font-bold uppercase tracking-[0.2em] text-[#FDE047]">
+            <div className="flex items-center gap-2 font-crest text-xs font-semibold uppercase tracking-[0.22em] text-[#D4AF37]">
               <FileText className="h-4 w-4" />
-              <span>IRON ARCHIVE // 30-RECORD DOSSIER</span>
+              <span>RECORD ARCHIVE // 30-RECORD DOSSIER</span>
             </div>
-            <h1 className="font-display mt-1 text-2xl font-bold text-[#F8FAFC]">
+            <h1 className="font-display mt-1 text-2xl font-semibold text-[#F5F5F7]">
               {activeRequest.question}
             </h1>
-            <p className="mt-1 font-mono text-xs text-[#94A3B8]">
-              Click any forge-steel plate to flip 180&deg; for full text &amp;
+            <p className="mt-1 font-mono text-xs text-[#9CA3AF]">
+              Click any velvet-graphite plate to flip 180&deg; for full text &amp;
               tribunal rationale.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <Filter className="mr-1 h-3.5 w-3.5 text-[#38BDF8]" />
+            <Filter className="mr-1 h-3.5 w-3.5 text-[#D4AF37]" />
             {tabs.map((tab) => {
               const active = filter === tab.key;
               return (
@@ -100,15 +100,15 @@ export default function IronArchivePage() {
                   key={tab.key}
                   type="button"
                   onClick={() => setFilter(tab.key)}
-                  className={`relative rounded px-3.5 py-1.5 font-mono text-xs font-bold transition cursor-pointer ${
-                    active ? "text-[#050810]" : "text-[#CBD5E1] hover:text-[#F8FAFC]"
+                  className={`relative rounded-sm px-3.5 py-1.5 font-mono text-xs font-semibold transition cursor-pointer ${
+                    active ? "text-[#06070A]" : "text-[#9CA3AF] hover:text-[#F5F5F7]"
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="dossier-route-filter-pill"
                       transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 rounded bg-gradient-to-r from-[#F59E0B] to-[#FDE047] shadow-[0_0_12px_rgba(245,158,11,0.45)]"
+                      className="absolute inset-0 rounded-sm bg-gradient-to-r from-[#D4AF37] to-[#E8C96D]"
                     />
                   )}
                   <span className="relative z-10">{tab.label}</span>
@@ -119,9 +119,9 @@ export default function IronArchivePage() {
         </div>
 
         {!analysis && (
-          <div className="mt-5 flex flex-col gap-3 rounded border border-[#F59E0B]/35 bg-[#050810]/85 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="text-xs text-[#CBD5E1]">
-              <strong className="text-[#F8FAFC]">No decree locked yet.</strong>{" "}
+          <div className="mt-5 flex flex-col gap-3 rounded-sm border border-[#D4AF37]/30 bg-[#06070A]/85 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="text-xs text-[#9CA3AF]">
+              <strong className="text-[#F5F5F7]">No decree locked yet.</strong>{" "}
               Execute the Nexa Demo in 1 click or enter the Verdict Chamber to
               classify all 30 records.
             </div>
@@ -130,10 +130,10 @@ export default function IronArchivePage() {
                 type="button"
                 onClick={() => void runNexaDemo()}
                 disabled={isScanning}
-                className="border-trace inline-flex items-center gap-1.5 rounded border border-[#FDE047]/80 bg-gradient-to-r from-[#D97706] via-[#F59E0B] to-[#D97706] px-4 py-2 font-mono text-xs font-bold uppercase text-[#050810] transition hover:brightness-110 disabled:opacity-60 cursor-pointer"
+                className="gold-shimmer-btn inline-flex items-center gap-1.5 rounded-sm border border-[#D4AF37]/80 bg-[#D4AF37] px-4 py-2 font-mono text-xs font-bold uppercase text-[#06070A] transition hover:bg-[#E8C96D] disabled:opacity-60 cursor-pointer"
               >
                 <Play className="h-3.5 w-3.5 fill-current" />
-                <span>{isScanning ? "Collapsing..." : "Run Nexa Demo"}</span>
+                <span>{isScanning ? "Evaluating..." : "Run Nexa Demo"}</span>
               </button>
               <Link
                 href="/analyze"

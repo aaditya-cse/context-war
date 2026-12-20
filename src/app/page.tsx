@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { ArrowRight, Filter, Layers, Play, RotateCw, ShieldCheck } from "lucide-react";
 import { useCaseContext } from "@/context/CaseContext";
-import { playUiChime } from "@/lib/odinAudio";
+import { playAtelierChime } from "@/lib/atelierAudio";
 
 const INCURSION_TICKER_CARDS = [
   {
@@ -14,14 +14,14 @@ const INCURSION_TICKER_CARDS = [
     tag: "FINAL POLICY",
     title: "D1 Final Policy",
     detail: "CGPA >= 7.0 & 0 active backlogs (Dean sealed)",
-    tone: "steel-plate-cyan text-[#38BDF8]",
+    tone: "steel-plate-silver text-[#E5E7EB]",
   },
   {
     id: "D2",
     tag: "PRUNED DRAFT",
     title: "D2 Draft Trap",
-    detail: "v0.4 DRAFT (7.5 CGPA) — pruned by Tribunal",
-    tone: "steel-plate-gold text-[#FDE047]",
+    detail: "v0.4 DRAFT (7.5 CGPA) — excluded by Tribunal",
+    tone: "steel-plate-gold text-[#E8C96D]",
   },
   {
     id: "D3",
@@ -42,14 +42,14 @@ const INCURSION_TICKER_CARDS = [
     tag: "RANK 4 OVERRIDE",
     title: "Correction Flips",
     detail: "Official corrigenda override stale records cleanly",
-    tone: "steel-plate-gold text-[#F59E0B]",
+    tone: "steel-plate-gold text-[#D4AF37]",
   },
   {
     id: "MIN",
     tag: "PROTOCOL CAP",
     title: "<= 5 Proof Limit",
     detail: "Minimal proof maximizes Evidence F1 precision",
-    tone: "steel-plate-cyan text-[#38BDF8]",
+    tone: "steel-plate-silver text-[#E5E7EB]",
   },
 ];
 
@@ -60,19 +60,19 @@ const ENGINE_PLATES = [
     summary: "Ranks Official Corrections > Final Policies > Official Records > Drafts.",
     backDetail:
       "Extracts structured rules & facts, resolves superseding corrigenda, and prunes unapproved drafts and informal chat/email rumors before verdict evaluation.",
-    accent: "text-[#FDE047]",
+    accent: "text-[#D4AF37]",
     plateClass: "steel-plate-gold",
-    icon: <Filter className="h-5 w-5 text-[#FDE047]" />,
+    icon: <Filter className="h-5 w-5 text-[#D4AF37]" />,
   },
   {
     stage: "STAGE 02",
     title: "Minimal Proof Solver",
-    summary: "Collapses 30 realities to the 1–5 IDs strictly proving the decree.",
+    summary: "Collapses 30 records to the 1–5 IDs strictly proving the decree.",
     backDetail:
       "For ineligible cases, cites ONLY final policy + single strongest proven disqualifier (never passing criteria). For insufficient_info, cites missing gaps or equal-authority conflicts.",
-    accent: "text-[#38BDF8]",
-    plateClass: "steel-plate-cyan",
-    icon: <Layers className="h-5 w-5 text-[#38BDF8]" />,
+    accent: "text-[#E5E7EB]",
+    plateClass: "steel-plate-silver",
+    icon: <Layers className="h-5 w-5 text-[#E5E7EB]" />,
   },
   {
     stage: "STAGE 03",
@@ -97,7 +97,7 @@ export default function TribunalGatePage() {
   };
 
   const togglePlate = (idx: number) => {
-    playUiChime(587.33);
+    playAtelierChime(587.33);
     setFlippedIdx((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
 
@@ -114,29 +114,30 @@ export default function TribunalGatePage() {
         <div className="relative z-10 flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl space-y-5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="cw-tag border-[#F59E0B]/50 font-mono text-[11px] text-[#FDE047]">
-                ASGARD // ODINFORCE TRIBUNAL
+              <span className="cw-tag border-[#D4AF37]/45 font-mono text-[10px] tracking-[0.16em] text-[#D4AF37]">
+                CONTEXT WAR // BESPOKE TRIBUNAL
               </span>
-              <span className="cw-tag border-[#38BDF8]/40 font-mono text-[11px] text-[#38BDF8]">
-                30 REALITIES &rarr; &le;5 PROOFS
+              <span className="cw-tag border-[#E5E7EB]/25 font-mono text-[10px] tracking-[0.14em] text-[#E5E7EB]">
+                30 RECORDS &rarr; &le;5 PROOFS
               </span>
             </div>
 
-            <h1 className="font-display text-3xl font-bold tracking-tight text-[#F8FAFC] sm:text-5xl">
+            <h1 className="font-crest text-3xl font-semibold tracking-[0.06em] text-[#F5F5F7] sm:text-5xl">
               Prove. Cite.{" "}
-              <span className="font-crest text-[#FDE047]">Decide.</span>
+              <span className="text-[#D4AF37]">Decide.</span>
             </h1>
 
-            <p className="max-w-xl text-sm leading-relaxed text-[#CBD5E1] sm:text-base">
-              A forge-steel authority engine forged in midnight storm obsidian.
-              Collapse 30 noisy realities—draft policies, friend rumors, and official
-              corrigenda—into a single verdict backed by 1–5 minimal proofs.
+            <p className="max-w-xl text-sm leading-relaxed text-[#9CA3AF] sm:text-base">
+              A bespoke verification atelier crafted in satin obsidian and
+              champagne gold. Distill 30 records—draft policies, informal rumors,
+              and official corrigenda—into a singular verdict backed by 1–5
+              minimal proofs.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 href="/analyze"
-                className="cw-pulse-odin border-trace inline-flex items-center gap-2 rounded border border-[#FDE047]/80 bg-gradient-to-r from-[#D97706] via-[#F59E0B] to-[#D97706] px-6 py-3 font-mono text-xs font-extrabold uppercase tracking-widest text-[#050810] transition hover:brightness-110"
+                className="gold-shimmer-btn inline-flex items-center gap-2 rounded-sm border border-[#D4AF37]/80 bg-[#D4AF37] px-6 py-3 font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#06070A] transition hover:bg-[#E8C96D]"
               >
                 <span>Enter Verdict Chamber</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -146,7 +147,7 @@ export default function TribunalGatePage() {
                 type="button"
                 onClick={handleRunDemoAndEnter}
                 disabled={isScanning}
-                className="border-trace inline-flex items-center gap-2 rounded border border-[#38BDF8]/50 bg-[#0A101D] px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider text-[#38BDF8] transition hover:border-[#F59E0B]/70 hover:text-[#FDE047] disabled:opacity-60 cursor-pointer"
+                className="gold-shimmer-btn inline-flex items-center gap-2 rounded-sm border border-[#E5E7EB]/25 bg-[#0D1017] px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#E5E7EB] transition hover:border-[#D4AF37]/60 hover:text-[#E8C96D] disabled:opacity-60 cursor-pointer"
               >
                 <Play className="h-3.5 w-3.5 fill-current" />
                 <span>Run Nexa Demo &rarr;</span>
@@ -159,21 +160,21 @@ export default function TribunalGatePage() {
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.35 }}
-            className="rounded border border-[#F59E0B]/30 bg-[#050810]/90 p-5 lg:w-80 shrink-0"
+            className="rounded-sm border border-[#D4AF37]/25 bg-[#06070A]/90 p-5 lg:w-80 shrink-0"
           >
-            <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#38BDF8]">
-              TRIBUNAL SCORING EQUATION
+            <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9CA3AF]">
+              SCORING SPECIFICATION
             </div>
-            <div className="mt-2 font-mono text-lg font-bold text-[#F8FAFC]">
+            <div className="mt-2 font-mono text-lg font-bold text-[#F5F5F7]">
               40 + 120 * M / (S + E)
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-[#CBD5E1]">
+            <p className="mt-2 text-xs leading-relaxed text-[#9CA3AF]">
               40 pts Decision match + 60 pts Evidence F1. Over-citing pruned drafts
-              or passing criteria lowers precision.
+              or passing criteria reduces precision.
             </p>
-            <div className="mt-4 flex items-center justify-between border-t border-[#F59E0B]/20 pt-3 font-mono text-[11px]">
-              <span className="text-[#94A3B8]">12-Case Benchmark</span>
-              <span className="font-bold text-[#FDE047]">100.00 / 100</span>
+            <div className="mt-4 flex items-center justify-between border-t border-[#D4AF37]/20 pt-3 font-mono text-[11px]">
+              <span className="text-[#9CA3AF]">12-Case Benchmark</span>
+              <span className="font-bold text-[#D4AF37]">100.00 / 100</span>
             </div>
           </motion.div>
         </div>
@@ -189,14 +190,14 @@ export default function TribunalGatePage() {
         className="space-y-3"
       >
         <div className="flex items-center justify-between px-1">
-          <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#38BDF8]">
-            INCURSION TICKER // HOVER TO PAUSE
+          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#9CA3AF]">
+            RECORD GALLERY // HOVER TO PAUSE
           </span>
           <Link
             href="/dossier"
-            className="font-mono text-[11px] font-semibold text-[#FDE047] hover:underline"
+            className="font-mono text-[11px] font-semibold text-[#D4AF37] hover:underline"
           >
-            Open Iron Archive &rarr;
+            Open Record Archive &rarr;
           </Link>
         </div>
 
@@ -236,8 +237,8 @@ export default function TribunalGatePage() {
         className="space-y-3"
       >
         <div className="flex items-center justify-between px-1">
-          <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#FDE047]">
-            3-STAGE ODINFORCE ARCHITECTURE // CLICK TO FLIP
+          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37]">
+            3-STAGE VERIFICATION ARCHITECTURE // CLICK TO FLIP
           </span>
         </div>
 

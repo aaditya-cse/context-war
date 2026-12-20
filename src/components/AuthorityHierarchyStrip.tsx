@@ -25,14 +25,14 @@ const TRIBUNAL_TIERS: TribunalTier[] = [
     label: "Official Correction",
     subtitle: "Corrigenda & addenda",
     types: ["official_correction"],
-    accentText: "text-[#FDE047]",
+    accentText: "text-[#E8C96D]",
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path
           d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 15.3l-4.8 2.6.9-5.4-3.9-3.8 5.4-.8L12 3z"
-          fill="rgba(245, 158, 11, 0.22)"
-          stroke="#FDE047"
-          strokeWidth="1.7"
+          fill="rgba(212, 175, 55, 0.2)"
+          stroke="#D4AF37"
+          strokeWidth="1.6"
           strokeLinejoin="round"
         />
       </svg>
@@ -44,20 +44,20 @@ const TRIBUNAL_TIERS: TribunalTier[] = [
     label: "Final Policy",
     subtitle: "Approved Senate decree",
     types: ["final_policy"],
-    accentText: "text-[#38BDF8]",
+    accentText: "text-[#E5E7EB]",
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path
           d="M6 3h9l4 4v14H6V3z"
-          fill="rgba(56, 189, 248, 0.18)"
-          stroke="#38BDF8"
-          strokeWidth="1.7"
+          fill="rgba(229, 231, 235, 0.12)"
+          stroke="#E5E7EB"
+          strokeWidth="1.6"
           strokeLinejoin="round"
         />
         <path
           d="M9 12h6M9 16h4"
-          stroke="#38BDF8"
-          strokeWidth="1.7"
+          stroke="#E5E7EB"
+          strokeWidth="1.6"
           strokeLinecap="round"
         />
       </svg>
@@ -78,14 +78,14 @@ const TRIBUNAL_TIERS: TribunalTier[] = [
           width="16"
           height="16"
           rx="2"
-          fill="rgba(16, 185, 129, 0.18)"
-          stroke="#34D399"
-          strokeWidth="1.7"
+          fill="rgba(16, 185, 129, 0.15)"
+          stroke="#10B981"
+          strokeWidth="1.6"
         />
         <path
           d="M8.5 12.5l2.5 2.5 4.5-5"
-          stroke="#34D399"
-          strokeWidth="1.8"
+          stroke="#10B981"
+          strokeWidth="1.7"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
@@ -96,7 +96,7 @@ const TRIBUNAL_TIERS: TribunalTier[] = [
     key: "noise",
     rank: "RANK 0–1",
     label: "Draft / Rumor Trap",
-    subtitle: "Pruned by Tribunal",
+    subtitle: "Excluded by Tribunal",
     types: ["draft_policy", "informal_message"],
     accentText: "text-[#FB7185]",
     isTrapTier: true,
@@ -104,15 +104,15 @@ const TRIBUNAL_TIERS: TribunalTier[] = [
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path
           d="M12 4L3 20h18L12 4z"
-          fill="rgba(244, 63, 94, 0.16)"
-          stroke="#F43F5E"
-          strokeWidth="1.7"
+          fill="rgba(225, 29, 72, 0.14)"
+          stroke="#E11D48"
+          strokeWidth="1.6"
           strokeLinejoin="round"
         />
         <path
           d="M12 10v4M12 17h.01"
-          stroke="#F43F5E"
-          strokeWidth="1.8"
+          stroke="#E11D48"
+          strokeWidth="1.7"
           strokeLinecap="round"
         />
       </svg>
@@ -146,11 +146,11 @@ export function AuthorityHierarchyStrip({
         return (
           <div
             key={tier.key}
-            className={`steel-plate steel-rivets flex items-center gap-3 p-3.5 ${
+            className={`steel-plate flex items-center gap-3 p-3.5 ${
               isActive ? "steel-plate-gold" : ""
             }`}
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-[#F59E0B]/25 bg-[#050810]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-[#D4AF37]/20 bg-[#06070A]">
               {tier.icon}
             </div>
             <div className="min-w-0 flex-1">
@@ -160,10 +160,10 @@ export function AuthorityHierarchyStrip({
                 </span>
                 {analysis && (isActive || isSuppressed) && (
                   <span
-                    className={`rounded px-2 py-0.5 font-mono text-[10px] font-bold ${
+                    className={`rounded-sm px-2 py-0.5 font-mono text-[10px] font-bold ${
                       isActive
-                        ? "bg-[#10B981]/25 text-[#34D399]"
-                        : "bg-[#F43F5E]/20 text-[#FB7185]"
+                        ? "bg-[#10B981]/20 text-[#34D399]"
+                        : "bg-[#E11D48]/18 text-[#FB7185]"
                     }`}
                   >
                     {isActive ? `${activeCount} LOCKED` : `${suppressedCount} PRUNED`}
@@ -171,13 +171,13 @@ export function AuthorityHierarchyStrip({
                 )}
               </div>
               <div
-                className={`truncate text-xs font-bold text-[#F8FAFC] ${
+                className={`truncate text-xs font-semibold text-[#F5F5F7] ${
                   tier.isTrapTier && isSuppressed ? "line-through opacity-65" : ""
                 }`}
               >
                 {tier.label}
               </div>
-              <div className="truncate font-mono text-[10px] text-[#94A3B8]">
+              <div className="truncate font-mono text-[10px] text-[#9CA3AF]">
                 {tier.subtitle}
               </div>
             </div>

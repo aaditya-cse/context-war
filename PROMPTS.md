@@ -135,6 +135,13 @@ To eliminate these failure modes, reasoning was split into LLM extraction follow
 - **Muted Peak-Moment Loop (`VideoBackground.tsx`)**: Added configurable `ODINFORCE_START_SEC = 45` / `ODINFORCE_END_SEC = 75` constants, permanently locked YouTube audio muted (`mute=1` + `mute` postMessage lock, removed all `unMute`/`setVolume` calls), and added a lightweight timer + `onStateChange` loop guard calling `seekTo` back to `ODINFORCE_START_SEC`.
 - **Aesthetic Ambient Soundscape (`odinAudio.ts`)**: Replaced harsh thunder bursts with a warm detuned Nordic cosmic drone (D2 + A2 + D3 with slow LFO low-pass sweep + soft atmospheric rumble, `0.18` master gain, 600ms fade-in / 400ms fade-out), crystalline `playUiChime()`, gentle scan shimmer swell, and resonant verdict chord blooms (`eligible` major fifth, `ineligible` minor pulse, `insufficient_info` suspended chime).
 
+## 19. Rolls-Royce Starlight Bespoke Atelier Redesign
+
+- **Removed All YouTube & Odinforce Assets**: Deleted `VideoBackground.tsx`, `OdinforceCanvas.tsx`, `OdinforceLoader.tsx`, and `odinAudio.ts`; zero external video iframes or `xgC2iSTqoOU` / Odinforce references remain in `src/`.
+- **Starlight Headliner & Coachline Entry (`StarlightCanvas.tsx`, `CoachlineLoader.tsx`)**: Fixed 60fps canvas with ~84 fiber-optic twinkling stars (`#FFFDF7`, `#F3E1A6`, `#DCE3F0`), occasional slow diagonal shooting star (every 6–9s), subtle Pantheon-grille vertical slats (`opacity-[0.06]`) with slow champagne-gold liquid light sweep, `DPR <= 1.5`, `visibilitychange` auto-pause, and a hand-painted champagne-gold SVG coachline entry loader (`sessionStorage`-gated, `Skip`, `Escape`).
+- **Whisper-Quiet Luxury Soundscape (`atelierAudio.ts`)**: Cabin-quiet Cmaj9 velvet ambient pad (`~0.11` master gain, 800ms fade-in / 500ms fade-out), two-tone celestial `playAtelierChime()`, subtle silk scan sweep, and weighted coach-door thud + golden resonant verdict chord chime.
+- **Bespoke Palette & Typography (`globals.css`, `layout.tsx`, All 4 Routes)**: Deep Satin Obsidian (`#06070A`), Velvet Graphite plates (`#0D1017`), Champagne Gold (`#D4AF37` / `#E8C96D`), Liquid Silver (`#E5E7EB` / `#9CA3AF`), British Racing Emerald (`#10B981`), Bordeaux Crimson (`#E11D48`), `Cinzel` + `Inter` + `JetBrains Mono`, and `.gold-shimmer-btn` hairline sheen on primary CTAs.
+
 
 
 

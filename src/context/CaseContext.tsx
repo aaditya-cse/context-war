@@ -4,12 +4,12 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { TEST_CASES, type ContextWarTestCase } from "@/data/testCases";
 import { scoreResponse, type ScoreBreakdown } from "@/engine/scorer";
 import {
-  playVerdictSlam,
+  playVerdictChime,
   setSoundEnabled,
-  startScanHum,
-  stopScanHum,
+  startScanSweep,
+  stopScanSweep,
   unlockAudio,
-} from "@/lib/odinAudio";
+} from "@/lib/atelierAudio";
 import type { AnalysisResult, ContextWarRequest } from "@/types/contextWar";
 
 const SESSION_STORAGE_KEY = "cw_shared_state_v1";
@@ -73,7 +73,7 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      const seen = window.sessionStorage.getItem("cw_asgard_prologue_seen");
+      const seen = window.sessionStorage.getItem("cw_atelier_loader_seen");
       if (seen !== "1") {
         setPrologueOpen(true);
       }
@@ -101,7 +101,7 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
     }
 
     return () => {
-      stopScanHum();
+      stopScanSweep();
     };
   }, []);
 
@@ -194,7 +194,7 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
       setErrorMessage(null);
       setAnalysis(null);
       setToastMessage(`Collapsing ${payload.documents.length} realities...`);
-      startScanHum();
+      startScanSweep();
 
       try {
         const response = await fetch("/api/analyze", {
@@ -213,20 +213,20 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
           setSelectedId(data.evidence[0]);
         }
         setSurgeCounter((c) => c + 1);
-        playVerdictSlam(data.decision);
+        playVerdictChime(data.decision);
         setToastMessage(
           `DECREE LOCKED: ${data.decision.toUpperCase()} [${data.evidence.join(", ")}]`
         );
         return data;
       } catch (err) {
-        stopScanHum();
+        stopScanSweep();
         const msg =
           err instanceof Error ? err.message : "Failed to analyze case packet.";
         setErrorMessage(msg);
         setToastMessage(`Tribunal Error: ${msg}`);
         return null;
       } finally {
-        stopScanHum();
+        stopScanSweep();
         setIsScanning(false);
       }
     },
@@ -247,7 +247,7 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
 
   const closePrologue = useCallback(() => {
     try {
-      window.sessionStorage.setItem("cw_asgard_prologue_seen", "1");
+      window.sessionStorage.setItem("cw_atelier_loader_seen", "1");
     } catch {
       // Ignore
     }

@@ -1,20 +1,20 @@
-# ASGARD // ODINFORCE TRIBUNAL — Context War
+# CONTEXT WAR // Bespoke Verification Tribunal
 
-An **Asgard // Odinforce Tribunal** forge-steel Command Desk (`#050810` Midnight Storm Obsidian + `#F59E0B` / `#FDE047` Molten Odinforce Gold + `#38BDF8` Bifrost Electric Cyan) and 3-stage authority-resolution engine built with Next.js (App Router, TypeScript, Tailwind CSS) and Framer Motion (`framer-motion`).
+A **Starlight Bespoke Atelier** Command Desk (`#06070A` Satin Obsidian + `#0D1017` Velvet Graphite + `#D4AF37` / `#E8C96D` Champagne Gold + `#E5E7EB` Liquid Silver) and 3-stage authority-resolution engine built with Next.js (App Router, TypeScript, Tailwind CSS) and Framer Motion (`framer-motion`).
 
 Context War evaluates a 30-record document packet containing final policies, unapproved drafts, official corrigenda, informal rumors, and unrelated noise—returning a deterministic eligibility verdict (`eligible | ineligible | insufficient_info`) backed by the **strict minimal proof set** (`1–5` document IDs).
 
-## Full-Bleed Background Video & Starting Loader
+## Starlight Atelier Experience
 
-- **`VideoBackground.tsx`**: Renders a permanently-muted looping YouTube highlight (`xgC2iSTqoOU`, `youtube-nocookie.com`) directly behind all `z-10` content with 16:9 cover scaling, a dark storm vignette overlay, and `OdinforceCanvas` strictly as a fallback. Fine-tune the looped segment in 1 line via `ODINFORCE_START_SEC` / `ODINFORCE_END_SEC` at the top of `src/components/VideoBackground.tsx`.
-- **`OdinforceLoader.tsx`**: Displays a sleek ~1.8s obsidian-and-gold starting loader on initial load (`sessionStorage`-gated across route changes) with **ENTER WITH SOUND** (starts the aesthetic Web Audio Nordic drone & verdict chimes in `src/lib/odinAudio.ts`), **Skip**, and auto-dismiss.
-- Use the Navbar **SOUND: OFF / ON** button anytime to fade the ambient soundscape in/out smoothly while keeping the YouTube video permanently muted.
+- **`StarlightCanvas.tsx`**: Whisper-smooth 60fps fixed background featuring ~84 twinkling fiber-optic stars, occasional diagonal shooting stars, ultra-subtle vertical Pantheon-grille slats (`opacity-[0.06]`), and a slow champagne-gold showroom light sweep (`DPR <= 1.5`, auto-pauses when tab is hidden, respects `prefers-reduced-motion`). Zero external video iframes.
+- **`CoachlineLoader.tsx`**: ~1.5s hand-painted champagne-gold SVG coachline entry (`sessionStorage`-gated across route changes) with **Enter with Sound**, **Enter Silently**, and **Skip**.
+- **`atelierAudio.ts`**: Pure Web Audio API luxury soundscape — cabin-quiet Cmaj9 velvet ambient pad (`~0.11` master gain, 800ms fade-in / 500ms fade-out), two-tone celestial chimes on navigation & card flips, subtle silk scan sweep, and a weighted coach-door thud + golden resonant verdict chime.
 
 ## Multi-Page App Routes
 
-- **`/` (Tribunal Gate)**: Forge-steel hero, infinite Incursion Ticker, and click-only 3D flipping 3-stage engine plates.
+- **`/` (Atelier)**: Velvet-graphite hero, infinite Record Gallery ticker, and click-only 3D flipping 3-stage architecture plates.
 - **`/analyze` (Verdict Chamber)**: Above-the-fold **30-Cell Reality Collapse Matrix**, **Verdict Seal Pedestal** with circular SVG Score Ring (`0 -> 100`), live `ReasoningTerminal` decree logs, preset selector pills, and custom JSON modal.
-- **`/dossier` (Iron Archive)**: Filterable (`All 30`, `Proofs Locked`, `Pruned / Superseded`) interactive click-only 3D flipping forge-steel plates showing full text and authority rationale.
+- **`/dossier` (Record Archive)**: Filterable (`All 30`, `Proofs Locked`, `Pruned / Superseded`) interactive click-only 3D flipping velvet-graphite plates showing full text and authority rationale.
 - **`/api-docs` (Protocol Spec)**: Exact `POST /api/context-war` schema, scoring formula, and one-click Live API Probe with latency (ms).
 
 ## 3-Stage Reasoning Architecture

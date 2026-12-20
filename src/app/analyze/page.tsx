@@ -44,19 +44,19 @@ const SEAL_META: Record<
   eligible: {
     label: "ELIGIBLE",
     plateClass: "steel-plate-emerald",
-    badgeClass: "border-[#10B981]/60 bg-[#10B981]/20 text-[#34D399]",
-    icon: <CheckCircle2 className="h-4 w-4 text-[#34D399]" />,
+    badgeClass: "border-[#10B981]/55 bg-[#10B981]/18 text-[#34D399]",
+    icon: <CheckCircle2 className="h-4 w-4 text-[#10B981]" />,
   },
   ineligible: {
     label: "INELIGIBLE",
     plateClass: "steel-plate-crimson",
-    badgeClass: "border-[#F43F5E]/60 bg-[#F43F5E]/20 text-[#FB7185]",
-    icon: <XCircle className="h-4 w-4 text-[#F43F5E]" />,
+    badgeClass: "border-[#E11D48]/55 bg-[#E11D48]/18 text-[#FB7185]",
+    icon: <XCircle className="h-4 w-4 text-[#E11D48]" />,
   },
   insufficient_info: {
     label: "INSUFFICIENT INFO",
     plateClass: "steel-plate-gold",
-    badgeClass: "border-[#F59E0B]/65 bg-[#F59E0B]/20 text-[#FDE047]",
+    badgeClass: "border-[#F59E0B]/60 bg-[#F59E0B]/18 text-[#E8C96D]",
     icon: <AlertTriangle className="h-4 w-4 text-[#F59E0B]" />,
   },
 };
@@ -234,17 +234,17 @@ export default function VerdictChamberPage() {
                 type="button"
                 onClick={handleExecuteVerdict}
                 disabled={isScanning}
-                className="cw-pulse-odin border-trace inline-flex items-center gap-2 rounded border border-[#FDE047]/80 bg-gradient-to-r from-[#D97706] via-[#F59E0B] to-[#D97706] px-4 py-2 font-mono text-xs font-extrabold uppercase tracking-wider text-[#050810] transition hover:brightness-110 disabled:opacity-60 cursor-pointer"
+                className="gold-shimmer-btn inline-flex items-center gap-2 rounded-sm border border-[#D4AF37]/80 bg-[#D4AF37] px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#06070A] transition hover:bg-[#E8C96D] disabled:opacity-60 cursor-pointer"
               >
                 <Play className="h-3.5 w-3.5 fill-current" />
-                <span>{isScanning ? "Collapsing..." : "Execute Verdict"}</span>
+                <span>{isScanning ? "Evaluating..." : "Execute Verdict"}</span>
               </button>
 
               <Link
                 href="/dossier"
-                className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#38BDF8] hover:text-[#FDE047] hover:underline"
+                className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#D4AF37] hover:text-[#E8C96D] hover:underline"
               >
-                <span>Iron Archive</span>
+                <span>Record Archive</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -379,10 +379,10 @@ export default function VerdictChamberPage() {
               type="button"
               onClick={handleExecuteVerdict}
               disabled={isScanning}
-              className="border-trace inline-flex items-center gap-2 rounded border border-[#FDE047]/80 bg-gradient-to-r from-[#D97706] via-[#F59E0B] to-[#D97706] px-5 py-2.5 font-mono text-xs font-extrabold uppercase tracking-wider text-[#050810] transition hover:brightness-110 disabled:opacity-60 cursor-pointer"
+              className="gold-shimmer-btn inline-flex items-center gap-2 rounded-sm border border-[#D4AF37]/80 bg-[#D4AF37] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#06070A] transition hover:bg-[#E8C96D] disabled:opacity-60 cursor-pointer"
             >
               <Play className="h-3.5 w-3.5 fill-current" />
-              <span>{isScanning ? "Collapsing..." : "Execute Verdict"}</span>
+              <span>{isScanning ? "Evaluating..." : "Execute Verdict"}</span>
             </button>
           </div>
         </div>
@@ -493,7 +493,7 @@ export default function VerdictChamberPage() {
               <button
                 type="button"
                 onClick={handleLoadAndExecuteCustom}
-                className="border-trace rounded border border-[#FDE047]/80 bg-gradient-to-r from-[#D97706] via-[#F59E0B] to-[#D97706] px-5 py-2 font-mono text-xs font-bold uppercase text-[#050810] transition hover:brightness-110 cursor-pointer"
+                className="gold-shimmer-btn rounded-sm border border-[#D4AF37]/80 bg-[#D4AF37] px-5 py-2 font-mono text-xs font-bold uppercase text-[#06070A] transition hover:bg-[#E8C96D] cursor-pointer"
               >
                 Load &amp; Execute Verdict
               </button>

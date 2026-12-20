@@ -53,16 +53,16 @@ export default function ProtocolSpecPage() {
       <section className="steel-plate steel-rivets steel-plate-gold p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2 font-crest text-xs font-bold uppercase tracking-[0.2em] text-[#FDE047]">
+            <div className="flex items-center gap-2 font-crest text-xs font-semibold uppercase tracking-[0.22em] text-[#D4AF37]">
               <Terminal className="h-4 w-4" />
               <span>PROTOCOL SPEC // LIVE API PROBE</span>
             </div>
-            <h1 className="font-display mt-1 text-2xl font-bold text-[#F8FAFC]">
+            <h1 className="font-display mt-1 text-2xl font-semibold text-[#F5F5F7]">
               POST /api/context-war
             </h1>
-            <p className="mt-1 text-xs text-[#CBD5E1]">
+            <p className="mt-1 text-xs text-[#9CA3AF]">
               Returns strictly{" "}
-              <code className="font-mono font-bold text-[#38BDF8]">
+              <code className="font-mono font-semibold text-[#E5E7EB]">
                 {`{ decision, evidence }`}
               </code>{" "}
               enforced by the deterministic Stage 3 Guardrail.
@@ -73,7 +73,7 @@ export default function ProtocolSpecPage() {
             type="button"
             onClick={() => void handleLiveApiProbe()}
             disabled={isLoading}
-            className="cw-pulse-odin border-trace inline-flex items-center gap-2 rounded border border-[#FDE047]/80 bg-gradient-to-r from-[#D97706] via-[#F59E0B] to-[#D97706] px-5 py-2.5 font-mono text-xs font-extrabold uppercase tracking-wider text-[#050810] transition hover:brightness-110 disabled:opacity-60 cursor-pointer"
+            className="gold-shimmer-btn inline-flex items-center gap-2 rounded-sm border border-[#D4AF37]/80 bg-[#D4AF37] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#06070A] transition hover:bg-[#E8C96D] disabled:opacity-60 cursor-pointer"
           >
             <Play className="h-3.5 w-3.5 fill-current" />
             <span>{isLoading ? "Probing..." : "Live API Probe"}</span>
@@ -83,9 +83,9 @@ export default function ProtocolSpecPage() {
 
       {/* Live Response Output */}
       {(statusCode !== null || rawResponse !== null) && (
-        <section className="steel-plate steel-rivets steel-plate-cyan p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F59E0B]/20 pb-3">
-            <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#38BDF8]">
+        <section className="steel-plate steel-plate-silver p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D4AF37]/20 pb-3">
+            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#D4AF37]">
               Live Probe Telemetry
             </span>
             <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
