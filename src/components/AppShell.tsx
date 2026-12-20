@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { CaseProvider, useCaseContext } from "@/context/CaseContext";
-import { playCarClick, wireFirstGestureUnlock } from "@/lib/atelierAudio";
+import { wireFirstGestureUnlock } from "@/lib/atelierAudio";
 import { AtelierBackdrop } from "./AtelierBackdrop";
 import { CoachlineLoader } from "./CoachlineLoader";
 import { Navbar } from "./Navbar";
@@ -14,21 +14,9 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   const { isScanning, toastMessage, dismissToast, replayPrologue } =
     useCaseContext();
 
-  // Unlock audio cleanly on first gesture + delegated cockpit click sound
+  // Silently unlock soft background music on first user gesture
   useEffect(() => {
-    const cleanupUnlock = wireFirstGestureUnlock();
-    const onGlobalClick = (e: MouseEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (!target) return;
-      if (target.closest("button, a, [role='button']")) {
-        playCarClick();
-      }
-    };
-    document.addEventListener("click", onGlobalClick, { passive: true });
-    return () => {
-      cleanupUnlock();
-      document.removeEventListener("click", onGlobalClick);
-    };
+    return wireFirstGestureUnlock();
   }, []);
 
   return (

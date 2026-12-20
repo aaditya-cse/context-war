@@ -70,8 +70,8 @@ export function Navbar() {
           <button
             type="button"
             onClick={toggleSound}
-            aria-label={soundEnabled ? "Mute cabin sound" : "Unmute cabin sound"}
-            title={soundEnabled ? "Mute cabin sound" : "Unmute cabin sound"}
+            aria-label={soundEnabled ? "Mute background music" : "Unmute background music"}
+            title={soundEnabled ? "Mute background music" : "Unmute background music"}
             className={`inline-flex h-8 w-8 items-center justify-center rounded-sm border transition cursor-pointer ${
               soundEnabled
                 ? "border-[#D4AF37]/45 bg-[#D4AF37]/10 text-[#D4AF37] hover:border-[#D4AF37]"

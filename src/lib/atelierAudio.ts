@@ -1,26 +1,49 @@
 /**
- * Luxury Atelier Web Audio Engine (Pure Web Audio API).
- * Zero external MP3s, zero lag, zero harsh noise.
- *
- * 1) `playLoaderAcceleration()`: silky ~1.7s luxury turbine/rev swell synced
- *    to the 0% -> 100% loader bar; fails silently if autoplay is blocked.
- * 2) Cabin Tuning Ambience: ultra-soft luxury automotive instrument-cluster
- *    warm hum + subtle harmonic shimmer (~0.08 target volume, NOT raw exhaust).
- * 3) `playCarClick()`: crisp ~40ms weighted cockpit switch detent.
+ * Soft Relaxing Lo-Fi / Ambient Electric-Piano (Rhodes-style) Audio Engine.
+ * - ZERO car sounds, engines, acceleration, drifts, or clicks.
+ * - Pure Web Audio API default (`Fmaj7 -> Em7 -> Dm7 -> Cmaj7`, 4s chords)
+ *   with delicate bell/piano melody notes and a warm subtle delay/reverb tail.
+ * - Optional royalty-free track hook: drop `public/media/bg-music.mp3` to loop
+ *   your own soft lyrical track automatically; falls back seamlessly on error.
+ * - Smooth 700ms fade-in on start and 500ms fade-out on mute (~0.12 master level).
  */
 
-const TUNING_MASTER_TARGET = 0.08;
+const MASTER_TARGET = 0.12;
+const CHORD_DURATION_MS = 4000;
+
+// Warm Rhodes-style progression: Fmaj7 -> Em7 -> Dm7 -> Cmaj7
+const PROGRESSION: { chord: number[]; melody: number[] }[] = [
+  {
+    chord: [174.61, 220.0, 261.63, 329.63], // F3 A3 C4 E4
+    melody: [523.25, 659.25, 587.33],       // C5 E5 D5
+  },
+  {
+    chord: [164.81, 196.0, 246.94, 293.66], // E3 G3 B3 D4
+    melody: [493.88, 587.33, 392.0],        // B4 D5 G4
+  },
+  {
+    chord: [146.83, 174.61, 220.0, 261.63], // D3 F3 A3 C4
+    melody: [440.0, 523.25, 349.23],        // A4 C5 F4
+  },
+  {
+    chord: [130.81, 164.81, 196.0, 246.94], // C3 E3 G3 B3
+    melody: [392.0, 493.88, 523.25],        // G4 B4 C5
+  },
+];
 
 let audioCtx: AudioContext | null = null;
-let noiseBuffer: AudioBuffer | null = null;
-let sfxGain: GainNode | null = null;
-let tuningGain: GainNode | null = null;
+let masterGain: GainNode | null = null;
+let delaySend: GainNode | null = null;
 
-let soundMuted = false;
-let loaderPlayed = false;
-let tuningRunning = false;
-let tuningOscs: OscillatorNode[] = [];
+let soundEnabled = true;
+let synthRunning = false;
+let chordTimer: number | null = null;
+let stepIndex = 0;
 let firstGestureWired = false;
+
+// Optional user-supplied MP3 hook
+let bgAudioEl: HTMLAudioElement | null = null;
+let mp3State: "unknown" | "ready" | "missing" = "unknown";
 
 function ensureContext(): AudioContext | null {
   if (typeof window === "undefined") return null;
@@ -32,147 +55,254 @@ function ensureContext(): AudioContext | null {
     if (!AudioCtx) return null;
     audioCtx = new AudioCtx();
 
-    sfxGain = audioCtx.createGain();
-    sfxGain.gain.value = soundMuted ? 0.0001 : 0.24;
-    sfxGain.connect(audioCtx.destination);
+    masterGain = audioCtx.createGain();
+    masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+    masterGain.connect(audioCtx.destination);
 
-    tuningGain = audioCtx.createGain();
-    tuningGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-    tuningGain.connect(audioCtx.destination);
+    // Subtle warm delay/reverb feel
+    const delay = audioCtx.createDelay(1.0);
+    delay.delayTime.value = 0.42;
+
+    const feedback = audioCtx.createGain();
+    feedback.gain.value = 0.3;
+
+    const delayFilter = audioCtx.createBiquadFilter();
+    delayFilter.type = "lowpass";
+    delayFilter.frequency.value = 1100;
+
+    delaySend = audioCtx.createGain();
+    delaySend.gain.value = 0.28;
+
+    delaySend.connect(delay);
+    delay.connect(delayFilter);
+    delayFilter.connect(feedback);
+    feedback.connect(delay);
+    delayFilter.connect(masterGain);
   }
   if (audioCtx.state === "suspended") {
     void audioCtx.resume().catch(() => {
-      // Autoplay blocked until user gesture — fail silently
+      // Autoplay blocked until first gesture — fail silently
     });
   }
   return audioCtx;
 }
 
-function getNoiseBuffer(ctx: AudioContext): AudioBuffer {
-  if (noiseBuffer) return noiseBuffer;
-  const sampleRate = ctx.sampleRate;
-  const length = sampleRate * 2;
-  const buffer = ctx.createBuffer(1, length, sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < length; i += 1) {
-    data[i] = Math.random() * 2 - 1;
-  }
-  noiseBuffer = buffer;
-  return buffer;
-}
+function playRhodesNote(
+  ctx: AudioContext,
+  freq: number,
+  startOffsetSec: number,
+  durationSec: number,
+  volume: number,
+  isMelody = false
+): void {
+  if (!masterGain) return;
+  const start = ctx.currentTime + startOffsetSec;
 
-function startCabinTuning(): void {
-  if (tuningRunning || soundMuted) return;
-  const ctx = ensureContext();
-  if (!ctx || !tuningGain || ctx.state !== "running") return;
-
-  const now = ctx.currentTime;
   const filter = ctx.createBiquadFilter();
   filter.type = "lowpass";
-  filter.frequency.setValueAtTime(380, now);
-  filter.Q.value = 1.1;
+  filter.frequency.setValueAtTime(isMelody ? 1500 : 880, start);
+  filter.frequency.exponentialRampToValueAtTime(isMelody ? 680 : 380, start + durationSec);
 
-  // Slow precision breathing modulation for instrument-cluster feel
-  const lfo = ctx.createOscillator();
-  const lfoGain = ctx.createGain();
-  lfo.type = "sine";
-  lfo.frequency.setValueAtTime(0.16, now);
-  lfoGain.gain.setValueAtTime(65, now);
-  lfo.connect(lfoGain);
-  lfoGain.connect(filter.frequency);
-  lfo.start(now);
+  const env = ctx.createGain();
+  env.gain.setValueAtTime(0.0001, start);
+  env.gain.linearRampToValueAtTime(volume, start + (isMelody ? 0.045 : 0.22));
+  env.gain.exponentialRampToValueAtTime(0.0001, start + durationSec);
 
-  // Silky electronic cluster warm hum + subtle harmonic shimmer (NOT raw exhaust)
-  const layers: { hz: number; type: OscillatorType; detune: number; vol: number }[] = [
-    { hz: 98.0, type: "sine", detune: -2, vol: 0.36 },     // warm G2 cabin hum
-    { hz: 146.83, type: "sine", detune: 2, vol: 0.22 },    // fifth D3 resonance
-    { hz: 196.0, type: "triangle", detune: 0, vol: 0.08 }, // subtle G3 satin overtone
-    { hz: 293.66, type: "sine", detune: 3, vol: 0.07 },    // airy D4 electronic shimmer
-  ];
+  // Warm fundamental sine
+  const osc1 = ctx.createOscillator();
+  osc1.type = "sine";
+  osc1.frequency.setValueAtTime(freq, start);
 
-  const oscs: OscillatorNode[] = [lfo];
-  for (const l of layers) {
-    const osc = ctx.createOscillator();
-    osc.type = l.type;
-    osc.frequency.setValueAtTime(l.hz, now);
-    osc.detune.setValueAtTime(l.detune, now);
-    const g = ctx.createGain();
-    g.gain.value = l.vol;
-    osc.connect(g);
-    g.connect(filter);
-    osc.start(now);
-    oscs.push(osc);
+  // Soft Rhodes-like harmonic overtone
+  const osc2 = ctx.createOscillator();
+  osc2.type = "triangle";
+  osc2.frequency.setValueAtTime(freq * 2, start);
+  const osc2Gain = ctx.createGain();
+  osc2Gain.gain.value = isMelody ? 0.14 : 0.08;
+
+  osc1.connect(filter);
+  osc2.connect(osc2Gain);
+  osc2Gain.connect(filter);
+  filter.connect(env);
+  env.connect(masterGain);
+  if (delaySend && isMelody) {
+    env.connect(delaySend);
   }
 
-  filter.connect(tuningGain);
-
-  tuningGain.gain.cancelScheduledValues(now);
-  tuningGain.gain.setValueAtTime(Math.max(0.0001, tuningGain.gain.value), now);
-  tuningGain.gain.linearRampToValueAtTime(TUNING_MASTER_TARGET, now + 0.85);
-
-  tuningOscs = oscs;
-  tuningRunning = true;
+  osc1.start(start);
+  osc2.start(start);
+  osc1.stop(start + durationSec + 0.08);
+  osc2.stop(start + durationSec + 0.08);
 }
 
-function stopCabinTuning(): void {
-  if (!tuningRunning || !audioCtx || !tuningGain) return;
-  const now = audioCtx.currentTime;
-  const oldOscs = tuningOscs;
+function scheduleChordStep(): void {
+  if (!synthRunning || !soundEnabled) return;
+  const ctx = ensureContext();
+  if (!ctx || ctx.state !== "running") return;
 
-  try {
-    tuningGain.gain.cancelScheduledValues(now);
-    tuningGain.gain.setValueAtTime(Math.max(0.0001, tuningGain.gain.value), now);
-    tuningGain.gain.linearRampToValueAtTime(0.0001, now + 0.35);
-    window.setTimeout(() => {
-      for (const osc of oldOscs) {
-        try {
-          osc.stop();
-        } catch {
-          // Already stopped
-        }
-      }
-    }, 400);
-  } catch {
-    // Ignore teardown errors
+  const bar = PROGRESSION[stepIndex % PROGRESSION.length];
+  stepIndex += 1;
+
+  // Gentle spread electric-piano chord
+  bar.chord.forEach((hz, idx) => {
+    playRhodesNote(ctx, hz, idx * 0.09, 4.1, 0.22, false);
+  });
+
+  // Calm delicate bell/piano melody notes gliding above the chord
+  bar.melody.forEach((hz, idx) => {
+    playRhodesNote(ctx, hz, 0.75 + idx * 1.05, 1.9, 0.12, true);
+  });
+}
+
+function startSynthTune(): void {
+  if (synthRunning || !soundEnabled) return;
+  const ctx = ensureContext();
+  if (!ctx || !masterGain || ctx.state !== "running") return;
+
+  synthRunning = true;
+  const now = ctx.currentTime;
+  masterGain.gain.cancelScheduledValues(now);
+  masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+  masterGain.gain.linearRampToValueAtTime(MASTER_TARGET, now + 0.7);
+
+  scheduleChordStep();
+  chordTimer = window.setInterval(scheduleChordStep, CHORD_DURATION_MS);
+}
+
+function stopSynthTune(): void {
+  if (chordTimer !== null) {
+    window.clearInterval(chordTimer);
+    chordTimer = null;
+  }
+  synthRunning = false;
+
+  if (audioCtx && masterGain) {
+    const now = audioCtx.currentTime;
+    try {
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+      masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.5);
+    } catch {
+      // Ignore teardown errors
+    }
+  }
+}
+
+function fadeInMp3(el: HTMLAudioElement): void {
+  el.volume = 0;
+  let v = 0;
+  const iv = window.setInterval(() => {
+    if (!soundEnabled || el.paused) {
+      window.clearInterval(iv);
+      return;
+    }
+    v = Math.min(0.26, v + 0.035);
+    el.volume = v;
+    if (v >= 0.26) window.clearInterval(iv);
+  }, 85);
+}
+
+function fadeOutMp3(el: HTMLAudioElement): void {
+  let v = el.volume;
+  const iv = window.setInterval(() => {
+    v = Math.max(0, v - 0.04);
+    el.volume = v;
+    if (v <= 0) {
+      el.pause();
+      window.clearInterval(iv);
+    }
+  }, 60);
+}
+
+/**
+ * Starts the soft relaxing tune (prefers optional `public/media/bg-music.mp3`,
+ * otherwise seamlessly runs the synthesized Rhodes electric-piano loop).
+ */
+export function startBackgroundMusic(): void {
+  if (typeof window === "undefined" || !soundEnabled) return;
+
+  if (mp3State === "ready" && bgAudioEl) {
+    void bgAudioEl.play().then(() => fadeInMp3(bgAudioEl!)).catch(() => {});
+    return;
   }
 
-  tuningOscs = [];
-  tuningRunning = false;
+  if (mp3State === "missing") {
+    startSynthTune();
+    return;
+  }
+
+  // First attempt: silently check optional local MP3 hook; fallback cleanly to Web Audio
+  const el = new Audio("/media/bg-music.mp3");
+  el.loop = true;
+  el.preload = "none";
+  el.addEventListener(
+    "error",
+    () => {
+      mp3State = "missing";
+      bgAudioEl = null;
+      if (soundEnabled) startSynthTune();
+    },
+    { once: true }
+  );
+  bgAudioEl = el;
+
+  void el
+    .play()
+    .then(() => {
+      mp3State = "ready";
+      if (soundEnabled) {
+        fadeInMp3(el);
+      } else {
+        el.pause();
+      }
+    })
+    .catch(() => {
+      // Either autoplay blocked or missing — try Web Audio seamlessly
+      if (mp3State !== "ready") {
+        mp3State = "missing";
+        bgAudioEl = null;
+        startSynthTune();
+      }
+    });
 }
 
 export function isSoundEnabled(): boolean {
-  return !soundMuted;
+  return soundEnabled;
 }
 
 export function setSoundEnabled(enabled: boolean): boolean {
-  soundMuted = !enabled;
-  const ctx = ensureContext();
-  if (!ctx || !sfxGain || !tuningGain) return enabled;
-
-  const now = ctx.currentTime;
-  sfxGain.gain.cancelScheduledValues(now);
-  sfxGain.gain.setValueAtTime(soundMuted ? 0.0001 : 0.24, now);
-
-  if (soundMuted) {
-    stopCabinTuning();
+  soundEnabled = enabled;
+  if (enabled) {
+    const ctx = ensureContext();
+    if (ctx && ctx.state === "suspended") {
+      void ctx
+        .resume()
+        .then(() => {
+          if (soundEnabled) startBackgroundMusic();
+        })
+        .catch(() => {});
+    } else {
+      startBackgroundMusic();
+    }
   } else {
-    startCabinTuning();
+    stopSynthTune();
+    if (bgAudioEl) fadeOutMp3(bgAudioEl);
   }
-  return enabled;
+  return soundEnabled;
 }
 
 export function unlockAudio(): void {
-  if (soundMuted) return;
+  if (!soundEnabled) return;
   const ctx = ensureContext();
   if (!ctx) return;
 
   if (ctx.state === "running") {
-    startCabinTuning();
+    startBackgroundMusic();
   } else {
     void ctx
       .resume()
       .then(() => {
-        if (!soundMuted) startCabinTuning();
+        if (soundEnabled) startBackgroundMusic();
       })
       .catch(() => {
         // Ignore autoplay rejection silently
@@ -181,14 +311,14 @@ export function unlockAudio(): void {
 }
 
 /**
- * Registers one-time silent unlock on first click/keydown anywhere on page.
+ * Registers one-time silent unlock on first click/tap/keydown anywhere on page.
  */
 export function wireFirstGestureUnlock(): () => void {
   if (typeof window === "undefined" || firstGestureWired) return () => {};
   firstGestureWired = true;
 
   const handleGesture = () => {
-    if (!soundMuted) {
+    if (soundEnabled) {
       unlockAudio();
     }
     cleanup();
@@ -204,127 +334,3 @@ export function wireFirstGestureUnlock(): () => void {
   window.addEventListener("keydown", handleGesture, { passive: true });
   return cleanup;
 }
-
-/**
- * Silky ~1.7s luxury acceleration swell synced with 0% -> 100% loader bar.
- * Fails silently if browser blocks unmuted autoplay before first gesture.
- */
-export function playLoaderAcceleration(): void {
-  if (loaderPlayed || soundMuted) return;
-  const ctx = ensureContext();
-  if (!ctx || !sfxGain || ctx.state !== "running") return;
-
-  loaderPlayed = true;
-  const now = ctx.currentTime;
-
-  // Warm harmonic turbine/rev swell
-  const filter = ctx.createBiquadFilter();
-  filter.type = "lowpass";
-  filter.frequency.setValueAtTime(220, now);
-  filter.frequency.linearRampToValueAtTime(520, now + 1.05);
-  filter.frequency.exponentialRampToValueAtTime(180, now + 1.7);
-
-  const swellGain = ctx.createGain();
-  swellGain.gain.setValueAtTime(0.0001, now);
-  swellGain.gain.linearRampToValueAtTime(0.45, now + 0.2);
-  swellGain.gain.linearRampToValueAtTime(0.36, now + 1.15);
-  swellGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.72);
-
-  const oscA = ctx.createOscillator();
-  oscA.type = "triangle";
-  oscA.frequency.setValueAtTime(58, now);
-  oscA.frequency.exponentialRampToValueAtTime(148, now + 1.15);
-  oscA.frequency.exponentialRampToValueAtTime(84, now + 1.7);
-
-  const oscB = ctx.createOscillator();
-  oscB.type = "sine";
-  oscB.frequency.setValueAtTime(116, now);
-  oscB.frequency.exponentialRampToValueAtTime(296, now + 1.15);
-  oscB.frequency.exponentialRampToValueAtTime(168, now + 1.7);
-
-  const oscBGain = ctx.createGain();
-  oscBGain.gain.value = 0.42;
-
-  oscA.connect(filter);
-  oscB.connect(oscBGain);
-  oscBGain.connect(filter);
-  filter.connect(swellGain);
-  swellGain.connect(sfxGain);
-
-  // Gentle air sweep
-  const airSrc = ctx.createBufferSource();
-  airSrc.buffer = getNoiseBuffer(ctx);
-  const airFilter = ctx.createBiquadFilter();
-  airFilter.type = "bandpass";
-  airFilter.frequency.setValueAtTime(500, now);
-  airFilter.frequency.linearRampToValueAtTime(1250, now + 1.05);
-  airFilter.frequency.exponentialRampToValueAtTime(420, now + 1.68);
-  airFilter.Q.value = 1.9;
-
-  const airGain = ctx.createGain();
-  airGain.gain.setValueAtTime(0.0001, now);
-  airGain.gain.linearRampToValueAtTime(0.14, now + 0.28);
-  airGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.7);
-
-  airSrc.connect(airFilter);
-  airFilter.connect(airGain);
-  airGain.connect(sfxGain);
-
-  oscA.start(now);
-  oscB.start(now);
-  airSrc.start(now);
-  oscA.stop(now + 1.75);
-  oscB.stop(now + 1.75);
-  airSrc.stop(now + 1.74);
-
-  // Fade gently into soft cabin tuning ambience right as loader completes
-  window.setTimeout(() => {
-    if (!soundMuted) startCabinTuning();
-  }, 1450);
-}
-
-/**
- * Crisp ~40ms weighted luxury cockpit switch detent.
- */
-export function playCarClick(): void {
-  if (soundMuted) return;
-  const ctx = ensureContext();
-  if (!ctx || !sfxGain || ctx.state !== "running") return;
-
-  const now = ctx.currentTime;
-
-  const thump = ctx.createOscillator();
-  thump.type = "sine";
-  thump.frequency.setValueAtTime(185, now);
-  thump.frequency.exponentialRampToValueAtTime(76, now + 0.036);
-
-  const thumpGain = ctx.createGain();
-  thumpGain.gain.setValueAtTime(0.0001, now);
-  thumpGain.gain.linearRampToValueAtTime(0.28, now + 0.004);
-  thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.044);
-
-  thump.connect(thumpGain);
-  thumpGain.connect(sfxGain);
-  thump.start(now);
-  thump.stop(now + 0.048);
-
-  const tap = ctx.createBufferSource();
-  tap.buffer = getNoiseBuffer(ctx);
-  const tapFilter = ctx.createBiquadFilter();
-  tapFilter.type = "bandpass";
-  tapFilter.frequency.setValueAtTime(1600, now);
-  tapFilter.Q.value = 3.4;
-
-  const tapGain = ctx.createGain();
-  tapGain.gain.setValueAtTime(0.0001, now);
-  tapGain.gain.linearRampToValueAtTime(0.2, now + 0.003);
-  tapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.024);
-
-  tap.connect(tapFilter);
-  tapFilter.connect(tapGain);
-  tapGain.connect(sfxGain);
-  tap.start(now);
-  tap.stop(now + 0.028);
-}
-
-export const playClick = playCarClick;

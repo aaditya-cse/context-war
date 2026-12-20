@@ -170,6 +170,12 @@ To eliminate these failure modes, reasoning was split into LLM extraction follow
 - **Acceleration + Cabin Tuning Ambience (`atelierAudio.ts`)**: Synced ~1.7s silky harmonic turbine/rev swell (`playLoaderAcceleration()`) with silent autoplay fallback + first-gesture unlock (`wireFirstGestureUnlock()`), ultra-soft electronic dashboard/cabin tuning ambience (~`0.08` volume, warm G2/D3 hum + subtle harmonic shimmer), and crisp ~40ms cockpit click detents (`playCarClick()`).
 - **Discreet Navbar Mute Icon (`Navbar.tsx`)**: Added a compact icon-only mute toggle (`Volume2` / `VolumeX`) in the sticky header so judges can mute/unmute cleanly anytime without cluttering the loader.
 
+## 24. Soft Relaxing Electric-Piano Background Tune
+
+- **Removed All Car Audio (`atelierAudio.ts`, `CoachlineLoader.tsx`, `AppShell.tsx`)**: Deleted `playLoaderAcceleration`, `playCarClick`, turbine/rev/engine/drift oscillators, and delegated click triggers.
+- **Relaxing Lo-Fi Rhodes-Style Loop (`atelierAudio.ts`)**: Pure Web Audio API progression (`Fmaj7 -> Em7 -> Dm7 -> Cmaj7`, 4s chords) with delicate plucked bell/piano melody notes, subtle warm feedback delay, smooth 700ms fade-in / 500ms fade-out (`~0.12` master gain), and optional `public/media/bg-music.mp3` auto-loop hook with silent fallback.
+- **Discreet Mute & Autoplay Safety (`Navbar.tsx`, `AppShell.tsx`)**: Kept the auto-dismiss loader button-free, attempted gentle autoplay on load with silent first-gesture unlock, and kept only the compact mute/unmute icon in the sticky Navbar.
+
 
 
 

@@ -8,7 +8,7 @@ Context War evaluates a 30-record document packet containing final policies, una
 
 - **`AtelierBackdrop.tsx`**: GPU-smooth fixed backdrop displaying `public/media/atelier-hero.jpg` (idle showroom with slow Ken Burns glide, champagne-gold light sweep, and Starlight specks) and smoothly crossfading into `public/media/atelier-drift.jpg` while `/analyze` executes or a verdict locks.
 - **`CoachlineLoader.tsx`**: Minimal auto-dismiss ~1.8s hand-painted champagne-gold SVG coachline loader (`CONTEXT WAR` serif title + `0% -> 100%` progress bar, no buttons, `sessionStorage`-gated across routes).
-- **`atelierAudio.ts`**: Pure Web Audio API engine — ~1.7s silky acceleration swell on initial load (silent autoplay fallback + first-gesture unlock), ultra-soft luxury dashboard/cabin tuning ambience (~`0.08`), and crisp ~40ms car cockpit clicks via a single delegated listener in `AppShell.tsx` (toggled via the discreet mute icon in `Navbar.tsx`).
+- **`atelierAudio.ts`**: Soft, relaxing pure Web Audio API electric-piano loop (`Fmaj7 -> Em7 -> Dm7 -> Cmaj7`, 4s chords with delicate melody & subtle delay, ~`0.12` volume, 700ms fade-in / 500ms fade-out). Optional: place any royalty-free soft track at `public/media/bg-music.mp3` to loop it automatically; if absent, it seamlessly falls back to the synthesized tune. Controlled via the discreet mute icon in `Navbar.tsx`.
 
 ## Multi-Page App Routes
 
