@@ -144,4 +144,4 @@ All Web Audio synthesizers have been removed. `src/lib/atelierAudio.ts` provides
 
 - **Live Vercel URL**: `https://context-war-alpha.vercel.app`
 - **GitHub Repository**: `https://github.com/aaditya-cse/context-war`
-- **Deployed Commit Hash**: `e8e1123`
+- **Deployed Commit Hash**: `fdf74ea`
