@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
+import { AppShell } from "@/components/AppShell";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -21,7 +22,7 @@ const spaceGrotesk = Space_Grotesk({
 export const metadata: Metadata = {
   title: "Context War — Prove. Cite. Decide.",
   description:
-    "Arctic Glass Command Desk, 3D Evidence Vault, and 3-stage authority-hierarchy reasoning engine.",
+    "Arctic Glass Command Desk, Live Reasoning Terminal, and 3-stage minimal proof engine.",
 };
 
 export default function RootLayout({
@@ -34,7 +35,9 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} h-full antialiased`}
     >
-      <body className="min-h-full text-[#F8FAFC]">{children}</body>
+      <body className="min-h-full text-[#F8FAFC]">
+        <AppShell>{children}</AppShell>
+      </body>
     </html>
   );
 }

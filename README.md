@@ -1,8 +1,15 @@
-# Context War — Evidence Vault & Authority Engine
+# Context War — Minimal Proof Engine
 
-An interactive **Daylight Editorial Multi-Morphism** Command Desk and 3-stage authority-resolution engine built with Next.js (App Router, TypeScript, Tailwind CSS) and React Three Fiber (`@react-three/fiber`, `@react-three/drei`).
+An **Arctic Glass** multi-page Command Desk and 3-stage authority-resolution engine built with Next.js (App Router, TypeScript, Tailwind CSS) and Framer Motion (`framer-motion`).
 
 Context War evaluates a 30-record document packet containing final policies, unapproved drafts, official corrigenda, informal rumors, and unrelated noise—returning a deterministic eligibility verdict (`eligible | ineligible | insufficient_info`) backed by the **strict minimal proof set** (`1–5` document IDs).
+
+## Multi-Page App Routes
+
+- **`/` (Showcase)**: Animated Arctic Glass hero, infinite moving evidence marquee, and 3D flipping 3-stage engine cards.
+- **`/analyze` (Live Analyzer)**: Above-the-fold 3D Flipping Verdict Card (`SCANNING...` → Verdict + Proof IDs + circular SVG Score Ring) paired with the streaming `ReasoningTerminal`, preset selector pills, and collapsible custom JSON editor.
+- **`/dossier` (30-Record Dossier)**: Filterable (`All 30`, `Proof Only`, `Superseded / Ignored`) interactive 3D flipping cards showing full text and authority/supersession rationale.
+- **`/api-docs` (API Spec & Live Tester)**: Exact `POST /api/context-war` schema, scoring formula, and one-click live endpoint tester.
 
 ## 3-Stage Reasoning Architecture
 

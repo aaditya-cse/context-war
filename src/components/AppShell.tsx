@@ -1,0 +1,117 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { X } from "lucide-react";
+import { CaseProvider, useCaseContext } from "@/context/CaseContext";
+import { BootSequence } from "./BootSequence";
+import { CircuitBackground } from "./CircuitBackground";
+import { Navbar } from "./Navbar";
+
+function ShellInner({ children }: { children: React.ReactNode }) {
+  const { isScanning, toastMessage, dismissToast } = useCaseContext();
+
+  return (
+    <div className="relative flex min-h-screen flex-col overflow-x-hidden text-[#F8FAFC]">
+      <CircuitBackground isScanning={isScanning} />
+      <BootSequence />
+      <Navbar />
+
+      {/* Pulsing Status Toast */}
+      <AnimatePresence>
+        {toastMessage && (
+          <motion.div
+            key={toastMessage}
+            initial={{ opacity: 0, y: -12, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.96 }}
+            transition={{ duration: 0.22 }}
+            className="fixed top-20 right-4 z-40 flex max-w-sm items-center gap-3 rounded-2xl border border-sky-300/35 bg-slate-950/90 px-4 py-3 font-mono text-xs text-[#F8FAFC] shadow-xl shadow-sky-950/60 backdrop-blur-xl sm:right-6"
+            role="status"
+          >
+            <span
+              className={`h-2.5 w-2.5 shrink-0 rounded-full ${
+                isScanning
+                  ? "bg-[#38BDF8] shadow-[0_0_8px_#38BDF8] animate-pulse"
+                  : toastMessage.startsWith("Analysis Error")
+                    ? "bg-[#F43F5E]"
+                    : "bg-[#10B981] shadow-[0_0_8px_#10B981]"
+              }`}
+            />
+            <span className="flex-1 truncate">{toastMessage}</span>
+            <button
+              type="button"
+              onClick={dismissToast}
+              aria-label="Dismiss status notification"
+              className="text-[#94A3B8] hover:text-[#F8FAFC] cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <main className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        {children}
+      </main>
+
+      <footer className="relative z-10 mt-10 w-full border-t border-sky-300/15 bg-slate-950/75 text-[#F8FAFC] backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-8 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+          <div className="space-y-1">
+            <div className="font-display text-sm font-bold tracking-tight text-[#F8FAFC]">
+              Context War — Prove. Cite. Decide.
+            </div>
+            <p className="text-xs text-[#94A3B8]">
+              Live Reasoning Terminal · Circuit Grid · Deterministic Guardrail
+            </p>
+          </div>
+
+          <nav
+            aria-label="Footer links"
+            className="flex flex-wrap items-center gap-5 text-xs font-semibold"
+          >
+            <a
+              href="https://github.com/aaditya-cse/context-war"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#CBD5E1] underline underline-offset-4 transition hover:text-[#38BDF8]"
+            >
+              GitHub Repo
+            </a>
+            <Link
+              href="/analyze"
+              className="text-[#CBD5E1] underline underline-offset-4 transition hover:text-[#38BDF8]"
+            >
+              Live Analyzer
+            </Link>
+            <Link
+              href="/api-docs"
+              className="text-[#CBD5E1] underline underline-offset-4 transition hover:text-[#38BDF8]"
+            >
+              API Docs
+            </Link>
+            <a
+              href="https://github.com/aaditya-cse/context-war/blob/main/PROMPTS.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#CBD5E1] underline underline-offset-4 transition hover:text-[#38BDF8]"
+            >
+              PROMPTS.md
+            </a>
+          </nav>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  return (
+    <MotionConfig reducedMotion="user">
+      <CaseProvider>
+        <ShellInner>{children}</ShellInner>
+      </CaseProvider>
+    </MotionConfig>
+  );
+}

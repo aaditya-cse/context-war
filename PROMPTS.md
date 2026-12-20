@@ -69,6 +69,12 @@ To eliminate these failure modes, reasoning was split into LLM extraction follow
 - **Live Thought-Trace Console (`ReasoningTerminal.tsx`)**: Replaced `MinimalProofPipeline` with a frosted Arctic Glass terminal featuring a glowing status LED (`IDLE` / `SCANNING` / `VERDICT LOCKED`), scanning progress bar, blinking cursor, and sequential `[01/04]..[04/04]` reasoning logs with clickable proof/superseded chips.
 - **Verdict Banner & `layoutId` Tabs (`DecisionClayCard.tsx`, `RecordDossier.tsx`)**: Added the color-coded lock-in Verdict Banner with glowing proof ID pills and a spring-animated `layoutId="dossier-filter-pill"` sliding filter indicator in the 30-Record Dossier.
 
+## 8. Multi-Page Architecture, 3D Flipping Cards & Verdict Visibility Fix
+
+- **UX Visibility Fix (`/analyze`)**: Fixed the hidden-response issue where clicking Analyze updated results below the fold by placing a 3D Flipping Verdict Card (flipping 180° from `SCANNING...` laser pulse to Verdict + Proof IDs + `ScoreGaugeSVG`) and `ReasoningTerminal` prominently above the fold with smooth scroll-into-view and status toast notifications.
+- **Shared State & Multi-Page App Router (`CaseContext.tsx`, `Navbar.tsx`, `template.tsx`)**: Added `sessionStorage`-persisted `CaseContext` and a `layoutId` sliding-pill Navbar linking `/` (Showcase with marquee + 3D flipping engine cards), `/analyze` (Live Analyzer), `/dossier` (30 interactive 3D flipping record cards with `AnimatePresence`), and `/api-docs` (API spec + live `/api/context-war` tester).
+
+
 
 
 
