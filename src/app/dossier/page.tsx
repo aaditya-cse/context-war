@@ -73,24 +73,24 @@ export default function IronArchivePage() {
   return (
     <div className="space-y-6">
       {/* Header & Filter Controls */}
-      <section className="steel-plate steel-rivets p-6">
+      <section className="steel-plate steel-rivets steel-plate-gold p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <div className="flex items-center gap-2 font-crest text-xs font-bold uppercase tracking-[0.2em] text-[#34D399]">
+            <div className="flex items-center gap-2 font-crest text-xs font-bold uppercase tracking-[0.2em] text-[#FDE047]">
               <FileText className="h-4 w-4" />
               <span>IRON ARCHIVE // 30-RECORD DOSSIER</span>
             </div>
-            <h1 className="font-display mt-1 text-2xl font-bold text-[#F3F5F2]">
+            <h1 className="font-display mt-1 text-2xl font-bold text-[#F8FAFC]">
               {activeRequest.question}
             </h1>
-            <p className="mt-1 font-mono text-xs text-[#B4B9B3]">
-              Click any chamfered steel plate to flip 180&deg; for full text &amp;
+            <p className="mt-1 font-mono text-xs text-[#94A3B8]">
+              Click any forge-steel plate to flip 180&deg; for full text &amp;
               tribunal rationale.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <Filter className="mr-1 h-3.5 w-3.5 text-[#B48A4E]" />
+            <Filter className="mr-1 h-3.5 w-3.5 text-[#38BDF8]" />
             {tabs.map((tab) => {
               const active = filter === tab.key;
               return (
@@ -99,14 +99,14 @@ export default function IronArchivePage() {
                   type="button"
                   onClick={() => setFilter(tab.key)}
                   className={`relative rounded px-3.5 py-1.5 font-mono text-xs font-bold transition cursor-pointer ${
-                    active ? "text-[#050606]" : "text-[#B4B9B3] hover:text-[#F3F5F2]"
+                    active ? "text-[#050810]" : "text-[#CBD5E1] hover:text-[#F8FAFC]"
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="dossier-route-filter-pill"
                       transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 rounded bg-[#34D399] shadow-[0_0_12px_rgba(52,211,153,0.45)]"
+                      className="absolute inset-0 rounded bg-gradient-to-r from-[#F59E0B] to-[#FDE047] shadow-[0_0_12px_rgba(245,158,11,0.45)]"
                     />
                   )}
                   <span className="relative z-10">{tab.label}</span>
@@ -117,9 +117,9 @@ export default function IronArchivePage() {
         </div>
 
         {!analysis && (
-          <div className="mt-5 flex flex-col gap-3 rounded border border-[#B48A4E]/45 bg-[#0A0C0B]/85 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="text-xs text-[#B4B9B3]">
-              <strong className="text-[#F3F5F2]">No decree locked yet.</strong>{" "}
+          <div className="mt-5 flex flex-col gap-3 rounded border border-[#F59E0B]/35 bg-[#050810]/85 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="text-xs text-[#CBD5E1]">
+              <strong className="text-[#F8FAFC]">No decree locked yet.</strong>{" "}
               Execute the Nexa Demo in 1 click or enter the Verdict Chamber to
               classify all 30 records.
             </div>
@@ -128,7 +128,7 @@ export default function IronArchivePage() {
                 type="button"
                 onClick={() => void runNexaDemo()}
                 disabled={isScanning}
-                className="border-trace inline-flex items-center gap-1.5 rounded bg-[#1D761C] px-4 py-2 font-mono text-xs font-bold uppercase text-[#F3F5F2] transition hover:bg-[#238E22] disabled:opacity-60 cursor-pointer"
+                className="border-trace inline-flex items-center gap-1.5 rounded border border-[#FDE047]/80 bg-gradient-to-r from-[#D97706] via-[#F59E0B] to-[#D97706] px-4 py-2 font-mono text-xs font-bold uppercase text-[#050810] transition hover:brightness-110 disabled:opacity-60 cursor-pointer"
               >
                 <Play className="h-3.5 w-3.5 fill-current" />
                 <span>{isScanning ? "Collapsing..." : "Run Nexa Demo"}</span>
@@ -145,7 +145,7 @@ export default function IronArchivePage() {
         )}
       </section>
 
-      {/* 30 Click-Only Chamfered Steel Flip Plates */}
+      {/* 30 Click-Only Forge-Steel Flip Plates */}
       <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <AnimatePresence>
           {filteredDocs.length === 0 ? (
@@ -154,7 +154,7 @@ export default function IronArchivePage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="steel-plate col-span-full p-8 text-center font-mono text-sm text-[#B4B9B3]"
+              className="steel-plate col-span-full p-8 text-center font-mono text-sm text-[#94A3B8]"
             >
               No records match this archive filter.
             </motion.div>
@@ -172,7 +172,7 @@ export default function IronArchivePage() {
               const plateVariant = isCited
                 ? "steel-plate-emerald"
                 : isSuperseded || isTrap
-                  ? "steel-plate-bronze"
+                  ? "steel-plate-gold"
                   : "";
 
               const reasonText = isCited
@@ -206,17 +206,17 @@ export default function IronArchivePage() {
                       {/* Front Face */}
                       <div
                         className={`flip-front steel-plate steel-rivets ${plateVariant} border-trace flex flex-col justify-between p-5 ${
-                          isSelected ? "ring-2 ring-[#34D399]" : ""
+                          isSelected ? "ring-2 ring-[#38BDF8]" : ""
                         }`}
                       >
                         <div>
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="font-mono text-sm font-extrabold text-[#F3F5F2]">
+                            <span className="font-mono text-sm font-extrabold text-[#F8FAFC]">
                               {doc.id}
                             </span>
                             <div className="flex flex-wrap gap-1.5">
                               {isCited && (
-                                <span className="rounded bg-[#1D761C] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#F3F5F2]">
+                                <span className="rounded bg-[#10B981] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#050810]">
                                   PROOF LOCKED
                                 </span>
                               )}
@@ -226,7 +226,7 @@ export default function IronArchivePage() {
                                 </span>
                               )}
                               {!isSuperseded && isTrap && (
-                                <span className="rounded border border-[#B48A4E]/60 bg-[#B48A4E]/15 px-2 py-0.5 font-mono text-[10px] font-bold text-[#FBBF24]">
+                                <span className="rounded border border-[#F59E0B]/60 bg-[#F59E0B]/15 px-2 py-0.5 font-mono text-[10px] font-bold text-[#FDE047]">
                                   TRAP
                                 </span>
                               )}
@@ -244,15 +244,15 @@ export default function IronArchivePage() {
                           <p
                             className={`mt-2.5 line-clamp-3 text-xs leading-relaxed ${
                               isSuperseded || isTrap
-                                ? "line-through text-[#585855]"
-                                : "text-[#B4B9B3]"
+                                ? "line-through text-[#64748B]"
+                                : "text-[#CBD5E1]"
                             }`}
                           >
                             {doc.text}
                           </p>
                         </div>
 
-                        <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold text-[#B48A4E]">
+                        <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold text-[#F59E0B]">
                           <RotateCw className="h-3 w-3" />
                           <span>Click to flip plate</span>
                         </div>
@@ -262,21 +262,21 @@ export default function IronArchivePage() {
                       <div
                         className={`flip-back steel-plate steel-rivets ${plateVariant} flex flex-col justify-between p-5`}
                       >
-                        <div className="flex items-center justify-between border-b border-[#585855]/45 pb-2">
-                          <span className="font-mono text-xs font-bold text-[#34D399]">
+                        <div className="flex items-center justify-between border-b border-[#F59E0B]/25 pb-2">
+                          <span className="font-mono text-xs font-bold text-[#38BDF8]">
                             {doc.id} // ARCHIVE RECORD
                           </span>
-                          <span className="font-mono text-[10px] text-[#B4B9B3]">
+                          <span className="font-mono text-[10px] text-[#94A3B8]">
                             Click to return
                           </span>
                         </div>
 
-                        <div className="my-2 max-h-24 overflow-y-auto pr-1 text-xs leading-relaxed text-[#F3F5F2]">
+                        <div className="my-2 max-h-24 overflow-y-auto pr-1 text-xs leading-relaxed text-[#F8FAFC]">
                           {doc.text}
                         </div>
 
-                        <div className="rounded border border-[#585855]/50 bg-[#0A0C0B]/90 p-2.5 text-[11px] text-[#B4B9B3]">
-                          <strong className="font-mono text-[#B48A4E]">DECREE:</strong>{" "}
+                        <div className="rounded border border-[#F59E0B]/25 bg-[#050810]/90 p-2.5 text-[11px] text-[#CBD5E1]">
+                          <strong className="font-mono text-[#FDE047]">DECREE:</strong>{" "}
                           {reasonText}
                         </div>
                       </div>

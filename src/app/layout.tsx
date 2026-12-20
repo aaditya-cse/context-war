@@ -27,9 +27,9 @@ const cinzel = Cinzel({
 });
 
 export const metadata: Metadata = {
-  title: "DOOMSDAY TRIBUNAL // Context War — Incursion Engine",
+  title: "ASGARD // ODINFORCE — Context War Tribunal",
   description:
-    "Brushed-steel and sovereign-emerald Context War Command Desk, Reality Collapse Matrix, and 3-stage minimal proof engine.",
+    "Midnight Storm Obsidian, Molten Odinforce Gold, and Bifrost Cyan Command Desk with Reality Collapse Matrix and 3-stage minimal proof engine.",
 };
 
 export default function RootLayout({
@@ -42,7 +42,7 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${jetbrainsMono.variable} ${spaceGrotesk.variable} ${cinzel.variable} h-full antialiased`}
     >
-      <body className="min-h-full text-[#F3F5F2]">
+      <body className="min-h-full text-[#F8FAFC]">
         <AppShell>{children}</AppShell>
       </body>
     </html>

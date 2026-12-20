@@ -44,7 +44,7 @@ const SEAL_META: Record<
   eligible: {
     label: "ELIGIBLE",
     plateClass: "steel-plate-emerald",
-    badgeClass: "border-[#34D399]/60 bg-[#1D761C]/35 text-[#34D399]",
+    badgeClass: "border-[#10B981]/60 bg-[#10B981]/20 text-[#34D399]",
     icon: <CheckCircle2 className="h-4 w-4 text-[#34D399]" />,
   },
   ineligible: {
@@ -55,8 +55,8 @@ const SEAL_META: Record<
   },
   insufficient_info: {
     label: "INSUFFICIENT INFO",
-    plateClass: "steel-plate-bronze",
-    badgeClass: "border-[#B48A4E]/65 bg-[#B48A4E]/20 text-[#FBBF24]",
+    plateClass: "steel-plate-gold",
+    badgeClass: "border-[#F59E0B]/65 bg-[#F59E0B]/20 text-[#FDE047]",
     icon: <AlertTriangle className="h-4 w-4 text-[#F59E0B]" />,
   },
 };
@@ -146,11 +146,11 @@ export default function VerdictChamberPage() {
         {/* Left: Verdict Seal Pedestal + Animated Score Ring */}
         <div
           className={`steel-plate steel-rivets ${
-            analysis ? SEAL_META[analysis.decision].plateClass : "steel-plate-emerald"
+            analysis ? SEAL_META[analysis.decision].plateClass : "steel-plate-gold"
           } flex flex-col justify-between p-6 lg:col-span-5`}
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#585855]/40 pb-3">
-            <span className="font-crest text-xs font-bold tracking-[0.2em] text-[#B48A4E]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F59E0B]/20 pb-3">
+            <span className="font-crest text-xs font-bold tracking-[0.2em] text-[#FDE047]">
               VERDICT SEAL PEDESTAL
             </span>
             {analysis ? (
@@ -164,18 +164,18 @@ export default function VerdictChamberPage() {
                 {SEAL_META[analysis.decision].label}
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 rounded border border-[#585855]/50 bg-[#0A0C0B] px-2.5 py-1 font-mono text-[11px] font-bold text-[#B4B9B3]">
-                <Radar className={`h-3.5 w-3.5 text-[#34D399] ${isScanning ? "animate-spin" : ""}`} />
+              <span className="inline-flex items-center gap-1.5 rounded border border-[#38BDF8]/35 bg-[#050810] px-2.5 py-1 font-mono text-[11px] font-bold text-[#CBD5E1]">
+                <Radar className={`h-3.5 w-3.5 text-[#38BDF8] ${isScanning ? "animate-spin" : ""}`} />
                 {isScanning ? "COLLAPSING..." : "AWAITING DECREE"}
               </span>
             )}
           </div>
 
           <div className="my-4 space-y-3">
-            <div className="font-mono text-[11px] text-[#B48A4E]">
+            <div className="font-mono text-[11px] text-[#38BDF8]">
               CASE // {activeRequest.case_id}
             </div>
-            <h1 className="font-display text-lg font-bold leading-snug text-[#F3F5F2]">
+            <h1 className="font-display text-lg font-bold leading-snug text-[#F8FAFC]">
               {activeRequest.question}
             </h1>
 
@@ -194,10 +194,10 @@ export default function VerdictChamberPage() {
             </div>
           </div>
 
-          <div className="space-y-3 border-t border-[#585855]/40 pt-4">
+          <div className="space-y-3 border-t border-[#F59E0B]/20 pt-4">
             {analysis && (
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="mr-1 font-mono text-[10px] font-bold uppercase text-[#B4B9B3]">
+                <span className="mr-1 font-mono text-[10px] font-bold uppercase text-[#94A3B8]">
                   Proofs:
                 </span>
                 {analysis.evidence.map((id) => (
@@ -207,8 +207,8 @@ export default function VerdictChamberPage() {
                     onClick={() => setSelectedId(id)}
                     className={`rounded border px-2.5 py-0.5 font-mono text-xs font-bold transition cursor-pointer ${
                       selectedId === id
-                        ? "border-[#34D399] bg-[#34D399] text-[#050606]"
-                        : "border-[#34D399]/50 bg-[#152416] text-[#34D399]"
+                        ? "border-[#FDE047] bg-gradient-to-r from-[#F59E0B] to-[#FDE047] text-[#050810]"
+                        : "border-[#38BDF8]/45 bg-[#38BDF8]/12 text-[#38BDF8]"
                     }`}
                   >
                     {id}
@@ -222,7 +222,7 @@ export default function VerdictChamberPage() {
                 type="button"
                 onClick={handleExecuteVerdict}
                 disabled={isScanning}
-                className="cw-pulse-sovereign border-trace inline-flex items-center gap-2 rounded bg-[#1D761C] px-4 py-2 font-mono text-xs font-extrabold uppercase tracking-wider text-[#F3F5F2] transition hover:bg-[#238E22] disabled:opacity-60 cursor-pointer"
+                className="cw-pulse-odin border-trace inline-flex items-center gap-2 rounded border border-[#FDE047]/80 bg-gradient-to-r from-[#D97706] via-[#F59E0B] to-[#D97706] px-4 py-2 font-mono text-xs font-extrabold uppercase tracking-wider text-[#050810] transition hover:brightness-110 disabled:opacity-60 cursor-pointer"
               >
                 <Play className="h-3.5 w-3.5 fill-current" />
                 <span>{isScanning ? "Collapsing..." : "Execute Verdict"}</span>
@@ -230,7 +230,7 @@ export default function VerdictChamberPage() {
 
               <Link
                 href="/dossier"
-                className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#34D399] hover:underline"
+                className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#38BDF8] hover:text-[#FDE047] hover:underline"
               >
                 <span>Iron Archive</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -240,17 +240,17 @@ export default function VerdictChamberPage() {
         </div>
 
         {/* Right: 30-Cell Reality Collapse Matrix + Live Decree Terminal */}
-        <div className="steel-plate steel-rivets flex flex-col justify-between gap-5 p-6 lg:col-span-7">
+        <div className="steel-plate steel-rivets steel-plate-cyan flex flex-col justify-between gap-5 p-6 lg:col-span-7">
           {/* 30-Cell Reality Collapse Matrix */}
           <div>
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#585855]/40 pb-2.5">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#38BDF8]/20 pb-2.5">
               <div className="flex items-center gap-2">
-                <Grid3X3 className="h-4 w-4 text-[#34D399]" />
-                <h2 className="font-crest text-xs font-bold uppercase tracking-[0.18em] text-[#F3F5F2]">
+                <Grid3X3 className="h-4 w-4 text-[#38BDF8]" />
+                <h2 className="font-crest text-xs font-bold uppercase tracking-[0.18em] text-[#F8FAFC]">
                   30-Cell Reality Collapse Matrix
                 </h2>
               </div>
-              <span className="font-mono text-[10px] text-[#B48A4E]">
+              <span className="font-mono text-[10px] text-[#FDE047]">
                 {analysis
                   ? `${analysis.evidence.length} LOCKED // ${
                       activeRequest.documents.length - analysis.evidence.length
@@ -274,20 +274,20 @@ export default function VerdictChamberPage() {
                 const isSelected = selectedId === doc.id;
 
                 let cellStyle =
-                  "border-[#585855]/50 bg-[#0A0C0B] text-[#B4B9B3] hover:border-[#34D399]/60";
+                  "border-[#38BDF8]/25 bg-[#050810] text-[#CBD5E1] hover:border-[#F59E0B]/60";
                 if (isCited && analysis) {
                   cellStyle =
                     analysis.decision === "eligible"
-                      ? "border-[#34D399] bg-[#1D761C]/45 text-[#F3F5F2] shadow-[0_0_12px_rgba(52,211,153,0.45)]"
+                      ? "border-[#10B981] bg-[#10B981]/30 text-[#F8FAFC] shadow-[0_0_12px_rgba(16,185,129,0.45)]"
                       : analysis.decision === "ineligible"
-                        ? "border-[#F43F5E] bg-[#F43F5E]/30 text-[#F3F5F2] shadow-[0_0_12px_rgba(244,63,94,0.4)]"
-                        : "border-[#F59E0B] bg-[#B48A4E]/35 text-[#F3F5F2] shadow-[0_0_12px_rgba(245,158,11,0.4)]";
+                        ? "border-[#F43F5E] bg-[#F43F5E]/30 text-[#F8FAFC] shadow-[0_0_12px_rgba(244,63,94,0.4)]"
+                        : "border-[#F59E0B] bg-[#F59E0B]/30 text-[#F8FAFC] shadow-[0_0_12px_rgba(245,158,11,0.4)]";
                 } else if (isPruned) {
                   cellStyle =
-                    "border-[#F43F5E]/35 bg-[#140B0D] text-[#F43F5E]/70 line-through opacity-60";
+                    "border-[#F43F5E]/35 bg-[#140B0D] text-[#FB7185]/70 line-through opacity-60";
                 } else if (isDimmed) {
                   cellStyle =
-                    "border-[#585855]/25 bg-[#080A09] text-[#585855] opacity-55";
+                    "border-[#1E293B] bg-[#050810]/70 text-[#64748B] opacity-55";
                 }
 
                 return (
@@ -313,7 +313,7 @@ export default function VerdictChamberPage() {
                           : doc.id
                     }
                     className={`rounded border py-1.5 text-center font-mono text-[11px] font-bold transition cursor-pointer ${cellStyle} ${
-                      isSelected ? "ring-2 ring-[#F3F5F2]" : ""
+                      isSelected ? "ring-2 ring-[#FDE047]" : ""
                     }`}
                   >
                     {doc.id}
@@ -325,8 +325,8 @@ export default function VerdictChamberPage() {
 
           {/* Live Monospace Decree Terminal */}
           <div>
-            <div className="mb-2 flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-[#B48A4E]">
-              <Terminal className="h-3.5 w-3.5 text-[#34D399]" />
+            <div className="mb-2 flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-[#FDE047]">
+              <Terminal className="h-3.5 w-3.5 text-[#38BDF8]" />
               <span>Decree Execution Log</span>
             </div>
             <ReasoningTerminal
@@ -345,10 +345,10 @@ export default function VerdictChamberPage() {
       <section className="steel-plate steel-rivets p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="font-mono text-xs font-bold uppercase tracking-widest text-[#34D399]">
+            <div className="font-mono text-xs font-bold uppercase tracking-widest text-[#FDE047]">
               Tribunal Case Selector
             </div>
-            <p className="mt-1 text-xs text-[#B4B9B3]">
+            <p className="mt-1 text-xs text-[#CBD5E1]">
               Choose a 30-record campus reality packet or inject custom JSON.
             </p>
           </div>
@@ -359,7 +359,7 @@ export default function VerdictChamberPage() {
               onClick={() => setModalOpen(true)}
               className="cw-tag font-mono text-xs"
             >
-              <FileJson className="h-3.5 w-3.5 text-[#B48A4E]" />
+              <FileJson className="h-3.5 w-3.5 text-[#FDE047]" />
               <span>Custom JSON Packet</span>
             </button>
 
@@ -367,7 +367,7 @@ export default function VerdictChamberPage() {
               type="button"
               onClick={handleExecuteVerdict}
               disabled={isScanning}
-              className="border-trace inline-flex items-center gap-2 rounded bg-[#1D761C] px-5 py-2.5 font-mono text-xs font-extrabold uppercase tracking-wider text-[#F3F5F2] transition hover:bg-[#238E22] disabled:opacity-60 cursor-pointer"
+              className="border-trace inline-flex items-center gap-2 rounded border border-[#FDE047]/80 bg-gradient-to-r from-[#D97706] via-[#F59E0B] to-[#D97706] px-5 py-2.5 font-mono text-xs font-extrabold uppercase tracking-wider text-[#050810] transition hover:brightness-110 disabled:opacity-60 cursor-pointer"
             >
               <Play className="h-3.5 w-3.5 fill-current" />
               <span>{isScanning ? "Collapsing..." : "Execute Verdict"}</span>
@@ -387,7 +387,7 @@ export default function VerdictChamberPage() {
                 onClick={() => selectPreset(preset)}
                 className={
                   isActive
-                    ? "rounded border border-[#34D399] bg-[#1D761C]/40 px-3.5 py-1.5 font-mono text-xs font-bold text-[#34D399] cursor-pointer"
+                    ? "rounded border border-[#FDE047] bg-[#F59E0B]/25 px-3.5 py-1.5 font-mono text-xs font-bold text-[#FDE047] cursor-pointer"
                     : "cw-tag font-mono"
                 }
               >
@@ -403,18 +403,18 @@ export default function VerdictChamberPage() {
       {/* Custom JSON Modal */}
       {modalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#050810]/82 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-label="Custom JSON Packet Modal"
         >
-          <div className="steel-plate steel-rivets w-full max-w-2xl p-6">
-            <div className="flex items-center justify-between border-b border-[#585855]/45 pb-3">
+          <div className="steel-plate steel-rivets steel-plate-gold w-full max-w-2xl p-6">
+            <div className="flex items-center justify-between border-b border-[#F59E0B]/25 pb-3">
               <div>
-                <h3 className="font-crest text-base font-bold tracking-wider text-[#F3F5F2]">
+                <h3 className="font-crest text-base font-bold tracking-wider text-[#F8FAFC]">
                   INJECT CUSTOM REALITY PACKET
                 </h3>
-                <p className="font-mono text-xs text-[#B4B9B3]">
+                <p className="font-mono text-xs text-[#94A3B8]">
                   Provide <code>case_id</code>, <code>question</code>, and{" "}
                   <code>documents</code>.
                 </p>
@@ -433,7 +433,7 @@ export default function VerdictChamberPage() {
               <div>
                 <label
                   htmlFor="modal-custom-question"
-                  className="block font-mono text-[11px] font-bold uppercase text-[#B48A4E]"
+                  className="block font-mono text-[11px] font-bold uppercase text-[#FDE047]"
                 >
                   Question
                 </label>
@@ -442,14 +442,14 @@ export default function VerdictChamberPage() {
                   type="text"
                   value={customQuestion}
                   onChange={(e) => setCustomQuestion(e.target.value)}
-                  className="mt-1 w-full rounded border border-[#585855]/60 bg-[#0A0C0B] px-3 py-2 text-xs text-[#F3F5F2] focus:border-[#34D399] focus:outline-none"
+                  className="mt-1 w-full rounded border border-[#38BDF8]/35 bg-[#050810] px-3 py-2 text-xs text-[#F8FAFC] focus:border-[#F59E0B] focus:outline-none"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="modal-custom-json"
-                  className="block font-mono text-[11px] font-bold uppercase text-[#B48A4E]"
+                  className="block font-mono text-[11px] font-bold uppercase text-[#FDE047]"
                 >
                   JSON Packet
                 </label>
@@ -459,7 +459,7 @@ export default function VerdictChamberPage() {
                   onChange={(e) => setJsonInput(e.target.value)}
                   rows={10}
                   spellCheck={false}
-                  className="mt-1 w-full rounded border border-[#585855]/60 bg-[#0A0C0B] p-3 font-mono text-[11px] text-[#D4D8D2] focus:border-[#34D399] focus:outline-none"
+                  className="mt-1 w-full rounded border border-[#38BDF8]/35 bg-[#050810] p-3 font-mono text-[11px] text-[#CBD5E1] focus:border-[#F59E0B] focus:outline-none"
                 />
               </div>
 
@@ -481,7 +481,7 @@ export default function VerdictChamberPage() {
               <button
                 type="button"
                 onClick={handleLoadAndExecuteCustom}
-                className="border-trace rounded bg-[#1D761C] px-5 py-2 font-mono text-xs font-bold uppercase text-[#F3F5F2] transition hover:bg-[#238E22] cursor-pointer"
+                className="border-trace rounded border border-[#FDE047]/80 bg-gradient-to-r from-[#D97706] via-[#F59E0B] to-[#D97706] px-5 py-2 font-mono text-xs font-bold uppercase text-[#050810] transition hover:brightness-110 cursor-pointer"
               >
                 Load &amp; Execute Verdict
               </button>

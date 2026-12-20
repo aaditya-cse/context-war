@@ -32,6 +32,7 @@ interface CaseContextValue {
   toastMessage: string | null;
   soundEnabled: boolean;
   surgeCounter: number;
+  prologueOpen: boolean;
   selectPreset: (preset: ContextWarTestCase) => void;
   loadCustomCase: (customCase: ContextWarRequest) => void;
   analyzeCase: (
@@ -44,6 +45,8 @@ interface CaseContextValue {
   toggleSound: () => void;
   enableSoundAndSurge: () => void;
   triggerSurge: () => void;
+  closePrologue: () => void;
+  replayPrologue: () => void;
 }
 
 const DEFAULT_PRESET = TEST_CASES[0];
@@ -65,9 +68,18 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [soundEnabled, setSoundEnabledState] = useState(false);
   const [surgeCounter, setSurgeCounter] = useState(0);
+  const [prologueOpen, setPrologueOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
+    try {
+      const seen = window.sessionStorage.getItem("cw_asgard_prologue_seen");
+      if (seen !== "1") {
+        setPrologueOpen(true);
+      }
+    } catch {
+      // Ignore sessionStorage restrictions
+    }
     try {
       const raw = window.sessionStorage.getItem(SESSION_STORAGE_KEY);
       if (raw) {
@@ -233,6 +245,19 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
 
   const dismissToast = useCallback(() => setToastMessage(null), []);
 
+  const closePrologue = useCallback(() => {
+    try {
+      window.sessionStorage.setItem("cw_asgard_prologue_seen", "1");
+    } catch {
+      // Ignore
+    }
+    setPrologueOpen(false);
+  }, []);
+
+  const replayPrologue = useCallback(() => {
+    setPrologueOpen(true);
+  }, []);
+
   const value: CaseContextValue = {
     activePreset,
     activeRequest,
@@ -244,6 +269,7 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
     toastMessage,
     soundEnabled,
     surgeCounter,
+    prologueOpen,
     selectPreset,
     loadCustomCase,
     analyzeCase,
@@ -253,6 +279,8 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
     toggleSound,
     enableSoundAndSurge,
     triggerSurge,
+    closePrologue,
+    replayPrologue,
   };
 
   return <CaseContext.Provider value={value}>{children}</CaseContext.Provider>;

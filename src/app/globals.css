@@ -1,21 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  --doom-obsidian: #050606;
-  --doom-cloak: #152416;
-  --doom-steel-dark: #141716;
-  --doom-steel-mid: #1C1F1E;
-  --doom-silver: #585855;
-  --doom-text-primary: #F3F5F2;
-  --doom-text-secondary: #B4B9B3;
-  --doom-emerald: #1D761C;
-  --doom-emerald-bright: #34D399;
-  --doom-bronze: #B48A4E;
-  --doom-amber: #F59E0B;
-  --doom-crimson: #F43F5E;
+  --asgard-void: #050810;
+  --asgard-plate: #0A101D;
+  --asgard-plate-mid: #10192B;
+  --odin-gold: #F59E0B;
+  --odin-gold-bright: #FDE047;
+  --bifrost-cyan: #38BDF8;
+  --text-primary: #F8FAFC;
+  --text-secondary: #CBD5E1;
 
-  --background: var(--doom-obsidian);
-  --foreground: var(--doom-text-primary);
+  --accent-emerald: #10B981;
+  --accent-crimson: #F43F5E;
+  --accent-amber: #F59E0B;
+
+  --background: var(--asgard-void);
+  --foreground: var(--text-primary);
   --flash-glow: 0;
   --flash-color: rgba(56, 189, 248, 0.45);
 }
@@ -34,14 +34,13 @@ html {
 }
 
 body {
-  background-color: #050606;
+  background-color: #050810;
   background-image:
-    radial-gradient(circle at 14% 12%, rgba(21, 36, 22, 0.72) 0%, transparent 45%),
-    radial-gradient(circle at 86% 20%, rgba(29, 118, 28, 0.14) 0%, transparent 42%),
-    radial-gradient(circle at 50% 88%, rgba(21, 36, 22, 0.52) 0%, transparent 48%),
-    linear-gradient(180deg, #050606 0%, #090C0A 100%);
+    radial-gradient(circle at 16% 12%, rgba(56, 189, 248, 0.10) 0%, transparent 45%),
+    radial-gradient(circle at 84% 18%, rgba(245, 158, 11, 0.10) 0%, transparent 42%),
+    linear-gradient(180deg, #050810 0%, #070C17 100%);
   background-attachment: fixed;
-  color: var(--doom-text-primary);
+  color: var(--text-primary);
   font-family: var(--font-geist-sans), "Segoe UI", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -56,15 +55,15 @@ body {
 }
 
 /* ============================================================================
-   Doomsday Brushed Steel & Chamfered Industrial Plates
+   Asgard Forge-Steel Chamfered Plates (Lightweight 60fps Blur)
    ============================================================================ */
 
 .steel-plate {
   position: relative;
-  background: rgba(11, 15, 14, 0.78);
+  background: rgba(10, 16, 29, 0.78);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  border: 1px solid rgba(88, 88, 85, 0.52);
+  border: 1px solid rgba(251, 191, 36, 0.25);
   clip-path: polygon(
     14px 0,
     100% 0,
@@ -74,33 +73,40 @@ body {
     0 14px
   );
   box-shadow:
-    0 18px 40px -14px rgba(0, 0, 0, 0.8),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 18px 40px -14px rgba(2, 6, 23, 0.85),
+    inset 0 1px 0 rgba(253, 224, 71, 0.12),
     0 0 calc(var(--flash-glow) * 18px) var(--flash-color);
   transition:
     border-color 200ms ease,
     box-shadow 180ms ease;
 }
 
-.steel-plate-emerald {
-  border-color: rgba(52, 211, 153, 0.45);
+.steel-plate-gold {
+  border-color: rgba(245, 158, 11, 0.5);
   box-shadow:
-    0 20px 44px -14px rgba(29, 118, 28, 0.35),
-    inset 0 1px 0 rgba(52, 211, 153, 0.22);
+    0 20px 44px -14px rgba(245, 158, 11, 0.22),
+    inset 0 1px 0 rgba(253, 224, 71, 0.22);
 }
 
-.steel-plate-bronze {
-  border-color: rgba(180, 138, 78, 0.5);
+.steel-plate-cyan {
+  border-color: rgba(56, 189, 248, 0.45);
   box-shadow:
-    0 20px 44px -14px rgba(180, 138, 78, 0.22),
-    inset 0 1px 0 rgba(245, 158, 11, 0.18);
+    0 20px 44px -14px rgba(56, 189, 248, 0.22),
+    inset 0 1px 0 rgba(186, 230, 253, 0.2);
+}
+
+.steel-plate-emerald {
+  border-color: rgba(16, 185, 129, 0.5);
+  box-shadow:
+    0 20px 44px -14px rgba(16, 185, 129, 0.22),
+    inset 0 1px 0 rgba(52, 211, 153, 0.2);
 }
 
 .steel-plate-crimson {
-  border-color: rgba(244, 63, 94, 0.5);
+  border-color: rgba(244, 63, 94, 0.52);
   box-shadow:
-    0 20px 44px -14px rgba(244, 63, 94, 0.28),
-    inset 0 1px 0 rgba(244, 63, 94, 0.2);
+    0 20px 44px -14px rgba(244, 63, 94, 0.24),
+    inset 0 1px 0 rgba(251, 113, 133, 0.2);
 }
 
 .steel-rivets::before,
@@ -110,7 +116,7 @@ body {
   width: 5px;
   height: 5px;
   border-radius: 9999px;
-  background: radial-gradient(circle at 35% 35%, #a1a19a, #42423f);
+  background: radial-gradient(circle at 35% 35%, #FDE047, #78350F);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.65);
   pointer-events: none;
   z-index: 2;
@@ -126,7 +132,7 @@ body {
   left: 8px;
 }
 
-/* Hacknovate 8.0 Border-Tracing Light Sweep */
+/* Gold / Cyan Border-Tracing Hover Sweep */
 .border-trace {
   position: relative;
   overflow: hidden;
@@ -138,10 +144,10 @@ body {
   inset: 0;
   background: linear-gradient(
     115deg,
-    transparent 25%,
-    rgba(52, 211, 153, 0.22) 48%,
-    rgba(212, 212, 208, 0.18) 52%,
-    transparent 75%
+    transparent 24%,
+    rgba(253, 224, 71, 0.22) 47%,
+    rgba(56, 189, 248, 0.22) 53%,
+    transparent 76%
   );
   transform: translateX(-130%);
   transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -153,7 +159,7 @@ body {
   transform: translateX(130%);
 }
 
-/* Industrial Steel Tags */
+/* Forge-Steel Tags */
 .cw-tag {
   display: inline-flex;
   align-items: center;
@@ -162,9 +168,9 @@ body {
   padding: 0.28rem 0.75rem;
   font-size: 0.75rem;
   font-weight: 600;
-  color: #D4D8D2;
-  background-color: rgba(28, 31, 30, 0.9);
-  border: 1px solid rgba(88, 88, 85, 0.55);
+  color: #E2E8F0;
+  background-color: rgba(16, 25, 43, 0.9);
+  border: 1px solid rgba(251, 191, 36, 0.26);
   transition:
     background-color 180ms ease,
     color 180ms ease,
@@ -173,9 +179,9 @@ body {
 }
 
 .cw-tag:hover {
-  background-color: rgba(29, 118, 28, 0.26);
-  color: #F3F5F2;
-  border-color: rgba(52, 211, 153, 0.55);
+  background-color: rgba(245, 158, 11, 0.18);
+  color: #FDE047;
+  border-color: rgba(253, 224, 71, 0.55);
 }
 
 /* ============================================================================
@@ -226,7 +232,7 @@ body {
 }
 
 /* ============================================================================
-   Keyframes: Heavy Stamp Slam, Marquee, Blink, Pulse
+   Keyframes
    ============================================================================ */
 
 @keyframes sealSlam {
@@ -264,13 +270,13 @@ body {
   }
 }
 
-@keyframes pulseSovereign {
+@keyframes pulseOdinforce {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.45), 0 8px 20px -4px rgba(29, 118, 28, 0.5);
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45), 0 8px 20px -4px rgba(245, 158, 11, 0.4);
   }
   50% {
-    box-shadow: 0 0 0 8px rgba(52, 211, 153, 0), 0 10px 26px -4px rgba(52, 211, 153, 0.55);
+    box-shadow: 0 0 0 8px rgba(245, 158, 11, 0), 0 10px 26px -4px rgba(56, 189, 248, 0.45);
   }
 }
 
@@ -282,8 +288,8 @@ body {
   animation: cwBlink 0.95s steps(1) infinite;
 }
 
-.cw-pulse-sovereign {
-  animation: pulseSovereign 2.4s ease-in-out infinite;
+.cw-pulse-odin {
+  animation: pulseOdinforce 2.4s ease-in-out infinite;
 }
 
 .marquee-container {
@@ -302,40 +308,6 @@ body {
   animation-play-state: paused;
 }
 
-@keyframes stormCloudDrift {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(38px, 24px, 0) scale(1.08);
-  }
-}
-
-@keyframes stormCloudDriftAlt {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(-42px, 18px, 0) scale(1.06);
-  }
-}
-
-.storm-cloud {
-  animation: stormCloudDrift 18s ease-in-out infinite;
-  will-change: transform;
-}
-
-.storm-cloud-alt {
-  animation: stormCloudDriftAlt 22s ease-in-out infinite;
-  will-change: transform;
-}
-
-/* ============================================================================
-   Accessibility: Reduced Motion
-   ============================================================================ */
-
 @media (prefers-reduced-motion: reduce) {
   .steel-plate,
   .cw-tag,
@@ -346,10 +318,8 @@ body {
 
   .animate-seal-slam,
   .cw-cursor,
-  .cw-pulse-sovereign,
-  .marquee-track,
-  .storm-cloud,
-  .storm-cloud-alt {
+  .cw-pulse-odin,
+  .marquee-track {
     animation: none !important;
   }
 }

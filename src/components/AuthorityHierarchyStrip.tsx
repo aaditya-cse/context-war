@@ -25,13 +25,13 @@ const TRIBUNAL_TIERS: TribunalTier[] = [
     label: "Official Correction",
     subtitle: "Corrigenda & addenda",
     types: ["official_correction"],
-    accentText: "text-[#34D399]",
+    accentText: "text-[#FDE047]",
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path
           d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 15.3l-4.8 2.6.9-5.4-3.9-3.8 5.4-.8L12 3z"
-          fill="rgba(29, 118, 28, 0.25)"
-          stroke="#34D399"
+          fill="rgba(245, 158, 11, 0.22)"
+          stroke="#FDE047"
           strokeWidth="1.7"
           strokeLinejoin="round"
         />
@@ -44,19 +44,19 @@ const TRIBUNAL_TIERS: TribunalTier[] = [
     label: "Final Policy",
     subtitle: "Approved Senate decree",
     types: ["final_policy"],
-    accentText: "text-[#34D399]",
+    accentText: "text-[#38BDF8]",
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path
           d="M6 3h9l4 4v14H6V3z"
-          fill="rgba(29, 118, 28, 0.2)"
-          stroke="#34D399"
+          fill="rgba(56, 189, 248, 0.18)"
+          stroke="#38BDF8"
           strokeWidth="1.7"
           strokeLinejoin="round"
         />
         <path
           d="M9 12h6M9 16h4"
-          stroke="#34D399"
+          stroke="#38BDF8"
           strokeWidth="1.7"
           strokeLinecap="round"
         />
@@ -69,7 +69,7 @@ const TRIBUNAL_TIERS: TribunalTier[] = [
     label: "Official Record",
     subtitle: "Registrar & Exam Cell",
     types: ["official_record"],
-    accentText: "text-[#B48A4E]",
+    accentText: "text-[#34D399]",
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <rect
@@ -78,13 +78,13 @@ const TRIBUNAL_TIERS: TribunalTier[] = [
           width="16"
           height="16"
           rx="2"
-          fill="rgba(180, 138, 78, 0.2)"
-          stroke="#B48A4E"
+          fill="rgba(16, 185, 129, 0.18)"
+          stroke="#34D399"
           strokeWidth="1.7"
         />
         <path
           d="M8.5 12.5l2.5 2.5 4.5-5"
-          stroke="#B48A4E"
+          stroke="#34D399"
           strokeWidth="1.8"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -98,7 +98,7 @@ const TRIBUNAL_TIERS: TribunalTier[] = [
     label: "Draft / Rumor Trap",
     subtitle: "Pruned by Tribunal",
     types: ["draft_policy", "informal_message"],
-    accentText: "text-[#F59E0B]",
+    accentText: "text-[#FB7185]",
     isTrapTier: true,
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -147,10 +147,10 @@ export function AuthorityHierarchyStrip({
           <div
             key={tier.key}
             className={`steel-plate steel-rivets flex items-center gap-3 p-3.5 ${
-              isActive ? "steel-plate-emerald" : ""
+              isActive ? "steel-plate-gold" : ""
             }`}
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-[#585855]/45 bg-[#0A0C0B]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-[#F59E0B]/25 bg-[#050810]">
               {tier.icon}
             </div>
             <div className="min-w-0 flex-1">
@@ -162,7 +162,7 @@ export function AuthorityHierarchyStrip({
                   <span
                     className={`rounded px-2 py-0.5 font-mono text-[10px] font-bold ${
                       isActive
-                        ? "bg-[#1D761C]/35 text-[#34D399]"
+                        ? "bg-[#10B981]/25 text-[#34D399]"
                         : "bg-[#F43F5E]/20 text-[#FB7185]"
                     }`}
                   >
@@ -171,13 +171,13 @@ export function AuthorityHierarchyStrip({
                 )}
               </div>
               <div
-                className={`truncate text-xs font-bold text-[#F3F5F2] ${
+                className={`truncate text-xs font-bold text-[#F8FAFC] ${
                   tier.isTrapTier && isSuppressed ? "line-through opacity-65" : ""
                 }`}
               >
                 {tier.label}
               </div>
-              <div className="truncate font-mono text-[10px] text-[#B4B9B3]">
+              <div className="truncate font-mono text-[10px] text-[#94A3B8]">
                 {tier.subtitle}
               </div>
             </div>

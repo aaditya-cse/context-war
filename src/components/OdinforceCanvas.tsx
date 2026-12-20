@@ -254,21 +254,28 @@ export function OdinforceCanvas({
       ctx.clearRect(0, 0, width, height);
       const scanning = scanningRef.current;
 
-      // Low-lying drifting Doom Emerald mist (#1D761C)
+      // Low-lying drifting Bifrost Cyan + Odinforce Gold storm atmosphere
       mistPhase += scanning ? 0.012 : 0.004;
-      const mistX = width * 0.5 + Math.sin(mistPhase) * width * 0.12;
+      const mistX = width * 0.5 + Math.sin(mistPhase) * width * 0.14;
       const mistGrad = ctx.createRadialGradient(
         mistX,
-        height * 0.92,
+        height * 0.9,
         0,
         mistX,
-        height * 0.92,
-        Math.max(width, 900) * 0.62
+        height * 0.9,
+        Math.max(width, 900) * 0.65
       );
-      mistGrad.addColorStop(0, scanning ? "rgba(29, 118, 28, 0.30)" : "rgba(29, 118, 28, 0.22)");
-      mistGrad.addColorStop(1, "rgba(4, 7, 6, 0)");
+      mistGrad.addColorStop(
+        0,
+        scanning ? "rgba(245, 158, 11, 0.22)" : "rgba(56, 189, 248, 0.14)"
+      );
+      mistGrad.addColorStop(
+        0.55,
+        scanning ? "rgba(56, 189, 248, 0.10)" : "rgba(245, 158, 11, 0.07)"
+      );
+      mistGrad.addColorStop(1, "rgba(5, 8, 16, 0)");
       ctx.fillStyle = mistGrad;
-      ctx.fillRect(0, height * 0.42, width, height * 0.58);
+      ctx.fillRect(0, height * 0.38, width, height * 0.62);
 
       // Ambient lightning platelight flash
       if (flashAlpha > 0.005) {
@@ -375,7 +382,7 @@ export function OdinforceCanvas({
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#040706]"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#050810]"
     >
       <canvas ref={canvasRef} className="h-full w-full" />
     </div>

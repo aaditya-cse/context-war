@@ -1,15 +1,24 @@
-# DOOMSDAY TRIBUNAL // Context War — Incursion Engine
+# ASGARD // ODINFORCE TRIBUNAL — Context War
 
-A **Doomsday Tribunal** brushed-steel and sovereign-emerald Command Desk and 3-stage authority-resolution engine built with Next.js (App Router, TypeScript, Tailwind CSS) and Framer Motion (`framer-motion`).
+An **Asgard // Odinforce Tribunal** forge-steel Command Desk (`#050810` Midnight Storm Obsidian + `#F59E0B` / `#FDE047` Molten Odinforce Gold + `#38BDF8` Bifrost Electric Cyan) and 3-stage authority-resolution engine built with Next.js (App Router, TypeScript, Tailwind CSS) and Framer Motion (`framer-motion`).
 
 Context War evaluates a 30-record document packet containing final policies, unapproved drafts, official corrigenda, informal rumors, and unrelated noise—returning a deterministic eligibility verdict (`eligible | ineligible | insufficient_info`) backed by the **strict minimal proof set** (`1–5` document IDs).
 
+## Optional Custom Prologue Video
+
+The full-bleed `OdinforcePrologue` supports an optional licensed/royalty-free background clip at `public/media/prologue.mp4`. If the file is absent or fails to load, the prologue silently falls back to the live 60fps procedural `OdinforceCanvas` Lichtenberg lightning storm with zero console errors or black screens.
+
+To add your own clip:
+
+1. Place a short looping MP4 file at `public/media/prologue.mp4`.
+2. Reload the app (or click **Replay Prologue** in the footer).
+
 ## Multi-Page App Routes
 
-- **`/` (Tribunal Gate)**: Chamfered brushed-steel hero, infinite Incursion Ticker, and click-only 3D flipping 3-stage engine plates.
+- **`/` (Tribunal Gate)**: Forge-steel hero, infinite Incursion Ticker, and click-only 3D flipping 3-stage engine plates.
 - **`/analyze` (Verdict Chamber)**: Above-the-fold **30-Cell Reality Collapse Matrix**, **Verdict Seal Pedestal** with circular SVG Score Ring (`0 -> 100`), live `ReasoningTerminal` decree logs, preset selector pills, and custom JSON modal.
-- **`/dossier` (Iron Archive)**: Filterable (`All 30`, `Proofs Locked`, `Pruned / Superseded`) interactive click-only 3D flipping chamfered steel plates showing full text and authority rationale.
-- **`/api-docs` (Protocol Spec)**: Exact `POST /api/context-war` schema, scoring formula, and one-click Live API Probe.
+- **`/dossier` (Iron Archive)**: Filterable (`All 30`, `Proofs Locked`, `Pruned / Superseded`) interactive click-only 3D flipping forge-steel plates showing full text and authority rationale.
+- **`/api-docs` (Protocol Spec)**: Exact `POST /api/context-war` schema, scoring formula, and one-click Live API Probe with latency (ms).
 
 ## 3-Stage Reasoning Architecture
 

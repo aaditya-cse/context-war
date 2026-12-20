@@ -98,6 +98,12 @@ To eliminate these failure modes, reasoning was split into LLM extraction follow
 - **Full-Screen Live Prologue (`BlastDoorIntro.tsx`)**: Added `SKIP PROLOGUE ↓`, `ENTER WITH SOUND ⚡` (unlocks audio + Blue→Gold convergence strike + shockwave), `Enter Silently`, and pulsing `SCROLL TO ADVANCE FEED ⌄` cue.
 - **Latency & Anti-Hallucination Audit (`api.test.ts`, `globals.css`)**: Lightweight `blur(6px)` panels for zero frame drops, explicit test stripping hallucinated/unknown IDs on `POST /api/context-war`, and local endpoint latency logging.
 
+## 13. Option A — Asgard // Odinforce Tribunal Redesign
+
+- **Odinforce Design System (`globals.css`, `layout.tsx`)**: Replaced Doom Green with Midnight Storm Obsidian (`#050810`), forged-steel plates (`#0A101D`, `blur(6px)`), Molten Odinforce Gold (`#F59E0B` / `#FDE047`), and Bifrost Electric Cyan (`#38BDF8`) while keeping semantic verdict badges (`#10B981`, `#F43F5E`, `#F59E0B`) and flicker-free click-only 3D flips.
+- **Full-Bleed Video Prologue (`OdinforcePrologue.tsx`, `CaseContext.tsx`)**: Added a Hacknovate 8.0-style full-viewport prologue supporting an optional custom `/media/prologue.mp4` background with silent zero-error fallback to the live 60fps `OdinforceCanvas`, `SOUND: OFF / ON` toggle, `SKIP PROLOGUE ↓`, `ENTER WITH SOUND ⚡`, pulsing `SCROLL TO ADVANCE FEED ⌄` cue, and a footer `Replay Prologue` control.
+- **Consistent 4-Page UI (`Navbar.tsx`, `AppShell.tsx`, `ScoreGaugeSVG.tsx`, `AuthorityHierarchyStrip.tsx`, `ReasoningTerminal.tsx`, `/`, `/analyze`, `/dossier`, `/api-docs`)**: Re-themed every route, card, badge, and terminal to Asgard Odinforce Gold + Bifrost Cyan without changing `POST /api/context-war`, `POST /api/analyze`, `CaseContext` persistence, or any test contracts.
+
 
 
 
