@@ -88,7 +88,7 @@ Returns strictly `{ decision, evidence }` matching the hackathon specification.
 
 ### `POST /api/analyze`
 
-Returns the full `AnalysisResult` (`decision`, `evidence`, `classifiedRecords`, `supersededIds`, `reasoningSummary`) used by the 3D Evidence Vault and Record Dossier UI.
+Returns the full `AnalysisResult` (`decision`, `evidence`, `classifiedRecords`, `supersededIds`, `reasoningSummary`) used by the Live Reasoning Terminal and 30-Record Dossier UI.
 
 ## Local Setup
 
@@ -114,4 +114,4 @@ Returns the full `AnalysisResult` (`decision`, `evidence`, `classifiedRecords`, 
 
 ## Deployment Metadata
 
-- **Deployed Commit Hash**: `de35b58b31fb6a4c3ec5d8bc34cfe3e3cb3dac32`
+- **Deployed Commit Hash**: `70af615d444368860db9915065656fd25ccb27e4`
