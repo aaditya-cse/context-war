@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { ExternalLink, Volume2, VolumeX } from "lucide-react";
 import { useCaseContext } from "@/context/CaseContext";
-import { playAtelierChime } from "@/lib/atelierAudio";
+import { playClick } from "@/lib/atelierAudio";
 
 const NAV_ITEMS = [
   { href: "/", label: "Atelier" },
@@ -24,7 +24,7 @@ export function Navbar() {
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <Link
           href="/"
-          onClick={() => playAtelierChime(523.25)}
+          onClick={() => playClick()}
           className="flex items-center gap-3 shrink-0"
         >
           <span className="flex h-9 w-9 items-center justify-center rounded-sm border border-[#D4AF37]/60 bg-[#0D1017] font-crest text-xs font-semibold tracking-widest text-[#D4AF37] shadow-[0_0_14px_rgba(212,175,55,0.16)]">
@@ -51,7 +51,7 @@ export function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={() => playAtelierChime(587.33)}
+                onClick={() => playClick()}
                 className={`relative rounded-sm px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors ${
                   active ? "text-[#06070A]" : "text-[#9CA3AF] hover:text-[#F5F5F7]"
                 }`}
@@ -146,7 +146,7 @@ export function Navbar() {
             <Link
               key={item.href}
               href={item.href}
-              onClick={() => playAtelierChime(587.33)}
+              onClick={() => playClick()}
               className={`rounded-sm px-2.5 py-1 font-mono text-[10px] font-semibold uppercase transition ${
                 active
                   ? "bg-[#D4AF37] text-[#06070A]"

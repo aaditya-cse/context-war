@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, FileText, Filter, Play, RotateCw } from "lucide-react";
 import { useCaseContext } from "@/context/CaseContext";
-import { playAtelierChime } from "@/lib/atelierAudio";
+import { playClick } from "@/lib/atelierAudio";
 import type { AuthorityType, ClassifiedDocumentRecord } from "@/types/contextWar";
 
 type ArchiveTab = "all" | "proof" | "pruned";
@@ -67,7 +67,7 @@ export default function IronArchivePage() {
   ];
 
   const toggleCardFlip = (id: string) => {
-    playAtelierChime(523.25);
+    playClick();
     setSelectedId(id);
     setFlippedIds((prev) => ({ ...prev, [id]: !prev[id] }));
   };
@@ -99,7 +99,10 @@ export default function IronArchivePage() {
                 <button
                   key={tab.key}
                   type="button"
-                  onClick={() => setFilter(tab.key)}
+                  onClick={() => {
+                    playClick();
+                    setFilter(tab.key);
+                  }}
                   className={`relative rounded-sm px-3.5 py-1.5 font-mono text-xs font-semibold transition cursor-pointer ${
                     active ? "text-[#06070A]" : "text-[#9CA3AF] hover:text-[#F5F5F7]"
                   }`}

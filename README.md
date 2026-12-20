@@ -8,7 +8,7 @@ Context War evaluates a 30-record document packet containing final policies, una
 
 - **`AtelierBackdrop.tsx`**: GPU-smooth fixed backdrop displaying `public/media/atelier-hero.jpg` (idle showroom with slow Ken Burns glide, champagne-gold light sweep, and Starlight specks) and smoothly crossfading into `public/media/atelier-drift.jpg` while `/analyze` executes or a verdict locks.
 - **`CoachlineLoader.tsx`**: ~1.5s hand-painted champagne-gold SVG coachline entry (`sessionStorage`-gated across route changes) with **Enter with Sound**, **Enter Silently**, and **Skip**.
-- **`atelierAudio.ts`**: Exact 3-state Web Audio API sound engine — **Idle**: serene Fmaj9 velvet pad (`~0.095`, optional `public/media/idle-theme.mp3` hook); **Running**: ducks pad ~70% + plays refined luxury V12 acceleration (`55Hz -> 135Hz`); **Complete**: fades V12 + plays stereo-panned drift tire-scrub sweep (`2400Hz -> 900Hz`) + golden finish chime.
+- **`atelierAudio.ts`**: Minimal Web Audio API engine with only two refined sounds — a whisper-quiet dreamy Fmaj9 ambient pad (`~0.09`, 600ms fade-in / 400ms fade-out) and a delicate tactile `playClick()` (~45ms) on buttons, tabs, presets, nav links, and flip cards.
 
 ## Multi-Page App Routes
 

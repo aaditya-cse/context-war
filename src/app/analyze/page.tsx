@@ -19,6 +19,7 @@ import { AuthorityHierarchyStrip } from "@/components/AuthorityHierarchyStrip";
 import { ReasoningTerminal } from "@/components/ReasoningTerminal";
 import { ScoreGaugeSVG } from "@/components/ScoreGaugeSVG";
 import { useCaseContext } from "@/context/CaseContext";
+import { playClick } from "@/lib/atelierAudio";
 import { TEST_CASES } from "@/data/testCases";
 import type { ClassifiedDocumentRecord, ContextWarRequest, Decision } from "@/types/contextWar";
 
@@ -396,7 +397,10 @@ export default function VerdictChamberPage() {
               <button
                 key={preset.case_id}
                 type="button"
-                onClick={() => selectPreset(preset)}
+                onClick={() => {
+                  playClick();
+                  selectPreset(preset);
+                }}
                 className={
                   isActive
                     ? "rounded border border-[#FDE047] bg-[#F59E0B]/25 px-3.5 py-1.5 font-mono text-xs font-bold text-[#FDE047] cursor-pointer"

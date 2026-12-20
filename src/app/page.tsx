@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { ArrowRight, Filter, Layers, Play, RotateCw, ShieldCheck } from "lucide-react";
 import { useCaseContext } from "@/context/CaseContext";
-import { playAtelierChime } from "@/lib/atelierAudio";
+import { playClick } from "@/lib/atelierAudio";
 
 const INCURSION_TICKER_CARDS = [
   {
@@ -97,7 +97,7 @@ export default function TribunalGatePage() {
   };
 
   const togglePlate = (idx: number) => {
-    playAtelierChime(587.33);
+    playClick();
     setFlippedIdx((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
 

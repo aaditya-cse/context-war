@@ -4,7 +4,7 @@ import React, { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Volume2 } from "lucide-react";
 import { useCaseContext } from "@/context/CaseContext";
-import { playAtelierChime } from "@/lib/atelierAudio";
+import { playClick } from "@/lib/atelierAudio";
 
 /**
  * Hand-Painted Champagne-Gold Coachline Loader (~1.5s, skippable, sessionStorage-gated).
@@ -34,7 +34,7 @@ export function CoachlineLoader() {
 
   const handleEnterWithSound = () => {
     enableSoundAndSurge();
-    playAtelierChime(523.25);
+    playClick();
     closePrologue();
   };
 

@@ -150,6 +150,13 @@ To eliminate these failure modes, reasoning was split into LLM extraction follow
   2. **Task Running (`startCarRunSound`)**: Ducks idle pad ~70% and plays refined luxury V12 engine purr & acceleration (`55Hz -> 135Hz` dual-oscillator rumble + bandpass turbine air whoosh).
   3. **Task Complete (`playDriftFinishSound`)**: Fades out V12, fires cinematic drift tire-scrub sweep (`2400Hz -> 900Hz` stereo-panned bandpass noise) + golden luxury finish chime, then gently restores the idle ambient pad.
 
+## 21. Minimal Aesthetic Audio Refinement
+
+- **Removed All Engine, Drift & Thunder SFX (`atelierAudio.ts`)**: Deleted `startCarRunSound`, `stopCarRunSound`, `playDriftFinishSound`, engine oscillators, tire-scrub noise generators, and optional MP3 hooks.
+- **Two Refined Sounds Only**:
+  1. Soft dreamy **Fmaj9 ambient pad** (`~0.09` master gain, slow breathing low-pass filter sweep, 600ms fade-in / 400ms fade-out).
+  2. Subtle crisp tactile **`playClick()`** (~45ms delicate triangle envelope) wired to navbar links, preset pills, filter tabs, loader entry, and 3D dossier/home flip cards.
+
 
 
 

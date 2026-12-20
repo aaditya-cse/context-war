@@ -4,10 +4,8 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { TEST_CASES, type ContextWarTestCase } from "@/data/testCases";
 import { scoreResponse, type ScoreBreakdown } from "@/engine/scorer";
 import {
-  playVerdictChime,
+  playClick,
   setSoundEnabled,
-  startScanSweep,
-  stopScanSweep,
   unlockAudio,
 } from "@/lib/atelierAudio";
 import type { AnalysisResult, ContextWarRequest } from "@/types/contextWar";
@@ -101,7 +99,7 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
     }
 
     return () => {
-      stopScanSweep();
+      // No looping scan sound to clean up
     };
   }, []);
 
@@ -194,7 +192,7 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
       setErrorMessage(null);
       setAnalysis(null);
       setToastMessage(`Collapsing ${payload.documents.length} realities...`);
-      startScanSweep();
+      playClick();
 
       try {
         const response = await fetch("/api/analyze", {
@@ -213,20 +211,17 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
           setSelectedId(data.evidence[0]);
         }
         setSurgeCounter((c) => c + 1);
-        playVerdictChime(data.decision);
         setToastMessage(
           `DECREE LOCKED: ${data.decision.toUpperCase()} [${data.evidence.join(", ")}]`
         );
         return data;
       } catch (err) {
-        stopScanSweep();
         const msg =
           err instanceof Error ? err.message : "Failed to analyze case packet.";
         setErrorMessage(msg);
         setToastMessage(`Tribunal Error: ${msg}`);
         return null;
       } finally {
-        stopScanSweep();
         setIsScanning(false);
       }
     },
