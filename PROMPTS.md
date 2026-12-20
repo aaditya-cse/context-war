@@ -104,6 +104,12 @@ To eliminate these failure modes, reasoning was split into LLM extraction follow
 - **Full-Bleed Video Prologue (`OdinforcePrologue.tsx`, `CaseContext.tsx`)**: Added a Hacknovate 8.0-style full-viewport prologue supporting an optional custom `/media/prologue.mp4` background with silent zero-error fallback to the live 60fps `OdinforceCanvas`, `SOUND: OFF / ON` toggle, `SKIP PROLOGUE ↓`, `ENTER WITH SOUND ⚡`, pulsing `SCROLL TO ADVANCE FEED ⌄` cue, and a footer `Replay Prologue` control.
 - **Consistent 4-Page UI (`Navbar.tsx`, `AppShell.tsx`, `ScoreGaugeSVG.tsx`, `AuthorityHierarchyStrip.tsx`, `ReasoningTerminal.tsx`, `/`, `/analyze`, `/dossier`, `/api-docs`)**: Re-themed every route, card, badge, and terminal to Asgard Odinforce Gold + Bifrost Cyan without changing `POST /api/context-war`, `POST /api/analyze`, `CaseContext` persistence, or any test contracts.
 
+## 14. Permanent Full-Bleed `100vh` Odinforce Prologue on `/`
+
+- **Unobstructed Top-of-Page `#prologue` (`OdinforcePrologue.tsx`, `AppShell.tsx`)**: Converted the Prologue from a `sessionStorage`-gated modal into a permanent full-viewport `100vh` movie-poster section at the top of `/` that scrolls seamlessly into `#tribunal-gate` (sticky Navbar, `Prove. Cite. DECIDE.` hero, Incursion Ticker, and click-only flip plates).
+- **Multi-Layer Visual Stack (`public/media/odinforce-hero.jpg`, `OdinforceCanvas.tsx`, `globals.css`)**: Supports optional `public/media/prologue.mp4` with seamless fallback to the mythic `odinforce-hero.jpg` backdrop (slow Ken Burns zoom + mouse parallax), drifting translucent storm fog, `mix-blend-screen` `OdinforceCanvas` Lichtenberg lightning overlay, and atmospheric edge/bottom obsidian vignettes.
+- **Minimal HUD & Scroll Reveals (`page.tsx`)**: Kept only `SOUND: OFF / ON` (top-left), `SKIP PROLOGUE ↓` (top-right), and pulsing `SCROLL TO ADVANCE FEED ⌄` (bottom-center) with smooth Framer Motion `whileInView` reveals for `#tribunal-gate`.
+
 
 
 

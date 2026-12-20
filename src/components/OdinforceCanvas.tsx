@@ -6,6 +6,7 @@ import { playLightningStrike } from "@/lib/odinAudio";
 export interface OdinforceCanvasProps {
   isScanning: boolean;
   surgeCounter?: number;
+  mode?: "background" | "overlay";
 }
 
 interface Segment {
@@ -97,6 +98,7 @@ function midpointDisplace(
 export function OdinforceCanvas({
   isScanning,
   surgeCounter = 0,
+  mode = "background",
 }: OdinforceCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const scanningRef = useRef(isScanning);
@@ -382,7 +384,11 @@ export function OdinforceCanvas({
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#050810]"
+      className={
+        mode === "overlay"
+          ? "pointer-events-none absolute inset-0 z-10 overflow-hidden mix-blend-screen"
+          : "pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#050810]"
+      }
     >
       <canvas ref={canvasRef} className="h-full w-full" />
     </div>

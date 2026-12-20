@@ -102,7 +102,13 @@ export default function TribunalGatePage() {
   return (
     <div className="space-y-8">
       {/* Cinematic Forge-Steel Hero */}
-      <section className="steel-plate steel-rivets steel-plate-gold border-trace p-7 sm:p-11">
+      <motion.section
+        initial={{ opacity: 0, y: 26 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        className="steel-plate steel-rivets steel-plate-gold border-trace p-7 sm:p-11"
+      >
         <div className="relative z-10 flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl space-y-5">
             <div className="flex flex-wrap items-center gap-2">
@@ -169,10 +175,17 @@ export default function TribunalGatePage() {
             </div>
           </motion.div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Infinite Smooth Incursion Ticker */}
-      <section aria-label="Incursion ticker" className="space-y-3">
+      <motion.section
+        initial={{ opacity: 0, y: 22 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+        aria-label="Incursion ticker"
+        className="space-y-3"
+      >
         <div className="flex items-center justify-between px-1">
           <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#38BDF8]">
             INCURSION TICKER // HOVER TO PAUSE
@@ -210,10 +223,16 @@ export default function TribunalGatePage() {
             )}
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* 3 Click-Only Mechanical Steel-Plate Flip Cards */}
-      <section className="space-y-3">
+      <motion.section
+        initial={{ opacity: 0, y: 22 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.45, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+        className="space-y-3"
+      >
         <div className="flex items-center justify-between px-1">
           <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#FDE047]">
             3-STAGE ODINFORCE ARCHITECTURE // CLICK TO FLIP
@@ -279,7 +298,7 @@ export default function TribunalGatePage() {
             );
           })}
         </div>
-      </section>
+      </motion.section>
     </div>
   );
 }

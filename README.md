@@ -4,14 +4,13 @@ An **Asgard // Odinforce Tribunal** forge-steel Command Desk (`#050810` Midnight
 
 Context War evaluates a 30-record document packet containing final policies, unapproved drafts, official corrigenda, informal rumors, and unrelated noise—returning a deterministic eligibility verdict (`eligible | ineligible | insufficient_info`) backed by the **strict minimal proof set** (`1–5` document IDs).
 
-## Optional Custom Prologue Video
+## Permanent Full-Bleed Prologue (`#prologue`)
 
-The full-bleed `OdinforcePrologue` supports an optional licensed/royalty-free background clip at `public/media/prologue.mp4`. If the file is absent or fails to load, the prologue silently falls back to the live 60fps procedural `OdinforceCanvas` Lichtenberg lightning storm with zero console errors or black screens.
+The home route (`/`) opens with a permanent, unobstructed `100vh` `#prologue` section that scrolls seamlessly into `#tribunal-gate`:
 
-To add your own clip:
-
-1. Place a short looping MP4 file at `public/media/prologue.mp4`.
-2. Reload the app (or click **Replay Prologue** in the footer).
+- If you supply a short looping MP4 at `public/media/prologue.mp4`, it plays automatically with audio unlocked via **SOUND: OFF / ON**.
+- Otherwise, it seamlessly displays `public/media/odinforce-hero.jpg` with slow Ken Burns zoom, subtle mouse parallax, drifting storm fog, and the live 60fps `OdinforceCanvas` (`mix-blend-screen`) Lichtenberg lightning overlay.
+- Use **SKIP PROLOGUE ↓** or **SCROLL TO ADVANCE FEED ⌄** to jump straight into `#tribunal-gate`.
 
 ## Multi-Page App Routes
 
