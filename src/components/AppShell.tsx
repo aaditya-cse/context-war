@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { CaseProvider, useCaseContext } from "@/context/CaseContext";
-import { playCarClick } from "@/lib/atelierAudio";
+import { playCarClick, wireFirstGestureUnlock } from "@/lib/atelierAudio";
 import { AtelierBackdrop } from "./AtelierBackdrop";
 import { CoachlineLoader } from "./CoachlineLoader";
 import { Navbar } from "./Navbar";
@@ -14,8 +14,9 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   const { isScanning, toastMessage, dismissToast, replayPrologue } =
     useCaseContext();
 
-  // Lightweight global delegated cockpit click sound for interactive controls
+  // Unlock audio cleanly on first gesture + delegated cockpit click sound
   useEffect(() => {
+    const cleanupUnlock = wireFirstGestureUnlock();
     const onGlobalClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (!target) return;
@@ -24,7 +25,10 @@ function ShellInner({ children }: { children: React.ReactNode }) {
       }
     };
     document.addEventListener("click", onGlobalClick, { passive: true });
-    return () => document.removeEventListener("click", onGlobalClick);
+    return () => {
+      cleanupUnlock();
+      document.removeEventListener("click", onGlobalClick);
+    };
   }, []);
 
   return (

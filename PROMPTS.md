@@ -164,6 +164,12 @@ To eliminate these failure modes, reasoning was split into LLM extraction follow
 - **Clean Minimal Loader (`CoachlineLoader.tsx`, `Navbar.tsx`)**: Removed `SOUND: ON / OFF` toggles and startup sound prompt clutter; loader shows `CONTEXT WAR`, gold coachline brushstroke, progress bar, and crisp `ENTER` button.
 - **Global Cockpit Click SFX (`AppShell.tsx`)**: Added a single lightweight delegated click listener calling `playCarClick()` (~45ms weighted mechanical toggle detent — muted metallic tap + soft low thump) with zero double-triggering across all interactive controls.
 
+## 23. Auto-Dismiss Coachline Loader & Cabin Tuning Ambience
+
+- **Auto-Dismiss Loader Only (`CoachlineLoader.tsx`)**: Removed `ENTER`, `Skip`, and sound buttons — displays only the hand-painted gold coachline brushstroke SVG, `CONTEXT WAR` serif title, and `0% -> 100%` progress bar (~1.8s), auto-fading smoothly into `/` (keeps `sessionStorage` gate).
+- **Acceleration + Cabin Tuning Ambience (`atelierAudio.ts`)**: Synced ~1.7s silky harmonic turbine/rev swell (`playLoaderAcceleration()`) with silent autoplay fallback + first-gesture unlock (`wireFirstGestureUnlock()`), ultra-soft electronic dashboard/cabin tuning ambience (~`0.08` volume, warm G2/D3 hum + subtle harmonic shimmer), and crisp ~40ms cockpit click detents (`playCarClick()`).
+- **Discreet Navbar Mute Icon (`Navbar.tsx`)**: Added a compact icon-only mute toggle (`Volume2` / `VolumeX`) in the sticky header so judges can mute/unmute cleanly anytime without cluttering the loader.
+
 
 
 
