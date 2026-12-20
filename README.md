@@ -1,15 +1,15 @@
-# Context War — Minimal Proof Engine
+# DOOMSDAY TRIBUNAL // Context War — Incursion Engine
 
-An **Arctic Glass** multi-page Command Desk and 3-stage authority-resolution engine built with Next.js (App Router, TypeScript, Tailwind CSS) and Framer Motion (`framer-motion`).
+A **Doomsday Tribunal** brushed-steel and sovereign-emerald Command Desk and 3-stage authority-resolution engine built with Next.js (App Router, TypeScript, Tailwind CSS) and Framer Motion (`framer-motion`).
 
 Context War evaluates a 30-record document packet containing final policies, unapproved drafts, official corrigenda, informal rumors, and unrelated noise—returning a deterministic eligibility verdict (`eligible | ineligible | insufficient_info`) backed by the **strict minimal proof set** (`1–5` document IDs).
 
 ## Multi-Page App Routes
 
-- **`/` (Showcase)**: Animated Arctic Glass hero, infinite moving evidence marquee, and 3D flipping 3-stage engine cards.
-- **`/analyze` (Live Analyzer)**: Above-the-fold 3D Flipping Verdict Card (`SCANNING...` → Verdict + Proof IDs + circular SVG Score Ring) paired with the streaming `ReasoningTerminal`, preset selector pills, and collapsible custom JSON editor.
-- **`/dossier` (30-Record Dossier)**: Filterable (`All 30`, `Proof Only`, `Superseded / Ignored`) interactive 3D flipping cards showing full text and authority/supersession rationale.
-- **`/api-docs` (API Spec & Live Tester)**: Exact `POST /api/context-war` schema, scoring formula, and one-click live endpoint tester.
+- **`/` (Tribunal Gate)**: Chamfered brushed-steel hero, infinite Incursion Ticker, and click-only 3D flipping 3-stage engine plates.
+- **`/analyze` (Verdict Chamber)**: Above-the-fold **30-Cell Reality Collapse Matrix**, **Verdict Seal Pedestal** with circular SVG Score Ring (`0 -> 100`), live `ReasoningTerminal` decree logs, preset selector pills, and custom JSON modal.
+- **`/dossier` (Iron Archive)**: Filterable (`All 30`, `Proofs Locked`, `Pruned / Superseded`) interactive click-only 3D flipping chamfered steel plates showing full text and authority rationale.
+- **`/api-docs` (Protocol Spec)**: Exact `POST /api/context-war` schema, scoring formula, and one-click Live API Probe.
 
 ## 3-Stage Reasoning Architecture
 

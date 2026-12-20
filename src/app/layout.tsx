@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
+import { Cinzel, Geist, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { AppShell } from "@/components/AppShell";
 import "./globals.css";
 
@@ -8,9 +8,10 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
   subsets: ["latin"],
+  weight: ["400", "600", "700"],
 });
 
 const spaceGrotesk = Space_Grotesk({
@@ -19,10 +20,16 @@ const spaceGrotesk = Space_Grotesk({
   weight: ["600", "700"],
 });
 
+const cinzel = Cinzel({
+  variable: "--font-crest",
+  subsets: ["latin"],
+  weight: ["600", "700"],
+});
+
 export const metadata: Metadata = {
-  title: "Context War — Prove. Cite. Decide.",
+  title: "DOOMSDAY TRIBUNAL // Context War — Incursion Engine",
   description:
-    "Arctic Glass Command Desk, Live Reasoning Terminal, and 3-stage minimal proof engine.",
+    "Brushed-steel and sovereign-emerald Context War Command Desk, Reality Collapse Matrix, and 3-stage minimal proof engine.",
 };
 
 export default function RootLayout({
@@ -33,9 +40,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${jetbrainsMono.variable} ${spaceGrotesk.variable} ${cinzel.variable} h-full antialiased`}
     >
-      <body className="min-h-full text-[#F8FAFC]">
+      <body className="min-h-full text-[#F3F5F2]">
         <AppShell>{children}</AppShell>
       </body>
     </html>

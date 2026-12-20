@@ -1,27 +1,30 @@
 @import "tailwindcss";
 
 :root {
-  --arctic-bg-deep: #07101E;
-  --arctic-bg-mid: #0B192C;
-  --arctic-text-primary: #F8FAFC;
-  --arctic-text-secondary: #CBD5E1;
-  --arctic-ice: #38BDF8;
-  --arctic-cyan: #0EA5E9;
+  --doom-obsidian: #050606;
+  --doom-cloak: #152416;
+  --doom-steel-dark: #141716;
+  --doom-steel-mid: #1C1F1E;
+  --doom-silver: #585855;
+  --doom-text-primary: #F3F5F2;
+  --doom-text-secondary: #B4B9B3;
+  --doom-emerald: #1D761C;
+  --doom-emerald-bright: #34D399;
+  --doom-bronze: #B48A4E;
+  --doom-amber: #F59E0B;
+  --doom-crimson: #F43F5E;
 
-  --accent-emerald: #10B981;
-  --accent-crimson: #F43F5E;
-  --accent-amber: #F59E0B;
-
-  --background: var(--arctic-bg-deep);
-  --foreground: var(--arctic-text-primary);
+  --background: var(--doom-obsidian);
+  --foreground: var(--doom-text-primary);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans), "Segoe UI", Arial, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-display: var(--font-display), var(--font-geist-sans), sans-serif;
+  --font-crest: var(--font-crest), Georgia, serif;
 }
 
 html {
@@ -29,14 +32,14 @@ html {
 }
 
 body {
-  background-color: #07101E;
+  background-color: #050606;
   background-image:
-    radial-gradient(circle at 15% 12%, rgba(14, 165, 233, 0.15) 0%, transparent 42%),
-    radial-gradient(circle at 85% 18%, rgba(56, 189, 248, 0.10) 0%, transparent 40%),
-    radial-gradient(circle at 50% 88%, rgba(14, 165, 233, 0.10) 0%, transparent 46%),
-    linear-gradient(180deg, #07101E 0%, #0B192C 100%);
+    radial-gradient(circle at 14% 12%, rgba(21, 36, 22, 0.72) 0%, transparent 45%),
+    radial-gradient(circle at 86% 20%, rgba(29, 118, 28, 0.14) 0%, transparent 42%),
+    radial-gradient(circle at 50% 88%, rgba(21, 36, 22, 0.52) 0%, transparent 48%),
+    linear-gradient(180deg, #050606 0%, #090C0A 100%);
   background-attachment: fixed;
-  color: var(--arctic-text-primary);
+  color: var(--doom-text-primary);
   font-family: var(--font-geist-sans), "Segoe UI", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -46,206 +49,137 @@ body {
   font-family: var(--font-display), var(--font-geist-sans), sans-serif;
 }
 
+.font-crest {
+  font-family: var(--font-crest), Georgia, serif;
+}
+
 /* ============================================================================
-   Arctic Glass Card & Tag System
+   Doomsday Brushed Steel & Chamfered Industrial Plates
    ============================================================================ */
 
-.cw-card,
-.arctic-glass {
-  background-color: rgba(15, 23, 42, 0.62);
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-  border-radius: 18px;
-  border: 1px solid rgba(125, 211, 252, 0.2);
-  box-shadow:
-    0 20px 44px -14px rgba(2, 6, 23, 0.68),
-    inset 0 1px 0 rgba(186, 230, 253, 0.22);
-  transition:
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 220ms ease,
-    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.cw-card:hover,
-.arctic-glass:hover {
-  transform: translateY(-2px);
-  border-color: rgba(56, 189, 248, 0.42);
-  box-shadow:
-    0 24px 52px -12px rgba(14, 165, 233, 0.2),
-    0 0 0 1px rgba(56, 189, 248, 0.14),
-    inset 0 1px 0 rgba(186, 230, 253, 0.32);
-}
-
-.cw-card-emerald {
-  border-top: 2px solid rgba(16, 185, 129, 0.75);
-}
-
-.cw-card-crimson {
-  border-top: 2px solid rgba(244, 63, 94, 0.75);
-}
-
-.cw-card-amber {
-  border-top: 2px solid rgba(245, 158, 11, 0.75);
-}
-
-.cw-card-ice {
-  border-top: 2px solid rgba(56, 189, 248, 0.75);
-}
-
-/* Frosted Ice-Blue Pill Tags */
-.cw-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  border-radius: 9999px;
-  padding: 0.3rem 0.85rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #BAE6FD;
-  background-color: rgba(14, 165, 233, 0.12);
-  border: 1px solid rgba(125, 211, 252, 0.24);
-  transition:
-    background-color 180ms ease,
-    color 180ms ease,
-    border-color 180ms ease,
-    transform 180ms ease,
-    box-shadow 180ms ease;
-  cursor: pointer;
-}
-
-.cw-tag:hover {
-  background-color: rgba(14, 165, 233, 0.26);
-  color: #F8FAFC;
-  border-color: rgba(56, 189, 248, 0.55);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px -4px rgba(14, 165, 233, 0.35);
-}
-
-/* Sticky Navbar Sliding Ice-Blue Hover Underline */
-.cw-nav-link {
+.steel-plate {
   position: relative;
-  display: inline-block;
-  padding-bottom: 3px;
+  background: linear-gradient(
+    145deg,
+    rgba(28, 31, 30, 0.94) 0%,
+    rgba(20, 23, 22, 0.96) 55%,
+    rgba(16, 19, 18, 0.98) 100%
+  );
+  border: 1px solid rgba(88, 88, 85, 0.5);
+  clip-path: polygon(
+    14px 0,
+    100% 0,
+    100% calc(100% - 14px),
+    calc(100% - 14px) 100%,
+    0 100%,
+    0 14px
+  );
+  box-shadow:
+    0 20px 44px -14px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition:
+    border-color 220ms ease,
+    box-shadow 220ms ease;
 }
 
-.cw-nav-link::after {
+.steel-plate-emerald {
+  border-color: rgba(52, 211, 153, 0.45);
+  box-shadow:
+    0 20px 44px -14px rgba(29, 118, 28, 0.35),
+    inset 0 1px 0 rgba(52, 211, 153, 0.22);
+}
+
+.steel-plate-bronze {
+  border-color: rgba(180, 138, 78, 0.5);
+  box-shadow:
+    0 20px 44px -14px rgba(180, 138, 78, 0.22),
+    inset 0 1px 0 rgba(245, 158, 11, 0.18);
+}
+
+.steel-plate-crimson {
+  border-color: rgba(244, 63, 94, 0.5);
+  box-shadow:
+    0 20px 44px -14px rgba(244, 63, 94, 0.28),
+    inset 0 1px 0 rgba(244, 63, 94, 0.2);
+}
+
+.steel-rivets::before,
+.steel-rivets::after {
   content: "";
   position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 2px;
-  width: 0%;
+  width: 5px;
+  height: 5px;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #38BDF8, #0EA5E9, #BAE6FD);
-  transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  background: radial-gradient(circle at 35% 35%, #a1a19a, #42423f);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+  z-index: 2;
 }
 
-.cw-nav-link:hover::after {
-  width: 100%;
+.steel-rivets::before {
+  top: 8px;
+  right: 8px;
 }
 
-/* ============================================================================
-   Pure CSS @keyframes & Staggered Utility Classes
-   ============================================================================ */
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.steel-rivets::after {
+  bottom: 8px;
+  left: 8px;
 }
 
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-}
-
-@keyframes pulseGlow {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45), 0 8px 20px -4px rgba(14, 165, 233, 0.38);
-  }
-  50% {
-    box-shadow: 0 0 0 8px rgba(56, 189, 248, 0), 0 10px 26px -4px rgba(56, 189, 248, 0.52);
-  }
-}
-
-.cw-fade-in-up {
-  animation: fadeInUp 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.cw-delay-1 {
-  animation-delay: 70ms;
-}
-
-.cw-delay-2 {
-  animation-delay: 140ms;
-}
-
-.cw-delay-3 {
-  animation-delay: 210ms;
-}
-
-.cw-float {
-  animation: float 4s ease-in-out infinite;
-}
-
-.cw-pulse-glow {
-  animation: pulseGlow 2.4s ease-in-out infinite;
-}
-
-/* Shimmer / Magnetic Hover Sweep for Primary CTAs */
-.cw-shimmer-btn {
+/* Hacknovate 8.0 Border-Tracing Light Sweep */
+.border-trace {
   position: relative;
   overflow: hidden;
 }
 
-.cw-shimmer-btn::before {
+.border-trace::after {
   content: "";
   position: absolute;
   inset: 0;
-  transform: translateX(-120%) skewX(-18deg);
   background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.45) 50%,
-    transparent 100%
+    115deg,
+    transparent 25%,
+    rgba(52, 211, 153, 0.22) 48%,
+    rgba(212, 212, 208, 0.18) 52%,
+    transparent 75%
   );
-  transition: transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateX(-130%);
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
+  z-index: 1;
 }
 
-.cw-shimmer-btn:hover::before {
-  transform: translateX(120%) skewX(-18deg);
+.border-trace:hover::after {
+  transform: translateX(130%);
 }
 
-/* Terminal Blinking Cursor */
-@keyframes cwBlink {
-  0%,
-  49% {
-    opacity: 1;
-  }
-  50%,
-  100% {
-    opacity: 0;
-  }
+/* Industrial Steel Tags */
+.cw-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 4px;
+  padding: 0.28rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #D4D8D2;
+  background-color: rgba(28, 31, 30, 0.9);
+  border: 1px solid rgba(88, 88, 85, 0.55);
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease;
+  cursor: pointer;
 }
 
-.cw-cursor {
-  animation: cwBlink 0.95s steps(1) infinite;
+.cw-tag:hover {
+  background-color: rgba(29, 118, 28, 0.26);
+  color: #F3F5F2;
+  border-color: rgba(52, 211, 153, 0.55);
 }
 
 /* ============================================================================
-   3D Flip Card Utilities (Stationary Hitbox, Zero Hover/Click Conflict)
+   Flicker-Free Click-Only 3D Flip Utilities
    ============================================================================ */
 
 .flip-card {
@@ -261,8 +195,7 @@ body {
   will-change: transform;
 }
 
-.flip-card.flipped .flip-inner,
-.flip-card-hover:hover .flip-inner {
+.flip-card.flipped .flip-inner {
   transform: rotateY(180deg);
 }
 
@@ -284,29 +217,32 @@ body {
   pointer-events: none;
 }
 
-/* Preserve face transforms & swap pointer-events when flipped */
-.flip-card.flipped .flip-front,
-.flip-card-hover:hover .flip-front {
+.flip-card.flipped .flip-front {
   pointer-events: none;
 }
 
-.flip-card.flipped .flip-back,
-.flip-card-hover:hover .flip-back {
+.flip-card.flipped .flip-back {
   pointer-events: auto;
 }
 
-/* Prevent .cw-card:hover translateY from overwriting 3D face transforms */
-.flip-front.cw-card:hover {
-  transform: rotateY(0deg) translateZ(1px);
-}
-
-.flip-back.cw-card:hover {
-  transform: rotateY(180deg) translateZ(1px);
-}
-
 /* ============================================================================
-   Smooth Infinite Marquee
+   Keyframes: Heavy Stamp Slam, Marquee, Blink, Pulse
    ============================================================================ */
+
+@keyframes sealSlam {
+  0% {
+    opacity: 0;
+    transform: scale(1.85) rotate(-10deg);
+  }
+  68% {
+    opacity: 1;
+    transform: scale(0.95) rotate(-2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-3deg);
+  }
+}
 
 @keyframes marqueeScroll {
   0% {
@@ -315,6 +251,39 @@ body {
   100% {
     transform: translateX(-50%);
   }
+}
+
+@keyframes cwBlink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes pulseSovereign {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.45), 0 8px 20px -4px rgba(29, 118, 28, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(52, 211, 153, 0), 0 10px 26px -4px rgba(52, 211, 153, 0.55);
+  }
+}
+
+.animate-seal-slam {
+  animation: sealSlam 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cw-cursor {
+  animation: cwBlink 0.95s steps(1) infinite;
+}
+
+.cw-pulse-sovereign {
+  animation: pulseSovereign 2.4s ease-in-out infinite;
 }
 
 .marquee-container {
@@ -338,27 +307,17 @@ body {
    ============================================================================ */
 
 @media (prefers-reduced-motion: reduce) {
-  .cw-card,
-  .arctic-glass,
-  .cw-tag {
-    transition: none;
-  }
-
-  .cw-card:hover,
-  .arctic-glass:hover,
-  .cw-tag:hover {
-    transform: none;
-  }
-
-  .cw-fade-in-up,
-  .cw-float,
-  .cw-pulse-glow,
-  .cw-cursor,
-  .marquee-track {
-    animation: none !important;
-  }
-
+  .steel-plate,
+  .cw-tag,
+  .border-trace::after,
   .flip-inner {
     transition: none;
+  }
+
+  .animate-seal-slam,
+  .cw-cursor,
+  .cw-pulse-sovereign,
+  .marquee-track {
+    animation: none !important;
   }
 }

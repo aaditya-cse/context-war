@@ -39,9 +39,9 @@ export function ScoreGaugeSVG({
 
   const strokeColor =
     total === null
-      ? "#334155"
+      ? "#303432"
       : total >= 90
-        ? "#10B981"
+        ? "#34D399"
         : total >= 60
           ? "#F59E0B"
           : "#F43F5E";
@@ -62,7 +62,7 @@ export function ScoreGaugeSVG({
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="#1E293B"
+            stroke="#1C1F1E"
             strokeWidth={strokeWidth}
           />
           <motion.circle
@@ -80,28 +80,28 @@ export function ScoreGaugeSVG({
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="font-mono text-2xl font-bold tracking-tight text-[#F8FAFC]">
+          <span className="font-mono text-2xl font-bold tracking-tight text-[#F3F5F2]">
             {total !== null ? displayTotal : "--"}
           </span>
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+          <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#B4B9B3]">
             / 100
           </span>
         </div>
       </div>
 
       <div className="flex-1 space-y-2 text-xs">
-        <div className="rounded-xl border border-sky-300/20 bg-slate-950/60 px-3 py-2">
-          <div className="flex items-center justify-between text-[#CBD5E1]">
-            <span>Decision</span>
-            <span className="font-mono font-bold text-[#38BDF8]">
+        <div className="rounded border border-[#585855]/45 bg-[#0A0C0B]/80 px-3 py-2">
+          <div className="flex items-center justify-between text-[#B4B9B3]">
+            <span className="font-mono">DECISION</span>
+            <span className="font-mono font-bold text-[#34D399]">
               {total !== null ? decisionScore : "--"} / 40
             </span>
           </div>
         </div>
-        <div className="rounded-xl border border-emerald-400/20 bg-slate-950/60 px-3 py-2">
-          <div className="flex items-center justify-between text-[#CBD5E1]">
-            <span>Evidence F1</span>
-            <span className="font-mono font-bold text-[#10B981]">
+        <div className="rounded border border-[#585855]/45 bg-[#0A0C0B]/80 px-3 py-2">
+          <div className="flex items-center justify-between text-[#B4B9B3]">
+            <span className="font-mono">EVIDENCE F1</span>
+            <span className="font-mono font-bold text-[#B48A4E]">
               {total !== null ? evidenceScore : "--"} / 60
             </span>
           </div>

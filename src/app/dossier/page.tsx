@@ -7,7 +7,7 @@ import { ArrowRight, FileText, Filter, Play, RotateCw } from "lucide-react";
 import { useCaseContext } from "@/context/CaseContext";
 import type { AuthorityType, ClassifiedDocumentRecord } from "@/types/contextWar";
 
-type DossierTab = "all" | "proof" | "superseded";
+type ArchiveTab = "all" | "proof" | "pruned";
 
 const AUTHORITY_LABELS: Record<AuthorityType, string> = {
   official_correction: "Official Correction",
@@ -17,7 +17,7 @@ const AUTHORITY_LABELS: Record<AuthorityType, string> = {
   informal_message: "Informal Message",
 };
 
-export default function DossierPage() {
+export default function IronArchivePage() {
   const {
     activeRequest,
     analysis,
@@ -27,7 +27,7 @@ export default function DossierPage() {
     setSelectedId,
   } = useCaseContext();
 
-  const [filter, setFilter] = useState<DossierTab>("all");
+  const [filter, setFilter] = useState<ArchiveTab>("all");
   const [flippedIds, setFlippedIds] = useState<Record<string, boolean>>({});
 
   const citedSet = useMemo(
@@ -46,7 +46,7 @@ export default function DossierPage() {
   const filteredDocs = useMemo(() => {
     return activeRequest.documents.filter((doc) => {
       if (filter === "proof") return citedSet.has(doc.id);
-      if (filter === "superseded") {
+      if (filter === "pruned") {
         const rec = classifiedMap.get(doc.id);
         return Boolean(
           rec &&
@@ -59,10 +59,10 @@ export default function DossierPage() {
     });
   }, [activeRequest.documents, filter, citedSet, classifiedMap]);
 
-  const tabs: { key: DossierTab; label: string }[] = [
+  const tabs: { key: ArchiveTab; label: string }[] = [
     { key: "all", label: `All ${activeRequest.documents.length}` },
-    { key: "proof", label: `Proof Only (${analysis?.evidence.length ?? 0})` },
-    { key: "superseded", label: "Superseded / Ignored" },
+    { key: "proof", label: `Proofs Locked (${analysis?.evidence.length ?? 0})` },
+    { key: "pruned", label: "Pruned / Superseded" },
   ];
 
   const toggleCardFlip = (id: string) => {
@@ -73,24 +73,24 @@ export default function DossierPage() {
   return (
     <div className="space-y-6">
       {/* Header & Filter Controls */}
-      <section className="cw-card cw-card-ice p-6">
+      <section className="steel-plate steel-rivets p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-[#38BDF8]">
+            <div className="flex items-center gap-2 font-crest text-xs font-bold uppercase tracking-[0.2em] text-[#34D399]">
               <FileText className="h-4 w-4" />
-              <span>Interactive 30-Record Dossier</span>
+              <span>IRON ARCHIVE // 30-RECORD DOSSIER</span>
             </div>
-            <h1 className="font-display mt-1 text-2xl font-bold text-[#F8FAFC]">
+            <h1 className="font-display mt-1 text-2xl font-bold text-[#F3F5F2]">
               {activeRequest.question}
             </h1>
-            <p className="mt-1 font-mono text-xs text-[#94A3B8]">
-              Click any card to flip 180&deg; for full record text &amp; authority
-              rationale.
+            <p className="mt-1 font-mono text-xs text-[#B4B9B3]">
+              Click any chamfered steel plate to flip 180&deg; for full text &amp;
+              tribunal rationale.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <Filter className="mr-1 h-3.5 w-3.5 text-[#94A3B8]" />
+            <Filter className="mr-1 h-3.5 w-3.5 text-[#B48A4E]" />
             {tabs.map((tab) => {
               const active = filter === tab.key;
               return (
@@ -98,15 +98,15 @@ export default function DossierPage() {
                   key={tab.key}
                   type="button"
                   onClick={() => setFilter(tab.key)}
-                  className={`relative rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                    active ? "text-[#07101E]" : "text-[#BAE6FD] hover:text-[#F8FAFC]"
+                  className={`relative rounded px-3.5 py-1.5 font-mono text-xs font-bold transition cursor-pointer ${
+                    active ? "text-[#050606]" : "text-[#B4B9B3] hover:text-[#F3F5F2]"
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="dossier-route-filter-pill"
                       transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 rounded-full bg-[#38BDF8] shadow-[0_0_12px_rgba(56,189,248,0.45)]"
+                      className="absolute inset-0 rounded bg-[#34D399] shadow-[0_0_12px_rgba(52,211,153,0.45)]"
                     />
                   )}
                   <span className="relative z-10">{tab.label}</span>
@@ -116,29 +116,28 @@ export default function DossierPage() {
           </div>
         </div>
 
-        {/* Prompt CTA if not yet analyzed */}
         {!analysis && (
-          <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-sky-300/25 bg-slate-950/65 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="text-xs text-[#CBD5E1]">
-              <strong className="text-[#F8FAFC]">No analysis result loaded yet.</strong>{" "}
-              Run the Nexa Demo in 1 click or open the Live Analyzer to see Proof
-              vs. Superseded badges.
+          <div className="mt-5 flex flex-col gap-3 rounded border border-[#B48A4E]/45 bg-[#0A0C0B]/85 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="text-xs text-[#B4B9B3]">
+              <strong className="text-[#F3F5F2]">No decree locked yet.</strong>{" "}
+              Execute the Nexa Demo in 1 click or enter the Verdict Chamber to
+              classify all 30 records.
             </div>
             <div className="flex flex-wrap gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={() => void runNexaDemo()}
                 disabled={isScanning}
-                className="cw-shimmer-btn inline-flex items-center gap-1.5 rounded-full bg-[#38BDF8] px-4 py-2 text-xs font-bold text-[#07101E] transition hover:bg-[#7DD3FC] disabled:opacity-60 cursor-pointer"
+                className="border-trace inline-flex items-center gap-1.5 rounded bg-[#1D761C] px-4 py-2 font-mono text-xs font-bold uppercase text-[#F3F5F2] transition hover:bg-[#238E22] disabled:opacity-60 cursor-pointer"
               >
                 <Play className="h-3.5 w-3.5 fill-current" />
-                <span>{isScanning ? "Running..." : "Run Nexa Demo"}</span>
+                <span>{isScanning ? "Collapsing..." : "Run Nexa Demo"}</span>
               </button>
               <Link
                 href="/analyze"
-                className="cw-tag inline-flex items-center gap-1 text-xs"
+                className="cw-tag inline-flex items-center gap-1 font-mono text-xs"
               >
-                <span>Open Analyzer</span>
+                <span>Verdict Chamber</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -146,18 +145,18 @@ export default function DossierPage() {
         )}
       </section>
 
-      {/* 30 Interactive 3D Flipping Record Cards (Click Only, No layout prop on .flip-card) */}
+      {/* 30 Click-Only Chamfered Steel Flip Plates */}
       <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <AnimatePresence>
           {filteredDocs.length === 0 ? (
             <motion.div
-              key="empty-dossier-grid"
+              key="empty-archive"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="cw-card col-span-full p-8 text-center text-sm text-[#94A3B8]"
+              className="steel-plate col-span-full p-8 text-center font-mono text-sm text-[#B4B9B3]"
             >
-              No records match this filter.
+              No records match this archive filter.
             </motion.div>
           ) : (
             filteredDocs.map((doc) => {
@@ -170,23 +169,23 @@ export default function DossierPage() {
                 classified?.authorityType === "informal_message";
               const isFlipped = Boolean(flippedIds[doc.id]);
 
-              const borderVariant = isCited
-                ? "cw-card-emerald"
+              const plateVariant = isCited
+                ? "steel-plate-emerald"
                 : isSuperseded || isTrap
-                  ? "cw-card-amber"
-                  : "cw-card-ice";
+                  ? "steel-plate-bronze"
+                  : "";
 
               const reasonText = isCited
                 ? classified?.notes ||
-                  `Cited as minimal proof (${AUTHORITY_LABELS[classified?.authorityType ?? "official_record"]}).`
+                  `Locked as minimal proof (${AUTHORITY_LABELS[classified?.authorityType ?? "official_record"]}).`
                 : isSuperseded
                   ? classified?.supersededBy
-                    ? `Superseded by ${classified.supersededBy} (excluded from active proof).`
-                    : "Superseded by a higher-authority record."
+                    ? `Pruned: superseded by ${classified.supersededBy}.`
+                    : "Pruned: superseded by a higher-authority record."
                   : isTrap
-                    ? `${AUTHORITY_LABELS[classified!.authorityType]} — ignored by Stage 2 authority filter.`
+                    ? `Pruned: ${AUTHORITY_LABELS[classified!.authorityType]} ignored by authority hierarchy.`
                     : classified?.notes ||
-                      "Background/noise record excluded from the minimal 1–5 proof set.";
+                      "Background/noise record collapsed from minimal proof set.";
 
               return (
                 <motion.div
@@ -206,28 +205,28 @@ export default function DossierPage() {
                     <div className="flip-inner">
                       {/* Front Face */}
                       <div
-                        className={`flip-front cw-card ${borderVariant} flex flex-col justify-between p-5 ${
-                          isSelected ? "ring-2 ring-[#38BDF8]" : ""
+                        className={`flip-front steel-plate steel-rivets ${plateVariant} border-trace flex flex-col justify-between p-5 ${
+                          isSelected ? "ring-2 ring-[#34D399]" : ""
                         }`}
                       >
                         <div>
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="font-mono text-sm font-extrabold text-[#F8FAFC]">
+                            <span className="font-mono text-sm font-extrabold text-[#F3F5F2]">
                               {doc.id}
                             </span>
                             <div className="flex flex-wrap gap-1.5">
                               {isCited && (
-                                <span className="rounded-full bg-[#10B981] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#07101E]">
-                                  CITED PROOF
+                                <span className="rounded bg-[#1D761C] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#F3F5F2]">
+                                  PROOF LOCKED
                                 </span>
                               )}
                               {isSuperseded && (
-                                <span className="rounded-full bg-[#F43F5E]/20 border border-[#F43F5E]/40 px-2 py-0.5 font-mono text-[10px] font-bold text-[#FB7185]">
-                                  SUPERSEDED
+                                <span className="rounded border border-[#F43F5E]/50 bg-[#F43F5E]/15 px-2 py-0.5 font-mono text-[10px] font-bold text-[#FB7185]">
+                                  PRUNED
                                 </span>
                               )}
                               {!isSuperseded && isTrap && (
-                                <span className="rounded-full bg-[#F59E0B]/20 border border-[#F59E0B]/40 px-2 py-0.5 font-mono text-[10px] font-bold text-[#FBBF24]">
+                                <span className="rounded border border-[#B48A4E]/60 bg-[#B48A4E]/15 px-2 py-0.5 font-mono text-[10px] font-bold text-[#FBBF24]">
                                   TRAP
                                 </span>
                               )}
@@ -235,49 +234,49 @@ export default function DossierPage() {
                           </div>
 
                           <div className="mt-2">
-                            <span className="cw-tag py-0.5 px-2 text-[10px]">
+                            <span className="cw-tag py-0.5 px-2 font-mono text-[10px]">
                               {classified
                                 ? AUTHORITY_LABELS[classified.authorityType]
-                                : "Neutral / Unclassified"}
+                                : "Neutral Reality"}
                             </span>
                           </div>
 
                           <p
                             className={`mt-2.5 line-clamp-3 text-xs leading-relaxed ${
                               isSuperseded || isTrap
-                                ? "line-through text-[#64748B]"
-                                : "text-[#CBD5E1]"
+                                ? "line-through text-[#585855]"
+                                : "text-[#B4B9B3]"
                             }`}
                           >
                             {doc.text}
                           </p>
                         </div>
 
-                        <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold text-[#7DD3FC]">
+                        <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold text-[#B48A4E]">
                           <RotateCw className="h-3 w-3" />
-                          <span>Click to flip for full text &amp; reason</span>
+                          <span>Click to flip plate</span>
                         </div>
                       </div>
 
                       {/* Back Face */}
                       <div
-                        className={`flip-back cw-card ${borderVariant} flex flex-col justify-between bg-slate-950/90 p-5`}
+                        className={`flip-back steel-plate steel-rivets ${plateVariant} flex flex-col justify-between p-5`}
                       >
-                        <div className="flex items-center justify-between border-b border-sky-300/15 pb-2">
-                          <span className="font-mono text-xs font-bold text-[#38BDF8]">
-                            {doc.id} // RATIONALE
+                        <div className="flex items-center justify-between border-b border-[#585855]/45 pb-2">
+                          <span className="font-mono text-xs font-bold text-[#34D399]">
+                            {doc.id} // ARCHIVE RECORD
                           </span>
-                          <span className="font-mono text-[10px] text-[#94A3B8]">
+                          <span className="font-mono text-[10px] text-[#B4B9B3]">
                             Click to return
                           </span>
                         </div>
 
-                        <div className="my-2 max-h-24 overflow-y-auto pr-1 text-xs leading-relaxed text-[#F8FAFC]">
+                        <div className="my-2 max-h-24 overflow-y-auto pr-1 text-xs leading-relaxed text-[#F3F5F2]">
                           {doc.text}
                         </div>
 
-                        <div className="rounded-xl border border-sky-300/20 bg-slate-900/80 p-2.5 text-[11px] text-[#CBD5E1]">
-                          <strong className="text-[#38BDF8]">Status:</strong>{" "}
+                        <div className="rounded border border-[#585855]/50 bg-[#0A0C0B]/90 p-2.5 text-[11px] text-[#B4B9B3]">
+                          <strong className="font-mono text-[#B48A4E]">DECREE:</strong>{" "}
                           {reasonText}
                         </div>
                       </div>

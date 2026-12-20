@@ -79,6 +79,13 @@ To eliminate these failure modes, reasoning was split into LLM extraction follow
 - **Stationary Perspective & Face Isolation (`globals.css`)**: Moved `perspective: 1200px` exclusively to stationary `.flip-card`, added `will-change: transform` on `.flip-inner`, applied `translateZ(1px)` to `.flip-front`/`.flip-back`, swapped `pointer-events` between hidden/visible faces, and prevented `.cw-card:hover` `translateY(-2px)` from overwriting 3D face `rotateY` transforms.
 - **Zero Hover/Click/Layout Conflicts (`page.tsx`, `dossier/page.tsx`)**: Made Home `/` feature cards hover-only via `.flip-card-hover:hover .flip-inner`, kept `/analyze` Verdict card state-only, and made `/dossier` cards click-only with no Framer Motion `layout` / `popLayout` transform overrides on `.flip-card`.
 
+## 10. Doomsday Tribunal // Incursion Engine Redesign
+
+- **Doomsday Design System (`globals.css`, `layout.tsx`)**: Void Obsidian (`#050606`) + Doom Cloak Green (`#152416`) radial ambient washes, chamfered brushed-steel plates (`.steel-plate`, `.steel-rivets`), `.border-trace` edge sweeps, `Space Grotesk` + `Cinzel` + `JetBrains Mono` typography, and click-only 3D flip utilities.
+- **Kinetic Components (`IncursionBackground.tsx`, `BlastDoorIntro.tsx`, `Navbar.tsx`)**: Counter-rotating multiversal incursion rings, skippable brushed-steel blast-door intro, and obsidian-steel sticky navbar with `CW` crest and emerald `layoutId` active indicator.
+- **Verdict Chamber & Iron Archive (`/`, `/analyze`, `/dossier`, `/api-docs`)**: Added the above-the-fold **30-Cell Reality Collapse Matrix**, **Verdict Seal Pedestal** (`animate-seal-slam` + `ScoreGaugeSVG`), sequential `ReasoningTerminal` decree logs, click-only chamfered steel Iron Archive flip plates, and Live API Probe.
+
+
 
 
 

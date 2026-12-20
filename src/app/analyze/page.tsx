@@ -1,18 +1,18 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
   FileJson,
+  Grid3X3,
   Play,
   Radar,
   Terminal,
+  X,
   XCircle,
 } from "lucide-react";
 import { AuthorityHierarchyStrip } from "@/components/AuthorityHierarchyStrip";
@@ -20,7 +20,7 @@ import { ReasoningTerminal } from "@/components/ReasoningTerminal";
 import { ScoreGaugeSVG } from "@/components/ScoreGaugeSVG";
 import { useCaseContext } from "@/context/CaseContext";
 import { TEST_CASES } from "@/data/testCases";
-import type { ContextWarRequest, Decision } from "@/types/contextWar";
+import type { ClassifiedDocumentRecord, ContextWarRequest, Decision } from "@/types/contextWar";
 
 const SHORT_LABELS: Record<string, string> = {
   "case-01-nexa-asha-demo": "Nexa Demo",
@@ -37,31 +37,31 @@ const SHORT_LABELS: Record<string, string> = {
   "case-12-correction-and-draft-combo": "Combined Traps",
 };
 
-const DECISION_BADGE: Record<
+const SEAL_META: Record<
   Decision,
-  { label: string; badgeClass: string; borderClass: string; icon: React.ReactNode }
+  { label: string; plateClass: string; badgeClass: string; icon: React.ReactNode }
 > = {
   eligible: {
     label: "ELIGIBLE",
-    badgeClass: "border-[#10B981]/50 bg-[#10B981]/15 text-[#10B981]",
-    borderClass: "cw-card-emerald",
-    icon: <CheckCircle2 className="h-4 w-4 text-[#10B981]" />,
+    plateClass: "steel-plate-emerald",
+    badgeClass: "border-[#34D399]/60 bg-[#1D761C]/35 text-[#34D399]",
+    icon: <CheckCircle2 className="h-4 w-4 text-[#34D399]" />,
   },
   ineligible: {
     label: "INELIGIBLE",
-    badgeClass: "border-[#F43F5E]/50 bg-[#F43F5E]/15 text-[#FB7185]",
-    borderClass: "cw-card-crimson",
+    plateClass: "steel-plate-crimson",
+    badgeClass: "border-[#F43F5E]/60 bg-[#F43F5E]/20 text-[#FB7185]",
     icon: <XCircle className="h-4 w-4 text-[#F43F5E]" />,
   },
   insufficient_info: {
     label: "INSUFFICIENT INFO",
-    badgeClass: "border-[#F59E0B]/50 bg-[#F59E0B]/15 text-[#FBBF24]",
-    borderClass: "cw-card-amber",
+    plateClass: "steel-plate-bronze",
+    badgeClass: "border-[#B48A4E]/65 bg-[#B48A4E]/20 text-[#FBBF24]",
     icon: <AlertTriangle className="h-4 w-4 text-[#F59E0B]" />,
   },
 };
 
-export default function LiveAnalyzerPage() {
+export default function VerdictChamberPage() {
   const {
     activePreset,
     activeRequest,
@@ -77,7 +77,7 @@ export default function LiveAnalyzerPage() {
   } = useCaseContext();
 
   const spotlightRef = useRef<HTMLElement>(null);
-  const [editorOpen, setEditorOpen] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
   const [customQuestion, setCustomQuestion] = useState(activeRequest.question);
   const [jsonInput, setJsonInput] = useState(JSON.stringify(activeRequest, null, 2));
   const [jsonError, setJsonError] = useState<string | null>(null);
@@ -88,12 +88,21 @@ export default function LiveAnalyzerPage() {
     setJsonError(null);
   }, [activeRequest]);
 
-  const handleAnalyzeClick = () => {
+  const citedSet = useMemo(() => new Set(analysis?.evidence ?? []), [analysis]);
+  const classifiedMap = useMemo(() => {
+    const map = new Map<string, ClassifiedDocumentRecord>();
+    for (const rec of analysis?.classifiedRecords ?? []) {
+      map.set(rec.id, rec);
+    }
+    return map;
+  }, [analysis]);
+
+  const handleExecuteVerdict = () => {
     spotlightRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     void analyzeCase();
   };
 
-  const handleLoadAndAnalyzeCustom = () => {
+  const handleLoadAndExecuteCustom = () => {
     try {
       const parsed = JSON.parse(jsonInput) as Partial<ContextWarRequest>;
       if (typeof parsed.case_id !== "string" || !parsed.case_id.trim()) {
@@ -118,7 +127,7 @@ export default function LiveAnalyzerPage() {
         documents: parsed.documents,
       };
       loadCustomCase(customReq);
-      setEditorOpen(false);
+      setModalOpen(false);
       spotlightRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       void analyzeCase(customReq, null);
     } catch (err) {
@@ -126,218 +135,242 @@ export default function LiveAnalyzerPage() {
     }
   };
 
-  const isVerdictFlipped = Boolean(analysis && !isScanning);
-
   return (
     <div className="space-y-6">
-      {/* ABOVE-THE-FOLD RESULT SPOTLIGHT: 3D Flipping Verdict Card + Live Reasoning Terminal */}
+      {/* ABOVE-THE-FOLD VERDICT CHAMBER SPOTLIGHT */}
       <section
         ref={spotlightRef}
         className="grid grid-cols-1 gap-6 lg:grid-cols-12"
-        aria-label="Result spotlight"
+        aria-label="Verdict Chamber Spotlight"
       >
-        {/* Left: 3D Flipping Verdict Card */}
-        <div className="lg:col-span-5">
-          <div
-            className={`flip-card h-full min-h-[360px] w-full ${
-              isVerdictFlipped ? "flipped" : ""
-            }`}
-          >
-            <div className="flip-inner min-h-[360px]">
-              {/* Front Face: Standby / Animated SCANNING... Laser Pulse */}
-              <div className="flip-front cw-card cw-card-ice flex flex-col justify-between overflow-hidden p-6">
-                {isScanning && (
-                  <motion.div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-[#38BDF8] to-transparent shadow-[0_0_16px_#38BDF8]"
-                    animate={{ y: [0, 340, 0] }}
-                    transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-                  />
-                )}
-
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#38BDF8]">
-                    {isScanning ? "SCANNING PACKET..." : "VERDICT LOCK"}
-                  </span>
-                  <Radar
-                    className={`h-5 w-5 text-[#38BDF8] ${
-                      isScanning ? "animate-spin" : ""
-                    }`}
-                  />
-                </div>
-
-                <div className="my-auto space-y-3 py-4">
-                  <div className="font-mono text-xs text-[#94A3B8]">
-                    ACTIVE QUESTION // {activeRequest.case_id}
-                  </div>
-                  <h1 className="font-display text-xl font-bold text-[#F8FAFC]">
-                    {activeRequest.question}
-                  </h1>
-                  {errorMessage ? (
-                    <div className="rounded-xl border border-[#F43F5E]/40 bg-[#F43F5E]/10 p-3 text-xs text-[#FDA4AF]">
-                      {errorMessage}
-                    </div>
-                  ) : (
-                    <p className="text-xs leading-relaxed text-[#CBD5E1]">
-                      {isScanning
-                        ? `Evaluating ${activeRequest.documents.length} records through Authority Filter, Minimal Proof Selector, and Guardrail...`
-                        : "Click Analyze Case below (or pick any preset) — this card flips 180° the instant the verdict locks."}
-                    </p>
-                  )}
-                </div>
-
-                <div className="flex items-center justify-between border-t border-sky-300/15 pt-4">
-                  <span className="font-mono text-[11px] text-[#94A3B8]">
-                    {activeRequest.documents.length} records queued
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleAnalyzeClick}
-                    disabled={isScanning}
-                    className="cw-pulse-glow cw-shimmer-btn inline-flex items-center gap-2 rounded-full bg-[#38BDF8] px-5 py-2.5 text-xs font-bold text-[#07101E] transition hover:bg-[#7DD3FC] disabled:opacity-60 cursor-pointer"
-                  >
-                    <Play className="h-3.5 w-3.5 fill-current" />
-                    <span>{isScanning ? "Scanning..." : "Analyze Case"}</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Back Face: Flips 180deg to Reveal Verdict, 1-5 Proof Pills & Score Ring */}
-              <div
-                className={`flip-back cw-card ${
-                  analysis ? DECISION_BADGE[analysis.decision].borderClass : "cw-card-ice"
-                } flex flex-col justify-between p-6`}
+        {/* Left: Verdict Seal Pedestal + Animated Score Ring */}
+        <div
+          className={`steel-plate steel-rivets ${
+            analysis ? SEAL_META[analysis.decision].plateClass : "steel-plate-emerald"
+          } flex flex-col justify-between p-6 lg:col-span-5`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#585855]/40 pb-3">
+            <span className="font-crest text-xs font-bold tracking-[0.2em] text-[#B48A4E]">
+              VERDICT SEAL PEDESTAL
+            </span>
+            {analysis ? (
+              <span
+                key={`seal-${analysis.decision}-${analysis.evidence.join(",")}`}
+                className={`animate-seal-slam inline-flex items-center gap-1.5 rounded border-2 px-3 py-1 font-mono text-xs font-extrabold tracking-widest ${
+                  SEAL_META[analysis.decision].badgeClass
+                }`}
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#94A3B8]">
-                    VERDICT REVEAL
-                  </span>
-                  {analysis && (
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs font-extrabold ${
-                        DECISION_BADGE[analysis.decision].badgeClass
-                      }`}
-                    >
-                      {DECISION_BADGE[analysis.decision].icon}
-                      {DECISION_BADGE[analysis.decision].label}
-                    </span>
-                  )}
-                </div>
+                {SEAL_META[analysis.decision].icon}
+                {SEAL_META[analysis.decision].label}
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 rounded border border-[#585855]/50 bg-[#0A0C0B] px-2.5 py-1 font-mono text-[11px] font-bold text-[#B4B9B3]">
+                <Radar className={`h-3.5 w-3.5 text-[#34D399] ${isScanning ? "animate-spin" : ""}`} />
+                {isScanning ? "COLLAPSING..." : "AWAITING DECREE"}
+              </span>
+            )}
+          </div>
 
-                <div className="my-3">
-                  <ScoreGaugeSVG
-                    total={lastScore ? lastScore.total : null}
-                    decisionScore={lastScore ? lastScore.decisionScore : 0}
-                    evidenceScore={lastScore ? lastScore.evidenceScore : 0}
-                  />
-                </div>
+          <div className="my-4 space-y-3">
+            <div className="font-mono text-[11px] text-[#B48A4E]">
+              CASE // {activeRequest.case_id}
+            </div>
+            <h1 className="font-display text-lg font-bold leading-snug text-[#F3F5F2]">
+              {activeRequest.question}
+            </h1>
 
-                {analysis && (
-                  <div className="space-y-3">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="mr-1 font-mono text-[10px] font-bold uppercase text-[#94A3B8]">
-                        Proof:
-                      </span>
-                      {analysis.evidence.map((id) => (
-                        <button
-                          key={`flip-proof-${id}`}
-                          type="button"
-                          onClick={() => setSelectedId(id)}
-                          className={`rounded-full border px-2.5 py-0.5 font-mono text-xs font-bold transition cursor-pointer ${
-                            selectedId === id
-                              ? "border-[#38BDF8] bg-[#38BDF8] text-[#07101E]"
-                              : "border-emerald-400/45 bg-emerald-500/15 text-[#10B981]"
-                          }`}
-                        >
-                          {id}
-                        </button>
-                      ))}
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-sky-300/15 pt-3">
-                      <Link
-                        href="/dossier"
-                        className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#38BDF8] hover:underline"
-                      >
-                        <span>Inspect All 30 Records</span>
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={handleAnalyzeClick}
-                        disabled={isScanning}
-                        className="cw-tag text-[11px]"
-                      >
-                        Re-Run
-                      </button>
-                    </div>
-                  </div>
-                )}
+            {errorMessage && (
+              <div className="rounded border border-[#F43F5E]/50 bg-[#F43F5E]/15 p-3 font-mono text-xs text-[#FB7185]">
+                {errorMessage}
               </div>
+            )}
+
+            <div className="pt-1">
+              <ScoreGaugeSVG
+                total={lastScore ? lastScore.total : null}
+                decisionScore={lastScore ? lastScore.decisionScore : 0}
+                evidenceScore={lastScore ? lastScore.evidenceScore : 0}
+              />
+            </div>
+          </div>
+
+          <div className="space-y-3 border-t border-[#585855]/40 pt-4">
+            {analysis && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="mr-1 font-mono text-[10px] font-bold uppercase text-[#B4B9B3]">
+                  Proofs:
+                </span>
+                {analysis.evidence.map((id) => (
+                  <button
+                    key={`seal-proof-${id}`}
+                    type="button"
+                    onClick={() => setSelectedId(id)}
+                    className={`rounded border px-2.5 py-0.5 font-mono text-xs font-bold transition cursor-pointer ${
+                      selectedId === id
+                        ? "border-[#34D399] bg-[#34D399] text-[#050606]"
+                        : "border-[#34D399]/50 bg-[#152416] text-[#34D399]"
+                    }`}
+                  >
+                    {id}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={handleExecuteVerdict}
+                disabled={isScanning}
+                className="cw-pulse-sovereign border-trace inline-flex items-center gap-2 rounded bg-[#1D761C] px-4 py-2 font-mono text-xs font-extrabold uppercase tracking-wider text-[#F3F5F2] transition hover:bg-[#238E22] disabled:opacity-60 cursor-pointer"
+              >
+                <Play className="h-3.5 w-3.5 fill-current" />
+                <span>{isScanning ? "Collapsing..." : "Execute Verdict"}</span>
+              </button>
+
+              <Link
+                href="/dossier"
+                className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#34D399] hover:underline"
+              >
+                <span>Iron Archive</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
           </div>
         </div>
 
-        {/* Right: Live Reasoning Terminal */}
-        <div className="cw-card cw-card-ice p-6 lg:col-span-7">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-sky-300/15 pb-3">
-            <div className="flex items-center gap-2">
-              <Terminal className="h-4 w-4 text-[#38BDF8]" />
-              <h2 className="font-display text-base font-bold text-[#F8FAFC]">
-                Live Reasoning Terminal
-              </h2>
+        {/* Right: 30-Cell Reality Collapse Matrix + Live Decree Terminal */}
+        <div className="steel-plate steel-rivets flex flex-col justify-between gap-5 p-6 lg:col-span-7">
+          {/* 30-Cell Reality Collapse Matrix */}
+          <div>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#585855]/40 pb-2.5">
+              <div className="flex items-center gap-2">
+                <Grid3X3 className="h-4 w-4 text-[#34D399]" />
+                <h2 className="font-crest text-xs font-bold uppercase tracking-[0.18em] text-[#F3F5F2]">
+                  30-Cell Reality Collapse Matrix
+                </h2>
+              </div>
+              <span className="font-mono text-[10px] text-[#B48A4E]">
+                {analysis
+                  ? `${analysis.evidence.length} LOCKED // ${
+                      activeRequest.documents.length - analysis.evidence.length
+                    } COLLAPSED`
+                  : `${activeRequest.documents.length} REALITIES ARMED`}
+              </span>
             </div>
-            <span className="cw-tag font-mono text-[11px]">
-              {activeRequest.documents.length} Records
-            </span>
+
+            <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-10">
+              {activeRequest.documents.map((doc, idx) => {
+                const isCited = citedSet.has(doc.id);
+                const rec = classifiedMap.get(doc.id);
+                const isPruned = Boolean(
+                  analysis &&
+                    !isCited &&
+                    (rec?.isSuperseded ||
+                      rec?.authorityType === "draft_policy" ||
+                      rec?.authorityType === "informal_message")
+                );
+                const isDimmed = Boolean(analysis && !isCited && !isPruned);
+                const isSelected = selectedId === doc.id;
+
+                let cellStyle =
+                  "border-[#585855]/50 bg-[#0A0C0B] text-[#B4B9B3] hover:border-[#34D399]/60";
+                if (isCited && analysis) {
+                  cellStyle =
+                    analysis.decision === "eligible"
+                      ? "border-[#34D399] bg-[#1D761C]/45 text-[#F3F5F2] shadow-[0_0_12px_rgba(52,211,153,0.45)]"
+                      : analysis.decision === "ineligible"
+                        ? "border-[#F43F5E] bg-[#F43F5E]/30 text-[#F3F5F2] shadow-[0_0_12px_rgba(244,63,94,0.4)]"
+                        : "border-[#F59E0B] bg-[#B48A4E]/35 text-[#F3F5F2] shadow-[0_0_12px_rgba(245,158,11,0.4)]";
+                } else if (isPruned) {
+                  cellStyle =
+                    "border-[#F43F5E]/35 bg-[#140B0D] text-[#F43F5E]/70 line-through opacity-60";
+                } else if (isDimmed) {
+                  cellStyle =
+                    "border-[#585855]/25 bg-[#080A09] text-[#585855] opacity-55";
+                }
+
+                return (
+                  <motion.button
+                    key={doc.id}
+                    type="button"
+                    onClick={() => setSelectedId(doc.id)}
+                    animate={
+                      isScanning
+                        ? { opacity: [0.45, 1, 0.45] }
+                        : { opacity: isPruned ? 0.6 : isDimmed ? 0.5 : 1 }
+                    }
+                    transition={
+                      isScanning
+                        ? { duration: 1.1, repeat: Infinity, delay: (idx % 6) * 0.1 }
+                        : { duration: 0.25 }
+                    }
+                    title={
+                      isCited
+                        ? `${doc.id}: LOCKED PROOF`
+                        : isPruned
+                          ? `${doc.id}: PRUNED`
+                          : doc.id
+                    }
+                    className={`rounded border py-1.5 text-center font-mono text-[11px] font-bold transition cursor-pointer ${cellStyle} ${
+                      isSelected ? "ring-2 ring-[#F3F5F2]" : ""
+                    }`}
+                  >
+                    {doc.id}
+                  </motion.button>
+                );
+              })}
+            </div>
           </div>
 
-          <ReasoningTerminal
-            documents={activeRequest.documents}
-            analysis={analysis}
-            selectedId={selectedId}
-            isAnalyzing={isScanning}
-            errorMessage={errorMessage}
-            onSelectRecord={setSelectedId}
-          />
+          {/* Live Monospace Decree Terminal */}
+          <div>
+            <div className="mb-2 flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-[#B48A4E]">
+              <Terminal className="h-3.5 w-3.5 text-[#34D399]" />
+              <span>Decree Execution Log</span>
+            </div>
+            <ReasoningTerminal
+              documents={activeRequest.documents}
+              analysis={analysis}
+              selectedId={selectedId}
+              isAnalyzing={isScanning}
+              errorMessage={errorMessage}
+              onSelectRecord={setSelectedId}
+            />
+          </div>
         </div>
       </section>
 
-      {/* Preset Case Pills & Collapsible Custom JSON Editor */}
-      <section className="cw-card cw-card-ice p-6">
+      {/* Preset Case Pills & Custom JSON Modal Trigger */}
+      <section className="steel-plate steel-rivets p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="font-mono text-xs font-bold uppercase tracking-widest text-[#38BDF8]">
-              Preset Cases &amp; Custom Input
+            <div className="font-mono text-xs font-bold uppercase tracking-widest text-[#34D399]">
+              Tribunal Case Selector
             </div>
-            <p className="mt-1 text-xs text-[#CBD5E1]">
-              Select a 30-record campus scenario or expand the custom JSON packet editor.
+            <p className="mt-1 text-xs text-[#B4B9B3]">
+              Choose a 30-record campus reality packet or inject custom JSON.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
-              onClick={() => setEditorOpen((o) => !o)}
-              className="cw-tag font-semibold"
+              onClick={() => setModalOpen(true)}
+              className="cw-tag font-mono text-xs"
             >
-              <FileJson className="h-3.5 w-3.5" />
-              <span>{editorOpen ? "Hide Custom JSON" : "Custom JSON Editor"}</span>
-              {editorOpen ? (
-                <ChevronUp className="h-3.5 w-3.5" />
-              ) : (
-                <ChevronDown className="h-3.5 w-3.5" />
-              )}
+              <FileJson className="h-3.5 w-3.5 text-[#B48A4E]" />
+              <span>Custom JSON Packet</span>
             </button>
 
             <button
               type="button"
-              onClick={handleAnalyzeClick}
+              onClick={handleExecuteVerdict}
               disabled={isScanning}
-              className="cw-pulse-glow cw-shimmer-btn inline-flex items-center gap-2 rounded-full bg-[#38BDF8] px-5 py-2.5 text-xs font-bold text-[#07101E] transition hover:bg-[#7DD3FC] disabled:opacity-60 cursor-pointer"
+              className="border-trace inline-flex items-center gap-2 rounded bg-[#1D761C] px-5 py-2.5 font-mono text-xs font-extrabold uppercase tracking-wider text-[#F3F5F2] transition hover:bg-[#238E22] disabled:opacity-60 cursor-pointer"
             >
               <Play className="h-3.5 w-3.5 fill-current" />
-              <span>{isScanning ? "Analyzing..." : "Analyze Case"}</span>
+              <span>{isScanning ? "Collapsing..." : "Execute Verdict"}</span>
             </button>
           </div>
         </div>
@@ -354,8 +387,8 @@ export default function LiveAnalyzerPage() {
                 onClick={() => selectPreset(preset)}
                 className={
                   isActive
-                    ? "inline-flex items-center rounded-full bg-[#38BDF8] px-3.5 py-1.5 text-xs font-bold text-[#07101E] shadow-sm shadow-sky-400/30 cursor-pointer"
-                    : "cw-tag"
+                    ? "rounded border border-[#34D399] bg-[#1D761C]/40 px-3.5 py-1.5 font-mono text-xs font-bold text-[#34D399] cursor-pointer"
+                    : "cw-tag font-mono"
                 }
               >
                 {label}
@@ -363,61 +396,99 @@ export default function LiveAnalyzerPage() {
             );
           })}
         </div>
+      </section>
 
-        {editorOpen && (
-          <div className="mt-5 space-y-3 border-t border-sky-300/15 pt-4">
-            <div>
-              <label
-                htmlFor="analyze-custom-question"
-                className="block text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]"
-              >
-                Custom Question
-              </label>
-              <input
-                id="analyze-custom-question"
-                type="text"
-                value={customQuestion}
-                onChange={(e) => setCustomQuestion(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-sky-300/20 bg-slate-950/75 px-3 py-2 text-xs text-[#F8FAFC] focus:border-[#38BDF8] focus:outline-none"
-              />
-            </div>
+      <AuthorityHierarchyStrip analysis={analysis} />
 
-            <div>
-              <label
-                htmlFor="analyze-custom-json"
-                className="block text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]"
-              >
-                30-Record JSON Packet
-              </label>
-              <textarea
-                id="analyze-custom-json"
-                value={jsonInput}
-                onChange={(e) => setJsonInput(e.target.value)}
-                rows={8}
-                spellCheck={false}
-                className="mt-1 w-full rounded-xl border border-sky-300/20 bg-slate-950/75 p-3 font-mono text-[11px] text-[#CBD5E1] focus:border-[#38BDF8] focus:outline-none"
-              />
-            </div>
-
-            {jsonError && (
-              <p className="text-xs font-semibold text-[#F43F5E]">{jsonError}</p>
-            )}
-
-            <div className="flex justify-end">
+      {/* Custom JSON Modal */}
+      {modalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Custom JSON Packet Modal"
+        >
+          <div className="steel-plate steel-rivets w-full max-w-2xl p-6">
+            <div className="flex items-center justify-between border-b border-[#585855]/45 pb-3">
+              <div>
+                <h3 className="font-crest text-base font-bold tracking-wider text-[#F3F5F2]">
+                  INJECT CUSTOM REALITY PACKET
+                </h3>
+                <p className="font-mono text-xs text-[#B4B9B3]">
+                  Provide <code>case_id</code>, <code>question</code>, and{" "}
+                  <code>documents</code>.
+                </p>
+              </div>
               <button
                 type="button"
-                onClick={handleLoadAndAnalyzeCustom}
-                className="cw-shimmer-btn rounded-full bg-[#38BDF8] px-5 py-2 text-xs font-bold text-[#07101E] transition hover:bg-[#7DD3FC] cursor-pointer"
+                onClick={() => setModalOpen(false)}
+                className="cw-tag p-2"
+                aria-label="Close modal"
               >
-                Load &amp; Analyze Custom Packet
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-3">
+              <div>
+                <label
+                  htmlFor="modal-custom-question"
+                  className="block font-mono text-[11px] font-bold uppercase text-[#B48A4E]"
+                >
+                  Question
+                </label>
+                <input
+                  id="modal-custom-question"
+                  type="text"
+                  value={customQuestion}
+                  onChange={(e) => setCustomQuestion(e.target.value)}
+                  className="mt-1 w-full rounded border border-[#585855]/60 bg-[#0A0C0B] px-3 py-2 text-xs text-[#F3F5F2] focus:border-[#34D399] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="modal-custom-json"
+                  className="block font-mono text-[11px] font-bold uppercase text-[#B48A4E]"
+                >
+                  JSON Packet
+                </label>
+                <textarea
+                  id="modal-custom-json"
+                  value={jsonInput}
+                  onChange={(e) => setJsonInput(e.target.value)}
+                  rows={10}
+                  spellCheck={false}
+                  className="mt-1 w-full rounded border border-[#585855]/60 bg-[#0A0C0B] p-3 font-mono text-[11px] text-[#D4D8D2] focus:border-[#34D399] focus:outline-none"
+                />
+              </div>
+
+              {jsonError && (
+                <p className="font-mono text-xs font-semibold text-[#FB7185]">
+                  {jsonError}
+                </p>
+              )}
+            </div>
+
+            <div className="mt-5 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                className="cw-tag font-mono"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleLoadAndExecuteCustom}
+                className="border-trace rounded bg-[#1D761C] px-5 py-2 font-mono text-xs font-bold uppercase text-[#F3F5F2] transition hover:bg-[#238E22] cursor-pointer"
+              >
+                Load &amp; Execute Verdict
               </button>
             </div>
           </div>
-        )}
-      </section>
-
-      {/* Authority Hierarchy Strip */}
-      <AuthorityHierarchyStrip analysis={analysis} />
+        </div>
+      )}
     </div>
   );
 }

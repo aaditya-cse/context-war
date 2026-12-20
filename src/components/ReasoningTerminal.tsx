@@ -16,18 +16,18 @@ export interface ReasoningTerminalProps {
 
 const DECISION_COLOR: Record<Decision, { hex: string; badge: string; label: string }> = {
   eligible: {
-    hex: "#10B981",
-    badge: "border-[#10B981]/45 bg-[#10B981]/15 text-[#10B981]",
+    hex: "#34D399",
+    badge: "border-[#34D399]/50 bg-[#1D761C]/30 text-[#34D399]",
     label: "ELIGIBLE",
   },
   ineligible: {
     hex: "#F43F5E",
-    badge: "border-[#F43F5E]/45 bg-[#F43F5E]/15 text-[#FB7185]",
+    badge: "border-[#F43F5E]/50 bg-[#F43F5E]/20 text-[#FB7185]",
     label: "INELIGIBLE",
   },
   insufficient_info: {
     hex: "#F59E0B",
-    badge: "border-[#F59E0B]/45 bg-[#F59E0B]/15 text-[#FBBF24]",
+    badge: "border-[#B48A4E]/60 bg-[#B48A4E]/20 text-[#FBBF24]",
     label: "INSUFFICIENT_INFO",
   },
 };
@@ -65,34 +65,30 @@ export function ReasoningTerminal({
       {
         step: "[01/04]",
         tag: "INGEST",
-        text: `Parsed ${documents.length} records (${documents
-          .slice(0, 1)
-          .map((d) => d.id)
-          .join("")}..${documents
-          .slice(-1)
-          .map((d) => d.id)
-          .join("")}) into structured authority queue`,
-        tone: "text-[#BAE6FD]",
+        text: `Collapsed ${documents.length} realities (${documents[0]?.id ?? "D1"}..${
+          documents[documents.length - 1]?.id ?? "D30"
+        }) into tribunal queue`,
+        tone: "text-[#D4D8D2]",
       },
       {
         step: "[02/04]",
         tag: "AUTHORITY",
-        text: `Neutralized ${trapRecords.length} superseded/draft trap(s) ${supersededNote}`,
+        text: `Pruned ${trapRecords.length} superseded/draft trap(s) ${supersededNote}`,
         tone: "text-[#FBBF24]",
       },
       {
         step: "[03/04]",
-        tag: "CHECK",
-        text: "Verified disqualifiers, missing facts & equal-authority conflicts",
-        tone: "text-[#CBD5E1]",
+        tag: "CONFLICT",
+        text: "Evaluated disqualifiers, missing facts & equal-authority collisions",
+        tone: "text-[#B4B9B3]",
       },
       {
         step: "[04/04]",
         tag: "VERDICT",
-        text: `Locked ${analysis.decision.toUpperCase()} -> Minimal Proof [${analysis.evidence.join(", ")}]`,
+        text: `Decree Locked ${analysis.decision.toUpperCase()} -> Proofs [${analysis.evidence.join(", ")}]`,
         tone:
           analysis.decision === "eligible"
-            ? "text-[#10B981]"
+            ? "text-[#34D399]"
             : analysis.decision === "ineligible"
               ? "text-[#FB7185]"
               : "text-[#FBBF24]",
@@ -112,7 +108,7 @@ export function ReasoningTerminal({
       timers.push(
         window.setTimeout(() => {
           setVisibleLines(i);
-        }, i * 190)
+        }, i * 170)
       );
     }
     return () => timers.forEach((id) => window.clearTimeout(id));
@@ -120,48 +116,47 @@ export function ReasoningTerminal({
 
   const statusMeta = isAnalyzing
     ? {
-        label: "SCANNING",
-        dot: "bg-[#38BDF8] shadow-[0_0_10px_#38BDF8] animate-pulse",
-        text: "text-[#38BDF8]",
+        label: "COLLAPSING REALITIES",
+        dot: "bg-[#34D399] shadow-[0_0_10px_#34D399] animate-pulse",
+        text: "text-[#34D399]",
       }
     : errorMessage
       ? {
-          label: "ERROR",
+          label: "BREACH / ERROR",
           dot: "bg-[#F43F5E] shadow-[0_0_10px_#F43F5E]",
           text: "text-[#FB7185]",
         }
       : analysis
         ? {
-            label: "VERDICT LOCKED",
+            label: "DECREE LOCKED",
             dot:
               analysis.decision === "eligible"
-                ? "bg-[#10B981] shadow-[0_0_10px_#10B981]"
+                ? "bg-[#34D399] shadow-[0_0_10px_#34D399]"
                 : analysis.decision === "ineligible"
                   ? "bg-[#F43F5E] shadow-[0_0_10px_#F43F5E]"
                   : "bg-[#F59E0B] shadow-[0_0_10px_#F59E0B]",
             text:
               analysis.decision === "eligible"
-                ? "text-[#10B981]"
+                ? "text-[#34D399]"
                 : analysis.decision === "ineligible"
                   ? "text-[#FB7185]"
                   : "text-[#FBBF24]",
           }
         : {
-            label: "IDLE",
-            dot: "bg-[#64748B]",
-            text: "text-[#94A3B8]",
+            label: "STANDBY",
+            dot: "bg-[#585855]",
+            text: "text-[#B4B9B3]",
           };
 
   return (
     <div className="space-y-4">
-      {/* Terminal Frame */}
-      <div className="overflow-hidden rounded-2xl border border-sky-300/20 bg-slate-950/80 shadow-inner">
+      <div className="overflow-hidden rounded border border-[#585855]/50 bg-[#070908]">
         {/* Terminal Chrome Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-300/15 bg-slate-900/75 px-4 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#585855]/40 bg-[#141716] px-4 py-2.5">
           <div className="flex items-center gap-2">
-            <Terminal className="h-3.5 w-3.5 text-[#38BDF8]" />
-            <span className="font-mono text-[11px] font-bold tracking-wider text-[#BAE6FD]">
-              context-war://reasoning-trace
+            <Terminal className="h-3.5 w-3.5 text-[#34D399]" />
+            <span className="font-mono text-[11px] font-bold tracking-wider text-[#F3F5F2]">
+              tribunal://decree-stream
             </span>
           </div>
 
@@ -174,20 +169,20 @@ export function ReasoningTerminal({
         </div>
 
         {/* Scanning Progress Bar */}
-        <div className="relative h-1 w-full overflow-hidden bg-slate-900">
+        <div className="relative h-1 w-full overflow-hidden bg-[#141716]">
           {isAnalyzing && (
             <motion.div
               aria-hidden="true"
-              className="absolute inset-y-0 left-0 w-2/5 bg-gradient-to-r from-transparent via-[#38BDF8] to-transparent"
+              className="absolute inset-y-0 left-0 w-2/5 bg-gradient-to-r from-transparent via-[#34D399] to-transparent"
               animate={{ x: ["-100%", "280%"] }}
-              transition={{ duration: 1.05, repeat: Infinity, ease: "linear" }}
+              transition={{ duration: 1.0, repeat: Infinity, ease: "linear" }}
             />
           )}
           {!isAnalyzing && analysis && (
             <motion.div
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
               style={{
                 transformOrigin: "left center",
                 backgroundColor: DECISION_COLOR[analysis.decision].hex,
@@ -201,14 +196,14 @@ export function ReasoningTerminal({
         <div className="min-h-[168px] space-y-2.5 p-5 font-mono text-xs sm:text-[13px]">
           {isAnalyzing ? (
             <>
-              <div className="text-[#BAE6FD]">
-                <span className="text-[#38BDF8]">[01/04] INGEST     ::</span> Parsing{" "}
-                {documents.length} input records...
+              <div className="text-[#D4D8D2]">
+                <span className="text-[#34D399]">[01/04] INGEST     ::</span> Parsing{" "}
+                {documents.length} reality records...
               </div>
               <div className="text-[#FBBF24]">
-                <span className="text-[#F59E0B]">[02/04] AUTHORITY  ::</span> Ranking
-                official corrections, final policies &amp; drafts
-                <span className="cw-cursor ml-1.5 inline-block h-3.5 w-2 translate-y-0.5 bg-[#38BDF8]" />
+                <span className="text-[#B48A4E]">[02/04] AUTHORITY  ::</span> Pruning
+                drafts, rumors &amp; superseded decrees
+                <span className="cw-cursor ml-1.5 inline-block h-3.5 w-2 translate-y-0.5 bg-[#34D399]" />
               </div>
             </>
           ) : errorMessage ? (
@@ -224,35 +219,34 @@ export function ReasoningTerminal({
                     key={line.step}
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                     className={`flex flex-col gap-0.5 sm:flex-row sm:gap-2 ${line.tone}`}
                   >
-                    <span className="shrink-0 font-bold text-[#7DD3FC]">
+                    <span className="shrink-0 font-bold text-[#B48A4E]">
                       {line.step} {line.tag.padEnd(10, "\u00A0")} ::
                     </span>
                     <span className="break-words">{line.text}</span>
                   </motion.div>
                 ))}
               </AnimatePresence>
-              <div className="pt-1 text-[#64748B]">
-                $ ready
-                <span className="cw-cursor ml-1.5 inline-block h-3.5 w-2 translate-y-0.5 bg-[#38BDF8]" />
+              <div className="pt-1 text-[#585855]">
+                $ decree sealed
+                <span className="cw-cursor ml-1.5 inline-block h-3.5 w-2 translate-y-0.5 bg-[#34D399]" />
               </div>
             </>
           ) : (
-            <div className="space-y-1.5 text-[#94A3B8]">
-              <div>$ context-war engine standby — {documents.length} records loaded</div>
+            <div className="space-y-1.5 text-[#B4B9B3]">
+              <div>$ tribunal standby — {documents.length} realities loaded</div>
               <div>
-                $ awaiting trigger (<span className="text-[#7DD3FC]">Run Nexa Demo</span>{" "}
-                or <span className="text-[#7DD3FC]">Analyze Case</span>)
-                <span className="cw-cursor ml-1.5 inline-block h-3.5 w-2 translate-y-0.5 bg-[#38BDF8]" />
+                $ awaiting <span className="text-[#34D399]">Execute Verdict</span> command
+                <span className="cw-cursor ml-1.5 inline-block h-3.5 w-2 translate-y-0.5 bg-[#34D399]" />
               </div>
             </div>
           )}
         </div>
       </div>
 
-      {/* Interactive Proof & Neutralized Trap Quick Strip */}
+      {/* Interactive Proof & Pruned Traps Strip */}
       <AnimatePresence mode="wait">
         {analysis && (
           <motion.div
@@ -260,18 +254,17 @@ export function ReasoningTerminal({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.28 }}
             className="grid grid-cols-1 gap-3 md:grid-cols-2"
           >
-            {/* Cited Minimal Proof IDs */}
-            <div className="rounded-xl border border-sky-300/20 bg-slate-950/60 p-4">
-              <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#10B981]">
+            <div className="rounded border border-[#585855]/45 bg-[#0A0C0B]/85 p-4">
+              <div className="flex items-center justify-between font-mono text-[11px] font-bold uppercase tracking-wider text-[#34D399]">
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  Minimal Proof IDs ({analysis.evidence.length}/5)
+                  Proofs Locked ({analysis.evidence.length}/5)
                 </span>
                 <span
-                  className={`rounded-full border px-2 py-0.5 font-mono text-[10px] ${
+                  className={`rounded border px-2 py-0.5 font-mono text-[10px] ${
                     DECISION_COLOR[analysis.decision].badge
                   }`}
                 >
@@ -285,10 +278,10 @@ export function ReasoningTerminal({
                     key={id}
                     type="button"
                     onClick={() => onSelectRecord(id)}
-                    className={`group inline-flex items-center gap-1 rounded-lg border px-3 py-1 font-mono text-xs font-bold transition cursor-pointer ${
+                    className={`group inline-flex items-center gap-1 rounded border px-3 py-1 font-mono text-xs font-bold transition cursor-pointer ${
                       selectedId === id
-                        ? "border-[#38BDF8] bg-[#38BDF8] text-[#07101E]"
-                        : "border-emerald-400/40 bg-emerald-500/15 text-[#10B981] hover:bg-emerald-500/25"
+                        ? "border-[#34D399] bg-[#34D399] text-[#050606]"
+                        : "border-[#34D399]/40 bg-[#152416] text-[#34D399] hover:bg-[#1D761C]/40"
                     }`}
                   >
                     <span>{id}</span>
@@ -298,11 +291,10 @@ export function ReasoningTerminal({
               </div>
             </div>
 
-            {/* Neutralized Traps / Superseded IDs */}
-            <div className="rounded-xl border border-sky-300/20 bg-slate-950/60 p-4">
-              <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#FBBF24]">
+            <div className="rounded border border-[#585855]/45 bg-[#0A0C0B]/85 p-4">
+              <div className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#F43F5E]">
                 <ShieldAlert className="h-3.5 w-3.5" />
-                Superseded / Draft Traps Neutralized ({trapRecords.length})
+                Pruned / Superseded ({trapRecords.length})
               </div>
 
               <div className="mt-3 flex flex-wrap gap-2">
@@ -312,17 +304,17 @@ export function ReasoningTerminal({
                       key={rec.id}
                       type="button"
                       onClick={() => onSelectRecord(rec.id)}
-                      className={`rounded-lg border px-2.5 py-1 font-mono text-xs font-semibold line-through transition cursor-pointer ${
+                      className={`rounded border px-2.5 py-1 font-mono text-xs font-semibold line-through transition cursor-pointer ${
                         selectedId === rec.id
-                          ? "border-[#F59E0B] bg-amber-500/25 text-[#FDE68A]"
-                          : "border-amber-400/30 bg-amber-950/40 text-[#FBBF24] hover:bg-amber-900/50"
+                          ? "border-[#F43F5E] bg-[#F43F5E]/30 text-[#F3F5F2]"
+                          : "border-[#F43F5E]/35 bg-[#F43F5E]/10 text-[#FB7185] hover:bg-[#F43F5E]/20"
                       }`}
                     >
                       {rec.id}
                     </button>
                   ))
                 ) : (
-                  <span className="font-mono text-xs text-[#94A3B8]">
+                  <span className="font-mono text-xs text-[#B4B9B3]">
                     No competing drafts/rumors flagged.
                   </span>
                 )}

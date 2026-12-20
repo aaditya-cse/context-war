@@ -145,7 +145,7 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
       setIsScanning(true);
       setErrorMessage(null);
       setAnalysis(null);
-      setToastMessage(`Analyzing ${payload.documents.length} records...`);
+      setToastMessage(`Collapsing ${payload.documents.length} realities...`);
 
       try {
         const response = await fetch("/api/analyze", {
@@ -164,14 +164,14 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
           setSelectedId(data.evidence[0]);
         }
         setToastMessage(
-          `Verdict Locked: ${data.decision.toUpperCase()} [${data.evidence.join(", ")}]`
+          `DECREE LOCKED: ${data.decision.toUpperCase()} [${data.evidence.join(", ")}]`
         );
         return data;
       } catch (err) {
         const msg =
           err instanceof Error ? err.message : "Failed to analyze case packet.";
         setErrorMessage(msg);
-        setToastMessage(`Analysis Error: ${msg}`);
+        setToastMessage(`Tribunal Error: ${msg}`);
         return null;
       } finally {
         setIsScanning(false);

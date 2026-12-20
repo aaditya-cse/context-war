@@ -5,17 +5,17 @@ import Link from "next/link";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { CaseProvider, useCaseContext } from "@/context/CaseContext";
-import { BootSequence } from "./BootSequence";
-import { CircuitBackground } from "./CircuitBackground";
+import { BlastDoorIntro } from "./BlastDoorIntro";
+import { IncursionBackground } from "./IncursionBackground";
 import { Navbar } from "./Navbar";
 
 function ShellInner({ children }: { children: React.ReactNode }) {
   const { isScanning, toastMessage, dismissToast } = useCaseContext();
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-hidden text-[#F8FAFC]">
-      <CircuitBackground isScanning={isScanning} />
-      <BootSequence />
+    <div className="relative flex min-h-screen flex-col overflow-x-hidden text-[#F3F5F2]">
+      <IncursionBackground isScanning={isScanning} />
+      <BlastDoorIntro />
       <Navbar />
 
       {/* Pulsing Status Toast */}
@@ -27,16 +27,16 @@ function ShellInner({ children }: { children: React.ReactNode }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.96 }}
             transition={{ duration: 0.22 }}
-            className="fixed top-20 right-4 z-40 flex max-w-sm items-center gap-3 rounded-2xl border border-sky-300/35 bg-slate-950/90 px-4 py-3 font-mono text-xs text-[#F8FAFC] shadow-xl shadow-sky-950/60 backdrop-blur-xl sm:right-6"
+            className="fixed top-20 right-4 z-40 flex max-w-sm items-center gap-3 rounded border border-[#34D399]/45 bg-[#141716]/95 px-4 py-3 font-mono text-xs text-[#F3F5F2] shadow-2xl backdrop-blur-xl sm:right-6"
             role="status"
           >
             <span
               className={`h-2.5 w-2.5 shrink-0 rounded-full ${
                 isScanning
-                  ? "bg-[#38BDF8] shadow-[0_0_8px_#38BDF8] animate-pulse"
-                  : toastMessage.startsWith("Analysis Error")
+                  ? "bg-[#34D399] shadow-[0_0_8px_#34D399] animate-pulse"
+                  : toastMessage.startsWith("Tribunal Error")
                     ? "bg-[#F43F5E]"
-                    : "bg-[#10B981] shadow-[0_0_8px_#10B981]"
+                    : "bg-[#34D399] shadow-[0_0_8px_#34D399]"
               }`}
             />
             <span className="flex-1 truncate">{toastMessage}</span>
@@ -44,7 +44,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={dismissToast}
               aria-label="Dismiss status notification"
-              className="text-[#94A3B8] hover:text-[#F8FAFC] cursor-pointer"
+              className="text-[#B4B9B3] hover:text-[#F3F5F2] cursor-pointer"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -56,49 +56,47 @@ function ShellInner({ children }: { children: React.ReactNode }) {
         {children}
       </main>
 
-      <footer className="relative z-10 mt-10 w-full border-t border-sky-300/15 bg-slate-950/75 text-[#F8FAFC] backdrop-blur-xl">
+      <footer className="relative z-10 mt-10 w-full border-t border-[#585855]/40 bg-[#050606]/90 text-[#F3F5F2] backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-8 sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <div className="space-y-1">
-            <div className="font-display text-sm font-bold tracking-tight text-[#F8FAFC]">
-              Context War — Prove. Cite. Decide.
+            <div className="font-crest text-sm font-bold tracking-[0.18em] text-[#34D399]">
+              DOOMSDAY TRIBUNAL // CONTEXT WAR
             </div>
-            <p className="text-xs text-[#94A3B8]">
-              Live Reasoning Terminal · Circuit Grid · Deterministic Guardrail
+            <p className="font-mono text-xs text-[#B4B9B3]">
+              Reality Collapse Matrix · Brushed-Steel Authority Engine · Guardrail Locked
             </p>
           </div>
 
           <nav
             aria-label="Footer links"
-            className="flex flex-wrap items-center gap-5 text-xs font-semibold"
+            className="flex flex-wrap items-center gap-5 font-mono text-xs font-semibold"
           >
             <a
               href="https://github.com/aaditya-cse/context-war"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#CBD5E1] underline underline-offset-4 transition hover:text-[#38BDF8]"
+              className="text-[#B4B9B3] underline underline-offset-4 transition hover:text-[#34D399]"
             >
               GitHub Repo
             </a>
             <Link
               href="/analyze"
-              className="text-[#CBD5E1] underline underline-offset-4 transition hover:text-[#38BDF8]"
+              className="text-[#B4B9B3] underline underline-offset-4 transition hover:text-[#34D399]"
             >
-              Live Analyzer
+              Verdict Chamber
+            </Link>
+            <Link
+              href="/dossier"
+              className="text-[#B4B9B3] underline underline-offset-4 transition hover:text-[#34D399]"
+            >
+              Iron Archive
             </Link>
             <Link
               href="/api-docs"
-              className="text-[#CBD5E1] underline underline-offset-4 transition hover:text-[#38BDF8]"
+              className="text-[#B4B9B3] underline underline-offset-4 transition hover:text-[#34D399]"
             >
-              API Docs
+              Protocol Spec
             </Link>
-            <a
-              href="https://github.com/aaditya-cse/context-war/blob/main/PROMPTS.md"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[#CBD5E1] underline underline-offset-4 transition hover:text-[#38BDF8]"
-            >
-              PROMPTS.md
-            </a>
           </nav>
         </div>
       </footer>
