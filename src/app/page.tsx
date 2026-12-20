@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -88,15 +88,10 @@ const FEATURE_CARDS = [
 export default function ShowcaseHomePage() {
   const router = useRouter();
   const { isScanning, runNexaDemo } = useCaseContext();
-  const [flippedFeatures, setFlippedFeatures] = useState<Record<number, boolean>>({});
 
   const handleRunDemoAndNavigate = () => {
     void runNexaDemo();
     router.push("/analyze");
-  };
-
-  const toggleFeatureFlip = (idx: number) => {
-    setFlippedFeatures((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
 
   return (
@@ -225,72 +220,62 @@ export default function ShowcaseHomePage() {
         </div>
       </section>
 
-      {/* 3D Flipping Feature Cards (Hover / Click to Flip) */}
+      {/* 3D Flipping Feature Cards (Hover Only via Stationary Parent) */}
       <section className="space-y-3">
         <div className="flex items-center justify-between px-1">
           <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#7DD3FC]">
-            3-STAGE REASONING ENGINE // HOVER OR CLICK TO FLIP
+            3-STAGE REASONING ENGINE // HOVER TO FLIP
           </span>
         </div>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          {FEATURE_CARDS.map((feat, idx) => {
-            const isFlipped = Boolean(flippedFeatures[idx]);
-            return (
-              <button
-                key={feat.stage}
-                type="button"
-                onClick={() => toggleFeatureFlip(idx)}
-                className={`flip-card flip-hover h-56 w-full text-left cursor-pointer ${
-                  isFlipped ? "flipped" : ""
-                }`}
-              >
-                <div className="flip-inner">
-                  {/* Front Face */}
-                  <div
-                    className={`flip-front cw-card ${feat.border} flex flex-col justify-between p-6`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className={`font-mono text-xs font-bold ${feat.accent}`}>
-                        {feat.stage}
-                      </span>
-                      {feat.icon}
-                    </div>
-                    <div>
-                      <h2 className="font-display text-lg font-bold text-[#F8FAFC]">
-                        {feat.title}
-                      </h2>
-                      <p className="mt-1.5 text-xs leading-relaxed text-[#CBD5E1]">
-                        {feat.summary}
-                      </p>
-                    </div>
-                    <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold text-[#7DD3FC]">
-                      <RotateCw className="h-3 w-3" />
-                      <span>Hover or click to inspect</span>
-                    </div>
+          {FEATURE_CARDS.map((feat) => (
+            <div key={feat.stage} className="flip-card flip-card-hover h-56 w-full">
+              <div className="flip-inner">
+                {/* Front Face */}
+                <div
+                  className={`flip-front cw-card ${feat.border} flex flex-col justify-between p-6`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className={`font-mono text-xs font-bold ${feat.accent}`}>
+                      {feat.stage}
+                    </span>
+                    {feat.icon}
                   </div>
-
-                  {/* Back Face */}
-                  <div
-                    className={`flip-back cw-card ${feat.border} flex flex-col justify-between bg-slate-950/90 p-6`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className={`font-mono text-xs font-bold ${feat.accent}`}>
-                        {feat.stage} // SPEC
-                      </span>
-                      {feat.icon}
-                    </div>
-                    <p className="text-xs leading-relaxed text-[#F8FAFC]">
-                      {feat.backDetail}
+                  <div>
+                    <h2 className="font-display text-lg font-bold text-[#F8FAFC]">
+                      {feat.title}
+                    </h2>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#CBD5E1]">
+                      {feat.summary}
                     </p>
-                    <div className="font-mono text-[10px] text-[#94A3B8]">
-                      Click to flip back
-                    </div>
+                  </div>
+                  <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold text-[#7DD3FC]">
+                    <RotateCw className="h-3 w-3" />
+                    <span>Hover to inspect stage</span>
                   </div>
                 </div>
-              </button>
-            );
-          })}
+
+                {/* Back Face */}
+                <div
+                  className={`flip-back cw-card ${feat.border} flex flex-col justify-between bg-slate-950/90 p-6`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className={`font-mono text-xs font-bold ${feat.accent}`}>
+                      {feat.stage} // SPEC
+                    </span>
+                    {feat.icon}
+                  </div>
+                  <p className="text-xs leading-relaxed text-[#F8FAFC]">
+                    {feat.backDetail}
+                  </p>
+                  <div className="font-mono text-[10px] text-[#94A3B8]">
+                    Move pointer away to return
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
     </div>

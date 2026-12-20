@@ -146,12 +146,9 @@ export default function DossierPage() {
         )}
       </section>
 
-      {/* 30 Interactive 3D Flipping Record Cards */}
-      <motion.section
-        layout
-        className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
-      >
-        <AnimatePresence mode="popLayout">
+      {/* 30 Interactive 3D Flipping Record Cards (Click Only, No layout prop on .flip-card) */}
+      <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <AnimatePresence>
           {filteredDocs.length === 0 ? (
             <motion.div
               key="empty-dossier-grid"
@@ -192,104 +189,106 @@ export default function DossierPage() {
                       "Background/noise record excluded from the minimal 1–5 proof set.";
 
               return (
-                <motion.button
+                <motion.div
                   key={doc.id}
-                  layout
-                  initial={{ opacity: 0, scale: 0.95 }}
+                  initial={{ opacity: 0, scale: 0.96 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.93 }}
-                  transition={{ duration: 0.22 }}
-                  type="button"
-                  onClick={() => toggleCardFlip(doc.id)}
-                  className={`flip-card h-56 w-full text-left cursor-pointer ${
-                    isFlipped ? "flipped" : ""
-                  }`}
+                  exit={{ opacity: 0, scale: 0.94 }}
+                  transition={{ duration: 0.2 }}
                 >
-                  <div className="flip-inner">
-                    {/* Front Face */}
-                    <div
-                      className={`flip-front cw-card ${borderVariant} flex flex-col justify-between p-5 ${
-                        isSelected ? "ring-2 ring-[#38BDF8]" : ""
-                      }`}
-                    >
-                      <div>
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-mono text-sm font-extrabold text-[#F8FAFC]">
-                            {doc.id}
-                          </span>
-                          <div className="flex flex-wrap gap-1.5">
-                            {isCited && (
-                              <span className="rounded-full bg-[#10B981] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#07101E]">
-                                CITED PROOF
-                              </span>
-                            )}
-                            {isSuperseded && (
-                              <span className="rounded-full bg-[#F43F5E]/20 border border-[#F43F5E]/40 px-2 py-0.5 font-mono text-[10px] font-bold text-[#FB7185]">
-                                SUPERSEDED
-                              </span>
-                            )}
-                            {!isSuperseded && isTrap && (
-                              <span className="rounded-full bg-[#F59E0B]/20 border border-[#F59E0B]/40 px-2 py-0.5 font-mono text-[10px] font-bold text-[#FBBF24]">
-                                TRAP
-                              </span>
-                            )}
+                  <button
+                    type="button"
+                    onClick={() => toggleCardFlip(doc.id)}
+                    className={`flip-card h-56 w-full text-left cursor-pointer ${
+                      isFlipped ? "flipped" : ""
+                    }`}
+                  >
+                    <div className="flip-inner">
+                      {/* Front Face */}
+                      <div
+                        className={`flip-front cw-card ${borderVariant} flex flex-col justify-between p-5 ${
+                          isSelected ? "ring-2 ring-[#38BDF8]" : ""
+                        }`}
+                      >
+                        <div>
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-mono text-sm font-extrabold text-[#F8FAFC]">
+                              {doc.id}
+                            </span>
+                            <div className="flex flex-wrap gap-1.5">
+                              {isCited && (
+                                <span className="rounded-full bg-[#10B981] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#07101E]">
+                                  CITED PROOF
+                                </span>
+                              )}
+                              {isSuperseded && (
+                                <span className="rounded-full bg-[#F43F5E]/20 border border-[#F43F5E]/40 px-2 py-0.5 font-mono text-[10px] font-bold text-[#FB7185]">
+                                  SUPERSEDED
+                                </span>
+                              )}
+                              {!isSuperseded && isTrap && (
+                                <span className="rounded-full bg-[#F59E0B]/20 border border-[#F59E0B]/40 px-2 py-0.5 font-mono text-[10px] font-bold text-[#FBBF24]">
+                                  TRAP
+                                </span>
+                              )}
+                            </div>
                           </div>
+
+                          <div className="mt-2">
+                            <span className="cw-tag py-0.5 px-2 text-[10px]">
+                              {classified
+                                ? AUTHORITY_LABELS[classified.authorityType]
+                                : "Neutral / Unclassified"}
+                            </span>
+                          </div>
+
+                          <p
+                            className={`mt-2.5 line-clamp-3 text-xs leading-relaxed ${
+                              isSuperseded || isTrap
+                                ? "line-through text-[#64748B]"
+                                : "text-[#CBD5E1]"
+                            }`}
+                          >
+                            {doc.text}
+                          </p>
                         </div>
 
-                        <div className="mt-2">
-                          <span className="cw-tag py-0.5 px-2 text-[10px]">
-                            {classified
-                              ? AUTHORITY_LABELS[classified.authorityType]
-                              : "Neutral / Unclassified"}
+                        <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold text-[#7DD3FC]">
+                          <RotateCw className="h-3 w-3" />
+                          <span>Click to flip for full text &amp; reason</span>
+                        </div>
+                      </div>
+
+                      {/* Back Face */}
+                      <div
+                        className={`flip-back cw-card ${borderVariant} flex flex-col justify-between bg-slate-950/90 p-5`}
+                      >
+                        <div className="flex items-center justify-between border-b border-sky-300/15 pb-2">
+                          <span className="font-mono text-xs font-bold text-[#38BDF8]">
+                            {doc.id} // RATIONALE
+                          </span>
+                          <span className="font-mono text-[10px] text-[#94A3B8]">
+                            Click to return
                           </span>
                         </div>
 
-                        <p
-                          className={`mt-2.5 line-clamp-3 text-xs leading-relaxed ${
-                            isSuperseded || isTrap
-                              ? "line-through text-[#64748B]"
-                              : "text-[#CBD5E1]"
-                          }`}
-                        >
+                        <div className="my-2 max-h-24 overflow-y-auto pr-1 text-xs leading-relaxed text-[#F8FAFC]">
                           {doc.text}
-                        </p>
-                      </div>
+                        </div>
 
-                      <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold text-[#7DD3FC]">
-                        <RotateCw className="h-3 w-3" />
-                        <span>Click to flip for full text &amp; reason</span>
+                        <div className="rounded-xl border border-sky-300/20 bg-slate-900/80 p-2.5 text-[11px] text-[#CBD5E1]">
+                          <strong className="text-[#38BDF8]">Status:</strong>{" "}
+                          {reasonText}
+                        </div>
                       </div>
                     </div>
-
-                    {/* Back Face */}
-                    <div
-                      className={`flip-back cw-card ${borderVariant} flex flex-col justify-between bg-slate-950/90 p-5`}
-                    >
-                      <div className="flex items-center justify-between border-b border-sky-300/15 pb-2">
-                        <span className="font-mono text-xs font-bold text-[#38BDF8]">
-                          {doc.id} // RATIONALE
-                        </span>
-                        <span className="font-mono text-[10px] text-[#94A3B8]">
-                          Click to return
-                        </span>
-                      </div>
-
-                      <div className="my-2 max-h-24 overflow-y-auto pr-1 text-xs leading-relaxed text-[#F8FAFC]">
-                        {doc.text}
-                      </div>
-
-                      <div className="rounded-xl border border-sky-300/20 bg-slate-900/80 p-2.5 text-[11px] text-[#CBD5E1]">
-                        <strong className="text-[#38BDF8]">Status:</strong>{" "}
-                        {reasonText}
-                      </div>
-                    </div>
-                  </div>
-                </motion.button>
+                  </button>
+                </motion.div>
               );
             })
           )}
         </AnimatePresence>
-      </motion.section>
+      </section>
     </div>
   );
 }

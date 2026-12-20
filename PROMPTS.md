@@ -74,6 +74,12 @@ To eliminate these failure modes, reasoning was split into LLM extraction follow
 - **UX Visibility Fix (`/analyze`)**: Fixed the hidden-response issue where clicking Analyze updated results below the fold by placing a 3D Flipping Verdict Card (flipping 180° from `SCANNING...` laser pulse to Verdict + Proof IDs + `ScoreGaugeSVG`) and `ReasoningTerminal` prominently above the fold with smooth scroll-into-view and status toast notifications.
 - **Shared State & Multi-Page App Router (`CaseContext.tsx`, `Navbar.tsx`, `template.tsx`)**: Added `sessionStorage`-persisted `CaseContext` and a `layoutId` sliding-pill Navbar linking `/` (Showcase with marquee + 3D flipping engine cards), `/analyze` (Live Analyzer), `/dossier` (30 interactive 3D flipping record cards with `AnimatePresence`), and `/api-docs` (API spec + live `/api/context-war` tester).
 
+## 9. 3D Flip Card Flicker & Hitbox Fix
+
+- **Stationary Perspective & Face Isolation (`globals.css`)**: Moved `perspective: 1200px` exclusively to stationary `.flip-card`, added `will-change: transform` on `.flip-inner`, applied `translateZ(1px)` to `.flip-front`/`.flip-back`, swapped `pointer-events` between hidden/visible faces, and prevented `.cw-card:hover` `translateY(-2px)` from overwriting 3D face `rotateY` transforms.
+- **Zero Hover/Click/Layout Conflicts (`page.tsx`, `dossier/page.tsx`)**: Made Home `/` feature cards hover-only via `.flip-card-hover:hover .flip-inner`, kept `/analyze` Verdict card state-only, and made `/dossier` cards click-only with no Framer Motion `layout` / `popLayout` transform overrides on `.flip-card`.
+
+
 
 
 
