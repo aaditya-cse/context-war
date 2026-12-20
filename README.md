@@ -144,4 +144,4 @@ No background music or Navbar sound toggle is used (zero `<audio>` elements, zer
 
 - **Live Vercel URL**: `https://context-war-alpha.vercel.app`
 - **GitHub Repository**: `https://github.com/aaditya-cse/context-war`
-- **Deployed Commit Hash**: `fdf74ea`
+- **Deployed Commit Hash**: `d2aaa49`
