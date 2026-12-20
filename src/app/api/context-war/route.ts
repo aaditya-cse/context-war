@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { analyzeContextWar } from "@/engine/analyzer";
+import { decideContextWarFast } from "@/engine/analyzer";
 import { validateContextWarRequest } from "@/engine/validateRequest";
 import type { ContextWarRequest, ContextWarResponse } from "@/types/contextWar";
 
@@ -16,11 +16,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const result = await analyzeContextWar(payload);
-    const strictResponse: ContextWarResponse = {
-      decision: result.decision,
-      evidence: result.evidence,
-    };
+    const strictResponse: ContextWarResponse = await decideContextWarFast(payload);
     return NextResponse.json(strictResponse, { status: 200 });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Analysis failed.";

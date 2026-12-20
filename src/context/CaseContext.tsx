@@ -63,7 +63,7 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
   const [isScanning, setIsScanning] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [soundEnabled, setSoundEnabledState] = useState(true);
+  const [soundEnabled, setSoundEnabledState] = useState(false);
   const [surgeCounter, setSurgeCounter] = useState(0);
   const [prologueOpen, setPrologueOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);

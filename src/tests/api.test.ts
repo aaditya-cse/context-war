@@ -1,10 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/context-war/route";
 import { POST as ANALYZE_POST } from "@/app/api/analyze/route";
+import { clearFastCache } from "@/engine/analyzer";
 import { applyGuardrail } from "@/engine/guardrail";
 
 describe("POST /api/context-war edge cases", () => {
   afterEach(() => {
+    clearFastCache();
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
   });
@@ -480,5 +482,66 @@ describe("POST /api/context-war edge cases", () => {
     const emptyRes = applyGuardrail({ decision: "eligible", evidence: [] }, docs);
     expect(emptyRes.evidence).toEqual(["D1"]);
     expect(emptyRes.evidence.length).toBe(1);
+  });
+
+  it("caches repeated payloads via SHA-256 and logs cold vs warm latency", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "test-gemini-key");
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  { text: JSON.stringify({ decision: "eligible", evidence: ["D1", "D3", "D5"] }) },
+                ],
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      )
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const body = JSON.stringify({
+      case_id: "cache-latency-test",
+      question: "Is Asha eligible?",
+      documents: [
+        { id: "D1", text: "Final Policy: CGPA >= 7.0 and 0 backlogs." },
+        { id: "D3", text: "Official Sheet: Asha 7.20 CGPA." },
+        { id: "D5", text: "Official Ledger: Asha 0 backlogs." },
+      ],
+    });
+
+    const t0 = performance.now();
+    const resCold = await POST(
+      new Request("http://localhost/api/context-war", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+      })
+    );
+    const coldMs = performance.now() - t0;
+
+    const t1 = performance.now();
+    const resWarm = await POST(
+      new Request("http://localhost/api/context-war", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+      })
+    );
+    const warmMs = performance.now() - t1;
+
+    console.log(
+      `[Latency] POST /api/context-war cold=${coldMs.toFixed(2)}ms warm(cached)=${warmMs.toFixed(2)}ms`
+    );
+
+    expect(resCold.status).toBe(200);
+    expect(resWarm.status).toBe(200);
+    expect(await resCold.json()).toEqual({ decision: "eligible", evidence: ["D1", "D3", "D5"] });
+    expect(await resWarm.json()).toEqual({ decision: "eligible", evidence: ["D1", "D3", "D5"] });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

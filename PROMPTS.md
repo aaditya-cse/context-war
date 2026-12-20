@@ -47,7 +47,12 @@ Early 1-shot prompting against a 30-record campus placement packet failed in two
 
 - **Visual Coherence**: Dark satin obsidian (`#06070A`) + velvet graphite (`#0D1017`) + champagne gold (`#D4AF37`) with semantic Emerald (`#10B981`), Crimson (`#E11D48`), and Amber (`#F59E0B`) verdict indicators.
 - **Clarity for Judges**: Streamlined all navigation and headlines (`Overview`, `Analyzer`, `Records (30)`, `API Docs`) around campus placement eligibility verification (`30 Records → ≤5 Proofs`), plus a 1-click Copy `curl` snippet and Live Probe on `/api-docs`.
-- **Audio Refinement**: Removed all harsh engine/drift/thunder/click SFX in favor of a whisper-quiet, relaxing lo-fi electric-piano loop (`Fmaj7 → Em7 → Dm7 → Cmaj7`, pure Web Audio API, optional `public/media/bg-music.mp3` hook) with a discreet Navbar mute icon and button-free auto-dismiss loader.
+- **Audio Refinement**: Removed all harsh engine/drift/thunder/click SFX and all Web Audio API synthesizers completely. Replaced with a clean HTML5 `<audio>` player hook (`public/media/theme-song.mp3`, stays silently off if absent with zero 404 spam) wired to a discreet Navbar mute/play button.
+
+## 4. Latency Optimization & Caching (`POST /api/context-war`)
+
+- **Fast Compact Path (`decideContextWarFast()` in `src/engine/analyzer.ts`)**: `POST /api/context-war` uses a compressed prompt returning strictly `{"decision":"...","evidence":[...]}` with `temperature: 0` and `maxOutputTokens: 200` (keeping full explanatory breakdowns exclusively on `POST /api/analyze`).
+- **SHA-256 Repeat Cache & Hard Timeout**: Added a bounded 100-entry in-memory `Map` cache keyed by SHA-256 of `(question + sorted/normalized documents)` plus an `8000ms` `AbortController` timeout with clean guardrail fallback so Vercel never hangs on 504.
 
 ---
 

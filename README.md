@@ -116,9 +116,9 @@ npm run build
 
 ---
 
-## Optional Background Music Slot
+## Optional Background Music (`public/media/theme-song.mp3`)
 
-By default, `src/lib/atelierAudio.ts` synthesizes a soft, relaxing Web Audio electric-piano loop (`Fmaj7 → Em7 → Dm7 → Cmaj7`) controllable via the discreet mute icon in the Navbar. To loop your own royalty-free track instead, place an MP3 at `public/media/bg-music.mp3`.
+All Web Audio synthesizers have been removed. `src/lib/atelierAudio.ts` provides a lightweight HTML5 `<audio loop preload="none">` player with smooth fade-in/fade-out (target volume `0.25`) wired to the discreet Navbar mute/play button. Place any royalty-free track at `public/media/theme-song.mp3` to enable it; if absent, the app stays cleanly silent with zero errors.
 
 ---
 

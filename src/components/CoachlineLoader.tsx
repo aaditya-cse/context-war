@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCaseContext } from "@/context/CaseContext";
-import { startBackgroundMusic } from "@/lib/atelierAudio";
 
 /**
  * Pure auto-dismiss obsidian & champagne-gold Coachline Loader (~1.8s).
@@ -20,9 +19,6 @@ export function CoachlineLoader() {
       setProgress(0);
       return;
     }
-
-    // Attempt gentle music autoplay on load (silently unlocks on first gesture if blocked)
-    startBackgroundMusic();
 
     const start = performance.now();
     const duration = 1800;

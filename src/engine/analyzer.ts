@@ -1,12 +1,64 @@
+import { createHash } from "node:crypto";
 import type {
   AnalysisResult,
   AuthorityType,
   ClassifiedDocumentRecord,
   ContextWarRequest,
+  ContextWarResponse,
   Decision,
   DocumentRecord,
 } from "@/types/contextWar";
 import { applyGuardrail } from "./guardrail";
+
+const FAST_CACHE_MAX = 100;
+const FAST_TIMEOUT_MS = 8000;
+const fastCache = new Map<string, ContextWarResponse>();
+
+export function clearFastCache(): void {
+  fastCache.clear();
+}
+
+function buildCacheKey(request: ContextWarRequest): string {
+  const normalizedDocs = [...request.documents]
+    .map((d) => `${d.id.trim()}:${d.text.trim()}`)
+    .sort()
+    .join("\n");
+  const normalized = `${request.question.trim()}\n---\n${normalizedDocs}`;
+  return createHash("sha256").update(normalized).digest("hex");
+}
+
+function setCacheEntry(key: string, value: ContextWarResponse): void {
+  if (fastCache.size >= FAST_CACHE_MAX) {
+    const oldestKey = fastCache.keys().next().value;
+    if (oldestKey !== undefined) fastCache.delete(oldestKey);
+  }
+  fastCache.set(key, value);
+}
+
+function buildFastPrompt(request: ContextWarRequest): string {
+  const docs = request.documents.map((d) => `[${d.id}] ${d.text}`).join("\n");
+  return [
+    "Rank: official_correction > final_policy > official_record > draft_policy > informal_message. Ignore drafts, rumors, and superseded records.",
+    "Rules: ineligible => cite ONLY active final_policy + 1 disqualifier. insufficient_info => cite policy + missing gap or equal-authority conflict. eligible => cite active policy + exact proving records. Max 5 unique IDs.",
+    `Q: ${request.question}`,
+    docs,
+    'Output ONLY JSON: {"decision":"eligible|ineligible|insufficient_info","evidence":["ID1","ID2"]}',
+  ].join("\n");
+}
+
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit,
+  timeoutMs = FAST_TIMEOUT_MS
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 export const AUTHORITY_RANK: Record<AuthorityType, number> = {
   official_correction: 4,
@@ -416,4 +468,181 @@ export async function analyzeContextWar(
       extraction.reasoningSummary ||
       `Evaluated ${classifiedRecords.length} authoritative/noisy records; decision is ${validated.decision}.`,
   };
+}
+
+/**
+ * Ultra-fast cached path for `POST /api/context-war`:
+ * - SHA-256 in-memory Map cache (capped at 100 entries) for ~1-5ms repeat hits
+ * - Single lean call: temperature 0, maxOutputTokens 200, compact JSON prompt
+ * - Hard 8000ms AbortController timeout with deterministic guardrail fallback
+ */
+export async function decideContextWarFast(
+  request: ContextWarRequest
+): Promise<ContextWarResponse> {
+  const key = buildCacheKey(request);
+  const cached = fastCache.get(key);
+  if (cached) return cached;
+
+  const geminiKey = process.env.GEMINI_API_KEY?.trim();
+  const openaiKey = process.env.OPENAI_API_KEY?.trim();
+
+  if (!geminiKey && !openaiKey) {
+    throw new Error(
+      "Missing LLM API key: set GEMINI_API_KEY or OPENAI_API_KEY in your environment to run Context War analysis."
+    );
+  }
+
+  let parsed: Record<string, unknown> | null = null;
+  let lastError: unknown = null;
+
+  const parseFastJson = (rawText: string): Record<string, unknown> => {
+    const cleaned = rawText
+      .trim()
+      .replace(/^```json\s*/i, "")
+      .replace(/^```\s*/i, "")
+      .replace(/\s*```$/, "");
+    return JSON.parse(cleaned) as Record<string, unknown>;
+  };
+
+  if (geminiKey) {
+    const primary = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
+    const models = Array.from(
+      new Set([
+        primary,
+        "gemini-3.5-flash-lite",
+        "gemini-3.5-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-2.0-flash",
+      ])
+    );
+
+    for (const model of models) {
+      const maxAttempts = model === primary ? 2 : 1;
+      for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
+            geminiKey
+          )}`;
+          const res = await fetchWithTimeout(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: buildFastPrompt(request) }] }],
+              generationConfig: {
+                temperature: 0,
+                maxOutputTokens: 200,
+                responseMimeType: "application/json",
+              },
+            }),
+          });
+
+          if (!res.ok) {
+            const errText = await res.text();
+            const err = new Error(`Gemini API error (${res.status}): ${errText}`) as Error & {
+              status?: number;
+            };
+            err.status = res.status;
+            throw err;
+          }
+
+          const data = (await res.json()) as {
+            candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+          };
+          const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) throw new Error("Gemini API returned empty response.");
+          parsed = parseFastJson(rawText);
+          break;
+        } catch (err) {
+          lastError = err;
+          const isAbort = err instanceof Error && err.name === "AbortError";
+          if (isAbort) break;
+          const status = (err as { status?: number }).status;
+          if (status && (RETRYABLE_STATUSES.has(status) || status === 404)) {
+            if (attempt < maxAttempts) {
+              await sleep(400 * attempt);
+              continue;
+            }
+            break;
+          }
+          break;
+        }
+      }
+      if (parsed) break;
+    }
+  }
+
+  if (!parsed && openaiKey) {
+    try {
+      const model = process.env.OPENAI_MODEL || "gpt-4o-mini";
+      const res = await fetchWithTimeout("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${openaiKey}`,
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0,
+          max_tokens: 200,
+          response_format: { type: "json_object" },
+          messages: [
+            {
+              role: "system",
+              content:
+                'Return strictly JSON: {"decision":"eligible|ineligible|insufficient_info","evidence":["ID1"]}.',
+            },
+            { role: "user", content: buildFastPrompt(request) },
+          ],
+        }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          choices?: Array<{ message?: { content?: string } }>;
+        };
+        const rawText = data.choices?.[0]?.message?.content;
+        if (rawText) parsed = parseFastJson(rawText);
+      } else {
+        lastError = new Error(`OpenAI API error (${res.status})`);
+      }
+    } catch (err) {
+      lastError = err;
+    }
+  }
+
+  // Timeout/transient outage fallback: stay valid under guardrail (never 504 hang)
+  if (!parsed) {
+    if (lastError instanceof Error && lastError.name === "AbortError") {
+      const fallback = applyGuardrail(
+        { decision: "insufficient_info", evidence: [request.documents[0].id] },
+        request.documents
+      );
+      return { decision: fallback.decision, evidence: fallback.evidence };
+    }
+    throw lastError instanceof Error
+      ? lastError
+      : new Error("Failed to resolve Context War decision.");
+  }
+
+  // Support both compact { decision, evidence } AND Stage 1 extraction payloads
+  let candidate: Partial<ContextWarResponse>;
+  if ("classifiedRecords" in parsed && "policyRules" in parsed) {
+    const ext = parsed as unknown as Stage1Extraction;
+    const hydrated = hydrateClassifiedRecords(ext, request.documents);
+    candidate = selectMinimalProof(ext, hydrated);
+  } else {
+    candidate = {
+      decision: parsed.decision as Decision,
+      evidence: Array.isArray(parsed.evidence)
+        ? (parsed.evidence as string[])
+        : [],
+    };
+  }
+
+  const guarded = applyGuardrail(candidate, request.documents);
+  const strict: ContextWarResponse = {
+    decision: guarded.decision,
+    evidence: guarded.evidence,
+  };
+  setCacheEntry(key, strict);
+  return strict;
 }

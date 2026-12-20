@@ -1,11 +1,10 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React from "react";
 import Link from "next/link";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { CaseProvider, useCaseContext } from "@/context/CaseContext";
-import { wireFirstGestureUnlock } from "@/lib/atelierAudio";
 import { AtelierBackdrop } from "./AtelierBackdrop";
 import { CoachlineLoader } from "./CoachlineLoader";
 import { Navbar } from "./Navbar";
@@ -13,11 +12,6 @@ import { Navbar } from "./Navbar";
 function ShellInner({ children }: { children: React.ReactNode }) {
   const { isScanning, toastMessage, dismissToast, replayPrologue } =
     useCaseContext();
-
-  // Silently unlock soft background music on first user gesture
-  useEffect(() => {
-    return wireFirstGestureUnlock();
-  }, []);
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-hidden text-[#E5E7EB]">
